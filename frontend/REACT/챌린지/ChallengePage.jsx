@@ -1,10 +1,10 @@
-import { api, asFood, foodPhotoFallback, hasSession, imageUrl, loadFoodPhotoIndex } from '../../JS/공통/backendApi.js';
+import { api, asFood, foodPhotoFallback, getSessionVersion, hasSession, imageUrl, loadFoodPhotoIndex, subscribeSession } from '../../JS/공통/backendApi.js';
 import { useLanguage, translate } from '../공통/i18n/language.js';
 import { useDialogFocus } from '../../JS/공통/useDialogFocus.js';
 import ProfileSidebar from '../공통/ProfileSidebar.jsx';
 import AppSelect from '../공통/AppSelect.jsx';
 import { HanjiCard, HanjiButton } from '../공통/HanjiControls.jsx';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import '../../CSS/챌린지/challenge.css';
 import '../../CSS/공통/hover-help.css';
@@ -84,7 +84,8 @@ export default function ChallengePage() {
   const navigate = useNavigate();
   const language = useLanguage();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [loginDialogOpen, setLoginDialogOpen] = useState(false);
+  const [loginIntent, setLoginIntent] = useState(null);
+  const sessionVersion = useSyncExternalStore(subscribeSession, getSessionVersion);
   const [analysisLoginOpen, setAnalysisLoginOpen] = useState(false);
   const [params, setParams] = useSearchParams();
   const difficulty = difficulties.includes(params.get('difficulty')) ? params.get('difficulty') : 'beginner';
@@ -153,16 +154,16 @@ export default function ChallengePage() {
   }, [step]);
 
   useEffect(() => {
-    if (isRecordsPage && !hasSession()) setLoginDialogOpen(true);
+    if (isRecordsPage && !hasSession()) setLoginIntent('records');
   }, [isRecordsPage]);
 
-  function confirmChallengeRecordsLogin() {
-    setLoginDialogOpen(false);
-    navigate('/?screen=login', { state: { returnTo: '/challenge/records' } });
+  function finishChallengeLogin() {
+    setLoginIntent(null);
+    if (loginIntent === 'records' && !isRecordsPage) navigate('/challenge/records');
   }
 
   function cancelChallengeRecordsLogin() {
-    setLoginDialogOpen(false);
+    setLoginIntent(null);
     if (isRecordsPage) navigate('/challenge', { replace: true });
   }
 
@@ -261,42 +262,53 @@ export default function ChallengePage() {
   useEffect(() => {
     setRanking(null);
     if (isCapture || isRecordsPage || !hasSession()) return;
-    let active = true;
+    const request = new AbortController();
     const query = new URLSearchParams({ difficulty });
     if (season) query.set('season', season);
-    api('/rankings?' + query, { auth: true }).then(data => { if (active) setRanking(data); })
-      .catch(error => { if (active) setNotice(error.message); });
-    return () => { active = false; };
-  }, [difficulty, isCapture, isRecordsPage, season]);
+    api('/rankings?' + query, { auth: true, sessionGuard: true, signal: request.signal })
+      .then(data => { if (!request.signal.aborted && sessionVersion === getSessionVersion()) setRanking(data); })
+      .catch(error => { if (!request.signal.aborted && error.name !== 'AbortError') setNotice(error.message); });
+    return () => request.abort();
+  }, [difficulty, isCapture, isRecordsPage, season, sessionVersion]);
 
   useEffect(() => {
-    let active = true;
     if (isCapture || !isRecordsPage || !hasSession()) {
       setPersonalLoading(false);
       setPersonalStats(null);
       setPersonalRecords([]);
       setPersonalError('');
-      return () => { active = false; };
+      return undefined;
     }
+    const request = new AbortController();
+    const isCurrent = () => !request.signal.aborted && sessionVersion === getSessionVersion();
     setPersonalLoading(true);
+    setPersonalStats(null);
+    setPersonalRecords([]);
     setPersonalError('');
     Promise.allSettled([
-      api('/users/me/stats', { auth: true }),
-      api('/users/me/challenges', { auth: true }),
+      api('/users/me/stats', { auth: true, sessionGuard: true, signal: request.signal }),
+      api('/users/me/challenges', { auth: true, sessionGuard: true, signal: request.signal }),
     ]).then(([statsResult, recordsResult]) => {
-      if (!active) return;
+      if (!isCurrent()) return;
       if (statsResult.status === 'fulfilled') setPersonalStats(statsResult.value);
       else setPersonalError(statsResult.reason.message || t('내 챌린지 통계를 불러오지 못했어요.'));
       if (recordsResult.status === 'fulfilled') setPersonalRecords(Array.isArray(recordsResult.value) ? recordsResult.value : []);
       else setPersonalError(recordsResult.reason.message || t('챌린지 기록을 불러오지 못했어요.'));
-    }).finally(() => { if (active) setPersonalLoading(false); });
-    return () => { active = false; };
-  }, [isCapture, isRecordsPage]);
+    }).finally(() => { if (isCurrent()) setPersonalLoading(false); });
+    return () => request.abort();
+  }, [isCapture, isRecordsPage, sessionVersion]);
 
   useEffect(() => () => {
     Object.values(recordPhotoUrlsRef.current).forEach(URL.revokeObjectURL);
     recordPhotoUrlsRef.current = {};
-  }, []);
+  }, [sessionVersion]);
+
+  useEffect(() => {
+    setRecordPhotoUrls({});
+    setVisibleRecordPhotos({});
+    setPendingRecordDelete(null);
+    setRecordActionId(null);
+  }, [sessionVersion]);
 
   async function showRecordPhoto(record) {
     const recordId = record.record_id;
@@ -307,14 +319,16 @@ export default function ChallengePage() {
     setRecordActionId(recordId);
     setPersonalError('');
     try {
-      const response = await api(`/challenge-records/${recordId}/photo`, { auth: true, raw: true });
-      const url = URL.createObjectURL(await response.blob());
+      const response = await api(`/challenge-records/${recordId}/photo`, { auth: true, sessionGuard: true, raw: true });
+      const blob = await response.blob();
+      if (sessionVersion !== getSessionVersion()) return;
+      const url = URL.createObjectURL(blob);
       recordPhotoUrlsRef.current[recordId] = url;
       setRecordPhotoUrls(current => ({ ...current, [recordId]: url }));
       setVisibleRecordPhotos(current => ({ ...current, [recordId]: true }));
     } catch (error) {
-      setPersonalError(error.message || t('기록 사진을 불러오지 못했어요.'));
-    } finally { setRecordActionId(null); }
+      if (sessionVersion === getSessionVersion()) setPersonalError(error.message || t('기록 사진을 불러오지 못했어요.'));
+    } finally { if (sessionVersion === getSessionVersion()) setRecordActionId(null); }
   }
 
   async function confirmRecordDelete() {
@@ -384,13 +398,13 @@ export default function ChallengePage() {
     setNotice('');
     setAnalyzing(true);
     try {
-      const result = await api('/challenge-records', { method: 'POST', body, auth: true, signal: request.signal });
+      const result = await api('/challenge-records', { method: 'POST', body, auth: true, sessionGuard: true, signal: request.signal });
       if (analysisRequest.current === request && !request.signal.aborted) {
         setScore(result);
         setPhotoStep('result');
       }
     } catch (error) {
-      if (analysisRequest.current === request && !request.signal.aborted) {
+      if (analysisRequest.current === request && !request.signal.aborted && error.name !== 'AbortError') {
         if (error.status === 401 || !hasSession()) openAnalysisLogin();
         else setNotice(error.message);
       }
@@ -534,7 +548,7 @@ export default function ChallengePage() {
         </HanjiCard>
 
         <Link key="challenge-records-next-link" className="challenge-records-next-link" to="/challenge/records"
-          onClick={event => { if (!hasSession()) { event.preventDefault(); setLoginDialogOpen(true); } }}>
+          onClick={event => { if (!hasSession()) { event.preventDefault(); setLoginIntent('records'); } }}>
           <span>{t('내 챌린지 기록과 통계')}</span><span aria-hidden="true">→</span>
         </Link>
 
@@ -543,7 +557,10 @@ export default function ChallengePage() {
           <div key="ranking-difficulty-control"><AppSelect aria-label={t('난이도')} value={difficulty} onChange={event => { setSeason(''); setParams({ difficulty: event.target.value }); }} options={[
               { value: 'beginner', label: t('초급') }, { value: 'intermediate', label: t('중급') }, { value: 'advanced', label: t('상급') }
           ]} /></div>
-          {!hasSession() ? <p key="ranking-login" className="challenge-ranking-login"><Link to="/?screen=login" state={{ returnTo: '/challenge' }}>{t('로그인 후 순위 보기')}</Link></p>
+          {!hasSession() ? <p key="ranking-login" className="challenge-ranking-login"><Link to="/challenge" onClick={event => {
+            event.preventDefault();
+            setLoginIntent('ranking');
+          }}>{t('로그인 후 순위 보기')}</Link></p>
             : ranking && <div key="ranking-data">
               <label key="ranking-season-label">{t('시즌')} <AppSelect aria-label={t('시즌')} value={season || ranking.season} onChange={event => setSeason(event.target.value)} options={rankingSeasons.map(item => ({ value: item, label: item }))} /></label>
               {rankingEntries.length ? <ol key="ranking-entries">{rankingEntries.map((item, index) => <li key={item.user_id || `${item.nickname}-${index}`}>{item.nickname} · {item.score}</li>)}</ol>
@@ -565,7 +582,7 @@ export default function ChallengePage() {
     {!cameraOpen && !isRecordsPage && <FloatingScrollButton key={isCapture ? 'capture-scroll' : 'overview-scroll'} />}
     {cameraOpen && <section ref={cameraPanel} role="dialog" aria-modal="true" className="challenge-live-camera" aria-label={t('카메라 촬영')}><header><button type="button" onClick={() => setCameraOpen(false)}>‹ {t('닫기')}</button>{cameraError && <span>{t(cameraError)}</span>}</header><div className="challenge-live-view"><video ref={videoRef} autoPlay muted playsInline onPlaying={() => setCameraReady(true)}/>{cameraReady && <div className="challenge-camera-grid" aria-hidden="true"/>}{!cameraReady && <p role="status">{cameraError ? t(cameraError) : t('카메라를 여는 중입니다.')}</p>}</div><footer>{cameraError && <button className="challenge-camera-fallback" type="button" onClick={() => openPhotoPicker(true)}>{t('기기 카메라 열기')}</button>}<span aria-hidden="true">1×</span><button className="challenge-shutter" type="button" aria-label={t('사진 찍기')} onClick={takePhoto} disabled={!cameraReady}/></footer></section>}
     {notice && <div key="challenge-notice" className="toast show" role="status" onClick={() => setNotice('')}>{t(notice)}</div>}
-    <LoginConfirmDialog open={loginDialogOpen} onConfirm={confirmChallengeRecordsLogin} onCancel={cancelChallengeRecordsLogin} />
+    <LoginConfirmDialog open={loginIntent !== null} onAuthenticated={finishChallengeLogin} onCancel={cancelChallengeRecordsLogin} showCancel />
     {analysisLoginOpen && (
       <LoginConfirmDialog
         open

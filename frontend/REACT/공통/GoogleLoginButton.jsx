@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { storeSession } from '../../JS/공통/backendApi.js';
+import { getSessionVersion, storeSession } from '../../JS/공통/backendApi.js';
 import { translate, useLanguage } from './i18n/language.js';
 
 const authPath = '/api/auth/google';
@@ -23,6 +23,7 @@ export default function GoogleLoginButton({ onSuccess, onMessage, label = '계�
 
   async function signIn() {
     if (attempt.current) return;
+    const sessionVersion = getSessionVersion();
 
     const popup = window.open('about:blank', '_blank', 'popup,width=500,height=650');
     if (!popup) {
@@ -68,6 +69,10 @@ export default function GoogleLoginButton({ onSuccess, onMessage, label = '계�
             signal,
           });
           signal.throwIfAborted();
+          if (sessionVersion !== getSessionVersion()) {
+            onMessage('');
+            return;
+          }
           storeSession(session);
           onMessage('');
           onSuccess();

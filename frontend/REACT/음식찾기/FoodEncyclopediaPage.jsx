@@ -81,7 +81,7 @@ export default function FoodEncyclopediaPage() {
   const food = details?.id === summary?.id && details ? details : summary;
   const catalogPhoto = location.state?.catalogPhoto;
   const fromCatalog = typeof catalogPhoto === 'string';
-  const nextPhoto = fromCatalog ? food?.image : '';
+  const nextPhoto = fromCatalog ? (summary?.catalogCutout || food?.image) : '';
   const [preparedPhoto, setPreparedPhoto] = useState(null);
   const displayedPhoto = preparedPhoto?.locationKey === location.key ? preparedPhoto.src : catalogPhoto;
   useEffect(() => {
@@ -208,7 +208,7 @@ export default function FoodEncyclopediaPage() {
     if (loginRequest === 'interest') openInterestList();
   }
 
-  const backButton = (
+  const backButton = !fromCatalog && (
     <button type="button" className="encyclopedia-back-button" onClick={goBackToPreviousScreen}>
       <span aria-hidden="true">←</span>{translate('이전 화면으로 돌아가기', language)}
     </button>
@@ -218,7 +218,7 @@ export default function FoodEncyclopediaPage() {
     <div className="app-shell finder-shell encyclopedia-shell">
       <AppHeader
         onBack={goBackToPreviousScreen}
-        
+        backLabel={fromCatalog ? translate('뒤로 가기', language) : undefined}
       />
 
       <main className="finder-main encyclopedia-main">

@@ -1,4 +1,4 @@
-import { api, asFood, imageUrl, loadFoodPhotoIndex } from '../공통/backendApi.js';
+import { api, asFood, getSessionVersion, imageUrl, loadFoodPhotoIndex } from '../공통/backendApi.js';
 import { mapUiText, provinceMapLabelName, provinceOptionName, provinceShortMapLabelName } from '../../REACT/공통/i18n/mapLanguage.js';
 import { regionalFoodDescriptionsZh } from '../../REACT/공통/i18n/reviewedTranslationOverrides.js';
 
@@ -69,7 +69,7 @@ const regionalFoodNamesJa = {
 
 export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFoodClick, initialView = '' }) {
   const listenerController = new AbortController();
-  const storageKey = 'kfoodTravelRecords';
+  let account = null;
   const viewBox = { x: 12, y: 10, width: 556, height: 730 };
   const provinceAliases={'서울특별시':'경기도','인천광역시':'경기도','세종특별자치시':'충청남도','대전광역시':'충청남도','광주광역시':'전라남도','대구광역시':'경상북도','부산광역시':'경상남도','울산광역시':'경상남도'};
   const recordProvinces=new Set(['경기도','강원특별자치도','충청북도','충청남도','전북특별자치도','전라남도','경상북도','경상남도','제주특별자치도']);
@@ -106,12 +106,22 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
   const activePointers = new Map();
   const labelGeometry = new Map();
   const provinceLabelRingsCache = new Map();
-  const loggedIn = () => sessionStorage.getItem('kfoodLoggedIn') === 'true';
-  const allRecords = () => { try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch { return []; } };
+  const loggedIn = () => Boolean(account) && !disposed && account.version === getSessionVersion();
+  const allRecords = () => {
+    if (!loggedIn()) return [];
+    try {
+      const rows = JSON.parse(localStorage.getItem(account.storageKey) || '[]');
+      return Array.isArray(rows) ? rows : [];
+    } catch { return []; }
+  };
   const sameRecordId = (left, right) => String(left ?? '') === String(right ?? '');
   const recordById = id => allRecords().find(row => sameRecordId(row.id, id));
   const records = () => loggedIn() ? allRecords() : [];
-  const saveRecords = rows => localStorage.setItem(storageKey, JSON.stringify(rows));
+  const saveRecords = (owner, rows) => {
+    if (!loggedIn() || owner !== account) return false;
+    localStorage.setItem(owner.storageKey, JSON.stringify(rows));
+    return true;
+  };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const displayRegionName = region => region?.name === `${region?.sido} ${region?.sido}` ? region.sido : region?.name || '';
   const displayProvinceName = name => ({
@@ -245,21 +255,34 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
     return dataPromise;
   }
 
+  function resumeAfterLogin() {
+    const returnState = sessionStorage.getItem('kfoodMapReturnState');
+    if (!returnState || !loggedIn()) return false;
+    sessionStorage.removeItem('kfoodMapReturnState');
+    sessionStorage.removeItem('kfoodMapReturn');
+    try {
+      const state = JSON.parse(returnState);
+      page = state.page || 'map';
+      selected = state.selected || '';
+      selectedProvince = state.selectedProvince || '';
+      if (selectedProvince) map.dataset.selectedProvince = selectedProvince;
+      editing = recordById(state.editing)?.id ?? null;
+      if (page === 'record' && !editing) page = 'list';
+      allRecordsView = Boolean(state.allRecordsView);
+    } catch { page = 'map'; }
+    return true;
+  }
+
   function openMap() {
     if (!regions.length) render();
     loadData().then(() => {
       if (disposed) return;
       const foodReturnState=sessionStorage.getItem('kfoodMapFoodReturnState');
-      const returnState = sessionStorage.getItem('kfoodMapReturnState');
       if(foodReturnState){
         try{const state=JSON.parse(foodReturnState);page='map';selected=state.selected||'';selectedProvince=state.selectedProvince||'';if(selectedProvince)map.dataset.selectedProvince=selectedProvince;}
         catch{page='map';}
         sessionStorage.removeItem('kfoodMapFoodReturnState');
-      }else if (returnState && loggedIn()) {
-        try { const state=JSON.parse(returnState); page=state.page||'map'; selected=state.selected||''; selectedProvince=state.selectedProvince||''; if(selectedProvince)map.dataset.selectedProvince=selectedProvince; editing=state.editing||null; allRecordsView=Boolean(state.allRecordsView); }
-        catch { page='map'; }
-        sessionStorage.removeItem('kfoodMapReturnState');
-      } else page=allRecordsView?'list':'map';
+      }else if (!resumeAfterLogin()) page=allRecordsView?'list':'map';
       render();
       requestAnimationFrame(()=>{if(!disposed)map.scrollTop=0;});
     }).catch(error=>{
@@ -875,6 +898,7 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
   }
   function showBulkDeletePrompt(){
     const ids=new Set([...selectedRecordIds].map(String));
+    const owner=account;
     if(!ids.size)return;
     map.querySelector('.map-delete-dialog')?.remove();
     const dialog=document.createElement('dialog');
@@ -889,7 +913,7 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
       const action=event.target.closest('[data-delete-action]')?.dataset.deleteAction;
       if(action==='cancel'||event.target===dialog){dialog.close();dialog.remove();return;}
       if(action!=='confirm')return;
-      saveRecords(allRecords().filter(item=>!ids.has(String(item.id))));
+      if (!saveRecords(owner, allRecords().filter(item=>!ids.has(String(item.id))))) return;
       ids.forEach(id=>selectedRecordIds.delete(id));selectionMode=false;editing=null;
       const remaining=records().filter(row=>!recordProvinceFilter||provinceForRecord(row)===recordProvinceFilter);
       recordListCurrentPage=Math.min(recordListCurrentPage,Math.max(1,Math.ceil(remaining.length/recordPageSize)));
@@ -1320,6 +1344,8 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
   map.addEventListener('submit',async event=>{
     if(event.target.id!=='travelForm')return;
     event.preventDefault();
+    if (!loggedIn()) return;
+    const owner=account;
     const form=event.target,data=new FormData(form);
     const status=map.querySelector('#travelPhotoStatus');
     const provinceField=form.elements.provinceName;
@@ -1347,6 +1373,7 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
       for(let index=0;index<files.length;index++){
         if(status)status.textContent=`${index+1}/${files.length} · ${mapUiText('사진을 처리하고 있어요.',document.documentElement.lang||'ko')}`;
         newPhotos.push(await shrink(files[index]));
+        if (owner !== account || !loggedIn()) return;
       }
       if(status&&files.length)status.textContent=mapUiText('사진 처리가 끝났어요. 기록과 함께 저장하고 있어요.',document.documentElement.lang||'ko');
       const provinceName=String(data.get('provinceName')||selectedProvince);
@@ -1356,12 +1383,34 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
       const selectedSaved=typeof markerPhotoSelection==='string'&&retainedSavedPhotos.includes(markerPhotoSelection)?markerPhotoSelection:'';
       const markerPhoto=selectedSaved||(selectedPendingIndex>=0?newPhotos[selectedPendingIndex]:'')||photos[0]||'';
       const row={id:existing?.id||crypto.randomUUID(),regionId:provinceRegion?.id||existing?.regionId||'',provinceName,date:String(data.get('date')),title:String(data.get('title')).trim(),memo:String(data.get('memo')||''),ateSignature:String(data.get('ateSignature')),photos,markerPhoto,savedAt:new Date().toISOString()};
-      saveRecords([...allRecords().filter(item=>!sameRecordId(item.id,row.id)),row]);pendingPhotoFiles=[];retainedSavedPhotos=[];markerPhotoSelection=null;selected='';selectedProvince=provinceName;editing=existing?row.id:null;recordListCurrentPage=1;page=existing?'record':'list';render();map.scrollTop=0;
+      if (!saveRecords(owner,[...allRecords().filter(item=>!sameRecordId(item.id,row.id)),row])) return;
+      pendingPhotoFiles=[];retainedSavedPhotos=[];markerPhotoSelection=null;selected='';selectedProvince=provinceName;editing=existing?row.id:null;recordListCurrentPage=1;page=existing?'record':'list';render();map.scrollTop=0;
     }catch(error){
+      if (owner !== account || !loggedIn()) return;
       if(submit){submit.disabled=false;submit.textContent=submit.dataset.originalText||mapUiText('기록 저장하기',document.documentElement.lang||'ko');}
       const message=error?.name==='QuotaExceededError'?'저장 공간이 부족해요. 사진 크기나 개수를 줄여 다시 시도해 주세요.':files.length?'사진 또는 기록을 저장하지 못했어요. 선택한 사진을 확인하고 다시 시도해 주세요.':'기록을 저장하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.';
       if(status){status.textContent=mapUiText(message,document.documentElement.lang||'ko');status.classList.add('is-error');}
     }
+  },{signal:listenerController.signal});
+  map.addEventListener('kfood-map-account-change', event => {
+    const { id, version } = event.detail;
+    if (account?.id === id && account?.version === version) return;
+    const previous = account;
+    account = id ? { id, version, storageKey: 'kfoodTravelRecords:user:' + id } : null;
+    if (previous) {
+      editing = null;
+      selectionMode = false;
+      selectedRecordIds.clear();
+      pendingPhotoFiles = [];
+      retainedSavedPhotos = [];
+      markerPhotoSelection = null;
+      if (page === 'form' || page === 'record') page = 'list';
+    }
+    if (!regions.length || (!previous && !account)) return;
+    const scrollTop = map.scrollTop;
+    const resumed = resumeAfterLogin();
+    render();
+    map.scrollTop = resumed ? 0 : scrollTop;
   },{signal:listenerController.signal});
   map.addEventListener('kfood-map-labels-change',()=>requestAnimationFrame(()=>{if(!disposed)layoutMapLabels();}),{signal:listenerController.signal});
   openMap();

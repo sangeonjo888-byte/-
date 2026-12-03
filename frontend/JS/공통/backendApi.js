@@ -57,6 +57,11 @@ export function hasSession() {
   return Boolean(readSession()?.access_token);
 }
 
+export function getSessionUserId() {
+  const id = readSession()?.user?.user_id;
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
 function readSession() {
   try {
     const currentSession = JSON.parse(sessionStorage.getItem(sessionKey));
@@ -375,12 +380,13 @@ export async function foodSearchAction(search, path, json, method = 'POST') {
   return { ...await addFoodPhotosToSearch(result), search_token: search.search_token };
 }
 
-export function scanMenuImage(file) {
+export function scanMenuImage(file, language = 'en', { signal } = {}) {
   const body = new FormData();
   body.append('image_file', file, file.name || 'menu-photo');
-  return api('/menu/scan', { method: 'POST', body });
+  body.append('language', language);
+  return api('/menu/scan', { method: 'POST', body, signal });
 }
 
-export function translateMenuText(text) {
-  return api('/menu/translate', { method: 'POST', json: { text: String(text || '').trim() } });
+export function translateMenuText(text, language = 'en', { signal } = {}) {
+  return api('/menu/translate', { method: 'POST', json: { text: String(text || '').trim(), language }, signal });
 }

@@ -1,11 +1,11 @@
 import { HanjiCard } from '../공통/HanjiControls.jsx';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import '../../CSS/음식도감/encyclopedia.css';
 import { asFood, imageUrl, loadCatalogPage } from '../../JS/공통/backendApi.js';
 import { translate, useLanguage } from '../공통/i18n/language.js';
 import { useTranslatedContent } from '../공통/i18n/content.js';
-import { dishLists, foodCategories } from '../../JS/음식 도감/foodCatalog.js';
+import { dishLists, foodCategories, getFoodCategoryLabel } from '../../JS/음식 도감/foodCatalog.js';
 import AppHeader from '../공통/AppHeader.jsx';
 import FloatingScrollButton from '../공통/FloatingScrollButton.jsx';
 import BottomNavigation from '../공통/BottomNavigation.jsx';
@@ -38,16 +38,6 @@ const foodCategoryPhotos = {
   jeon: friedFoodPhoto,
   desserts: dessertPhoto,
   drinks: drinkPhoto
-};
-
-const foodCategoryCardNames = {
-  en: { rice: 'Rice', noodles: 'Noodles', soups: 'Soups & stews', meat: 'Meat', snacks: 'Street food', sides: 'Sides', jeon: 'Jeon & fried food', desserts: 'Snacks & sweets', drinks: 'Drinks' },
-  ja: { rice: 'ご飯もの', noodles: '麺類', soups: '汁物・チゲ', meat: '肉料理', snacks: '屋台料理', sides: 'おかず', jeon: 'チヂミ・揚げ物', desserts: 'おやつ・甘味', drinks: '飲み物' },
-  'zh-CN': { rice: '米饭类', noodles: '面食', soups: '汤·炖菜', meat: '肉类', snacks: '街头小吃', sides: '配菜', jeon: '韩式煎炸', desserts: '零食·甜点', drinks: '饮品' },
-  'zh-TW': { rice: '米飯類', noodles: '麵食', soups: '湯·燉菜', meat: '肉類', snacks: '街頭小吃', sides: '配菜', jeon: '韓式煎炸', desserts: '零食·甜點', drinks: '飲品' },
-  vi: { rice: 'Món cơm', noodles: 'Món mì', soups: 'Canh & hầm', meat: 'Món thịt', snacks: 'Đồ ăn phố', sides: 'Món kèm', jeon: 'Bánh xèo / đồ chiên', desserts: 'Ăn vặt & đồ ngọt', drinks: 'Đồ uống' },
-  th: { rice: 'เมนูข้าว', noodles: 'เมนูเส้น', soups: 'ซุป / สตูว์', meat: 'เมนูเนื้อ', snacks: 'อาหารริมทาง', sides: 'เครื่องเคียง', jeon: 'จอน / ของทอด', desserts: 'ของว่าง / ขนม', drinks: 'เครื่องดื่ม' },
-  id: { rice: 'Nasi', noodles: 'Mi', soups: 'Sup & semur', meat: 'Daging', snacks: 'Jajanan jalanan', sides: 'Lauk', jeon: 'Jeon & gorengan', desserts: 'Camilan / manisan', drinks: 'Minuman' },
 };
 
 let lastOpenedList;
@@ -131,11 +121,7 @@ function DishPhotoCard({ food, name, onSelect }) {
       aria-label={name}
       onClick={event => {
         const photo = event.currentTarget.querySelector('img');
-        if (photo?.getAttribute('src') === food.catalogCutout) {
-          onSelect(food, food.image || '', false);
-        } else {
-          onSelect(food, photo?.getAttribute('src') || '', Boolean(photo?.complete && photo.naturalWidth));
-        }
+        onSelect(food, photo?.getAttribute('src') || '', Boolean(photo?.complete && photo.naturalWidth));
       }}
     >
       <span className="encyclopedia-dish-photo" aria-hidden="true">
@@ -148,26 +134,61 @@ function DishPhotoCard({ food, name, onSelect }) {
   );
 }
 
-function DishList({ items, status, loading, page, pageCount, onPageChange, onFoodSelect, onBack, language, translated }) {
+function DishList({ listKey, items, status, loading, page, pageCount, onPageChange, onFoodSelect, language, translated }) {
   const swipeHandlers = useSwipePagination(page, pageCount, onPageChange);
+  const listRef = useRef(null);
+  const [lastPage, setLastPage] = useState(null);
+  const adjacentPage = lastPage?.key === listKey && Math.abs(lastPage.page - page) === 1;
+  const preparingPage = adjacentPage && !loading && items.length > 0
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  useLayoutEffect(() => {
+    if (lastPage && lastPage.key !== listKey && (loading || !items.length)) {
+      setLastPage(null);
+      return;
+    }
+    if (loading || preparingPage || !items.length) return;
+    setLastPage(previous => previous?.key === listKey && previous.page === page && previous.items === items
+      ? previous : { key: listKey, page, items });
+  }, [items, lastPage, listKey, loading, page, preparingPage]);
+
+  useEffect(() => {
+    if (!preparingPage) return;
+    let active = true;
+    // 다음 사진이 준비되는 동안 같은 목록 요소에 기존 카드를 유지합니다.
+    Promise.all(items.map(food => prepareFoodPhoto(food.catalogCutout || food.image))).then(() => {
+      if (!active) return;
+      setLastPage({ key: listKey, page, items, offset: page > lastPage.page ? 12 : -12 });
+    });
+    return () => { active = false; };
+  }, [items, lastPage, listKey, page, preparingPage]);
+
+  useLayoutEffect(() => {
+    if (lastPage?.key !== listKey || lastPage.page !== page || !lastPage.offset) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const slide = listRef.current?.animate?.(
+      [{ transform: `translateX(${lastPage.offset}px)` }, { transform: 'translateX(0)' }],
+      { duration: 200, easing: 'ease-out' }
+    );
+    return () => slide?.cancel();
+  }, [lastPage, listKey, page]);
 
   return (
     <section className="encyclopedia-results" aria-label={translate('음식 목록', language)}>
       <div className="rice-heading-row">
         <h2 className="rice-heading">{translate('음식 목록', language)}</h2>
-        <button className="encyclopedia-back-button" type="button" onClick={onBack}>
-          <span aria-hidden="true">←</span>{translate('이전 화면으로 돌아가기', language)}
-        </button>
       </div>
-      <div className="encyclopedia-list-status" role="status">{status || translated.status}</div>
-      <ul className="rice-list" aria-busy={loading} {...swipeHandlers}>
-        {items.map(food => {
+      <div className="encyclopedia-list-status" role="status">
+        {status || (preparingPage ? translate('음식 정보를 불러오는 중입니다.', language) : translated.status)}
+      </div>
+      <ul ref={listRef} className="rice-list" aria-busy={loading || preparingPage} {...swipeHandlers}>
+        {(preparingPage ? lastPage.items : items).map(food => {
           const nameSource = language === 'ko' ? (food.nameKo || food.name)
             : (food.nameEn || food.nameKo || food.name);
           const name = language === 'ko' ? nameSource
             : language === 'en' && food.nameEn ? food.nameEn
               : translated.text(nameSource);
-          return <li key={food.id} inert={loading}>
+          return <li key={food.id} inert={loading || preparingPage}>
             <DishPhotoCard
               food={food}
               name={name}
@@ -230,8 +251,11 @@ export default function EncyclopediaPage() {
   const localPageSize = shouldMergeFinalDishPage(rows.length) && currentPage === pageCount
     ? DISH_PAGE_SIZE + rows.length % DISH_PAGE_SIZE
     : DISH_PAGE_SIZE;
-  const visibleRows = !showList || failed ? [] : !catalogMatches ? rows.slice(0, DISH_PAGE_SIZE)
-    : serverPaging ? rows : rows.slice(localPageStart, localPageStart + localPageSize);
+  const visibleRows = useMemo(() => {
+    if (!showList || failed) return [];
+    if (!catalogMatches) return rows.slice(0, DISH_PAGE_SIZE);
+    return serverPaging ? rows : rows.slice(localPageStart, localPageStart + localPageSize);
+  }, [catalogMatches, failed, localPageSize, localPageStart, rows, serverPaging, showList]);
   const status = loading ? translate('음식 정보를 불러오는 중입니다.', language)
     : failed ? translate('음식 목록을 불러오지 못했어요.', language)
     : showList && !visibleRows.length ? translate(query ? '검색 결과가 없습니다.' : '등록된 음식 정보가 없습니다.', language) : '';
@@ -336,12 +360,12 @@ export default function EncyclopediaPage() {
     <div className={`app-shell encyclopedia-page has-sticky-header${isCategoryHome ? '' : ' has-category-slider'}`}>
       <AppHeader
         onBack={goBackToPreviousPage}
-        
+        backLabel={showList ? translate('뒤로 가기', language) : undefined}
       />
       {!isCategoryHome && <CategorySlider activeCategory={category} />}
       <main ref={mainRef} className={showList ? 'encyclopedia-catalog-list-main' : undefined}>
         <HanjiCard className={isCategoryHome ? 'encyclopedia-home-card' : 'encyclopedia-list'}>
-          <h1 className="encyclopedia-panel-title">{translate(dishList?.title || '음식 도감', language)}</h1>
+          <h1 className="encyclopedia-panel-title">{dishList ? getFoodCategoryLabel(category, language) : translate('음식 도감', language)}</h1>
           {isCategoryHome ? (
             <form className="encyclopedia-search-form" role="search" onSubmit={event => {
               event.preventDefault();
@@ -386,15 +410,16 @@ export default function EncyclopediaPage() {
           </p>
           {!showList ? (
             <nav className="encyclopedia-home-grid" aria-label={translate('음식 도감 카테고리', language)}>
-              {foodCategories.map(({ name, route }) => (
-                <Link key={route} to={'/encyclopedia/' + route} aria-label={translate(name, language)}>
+              {foodCategories.map(({ route }) => (
+                <Link key={route} to={'/encyclopedia/' + route}>
                   <span className="encyclopedia-home-icon"><FoodCategoryIcon icon={foodCategoryPhotos[route]} /></span>
-                  <strong>{foodCategoryCardNames[language]?.[route] ?? translate(name, language)}</strong>
+                  <strong>{getFoodCategoryLabel(route, language)}</strong>
                 </Link>
               ))}
             </nav>
           ) : (
             <DishList
+              listKey={key}
               items={visibleRows}
               status={status}
               loading={loading}
@@ -402,7 +427,6 @@ export default function EncyclopediaPage() {
               pageCount={pageCount}
               onPageChange={next => updateListLocation(query, next)}
               onFoodSelect={openFoodDetail}
-              onBack={goBackToPreviousPage}
               language={language}
               translated={translatedDishes}
             />

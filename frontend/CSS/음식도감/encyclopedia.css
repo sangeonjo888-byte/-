@@ -2,6 +2,33 @@
   background: transparent;
 }
 
+#root .app-shell:is(.encyclopedia-page, .encyclopedia-shell) > .app-header > .app-header-back {
+  position: absolute;
+  z-index: 3;
+  inset-inline-start: 7px;
+  inset-block-end: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff2d4;
+  cursor: pointer;
+}
+
+.app-header-back > svg {
+  width: 22px;
+  height: 22px;
+}
+
+#root .app-shell:is(.encyclopedia-page, .encyclopedia-shell) .app-header-back:focus-visible {
+  outline: 2px solid #f3cf85;
+  outline-offset: -3px;
+  border-radius: 5px;
+}
+
 .encyclopedia-kicker {
   margin: 0 0 8px;
   color: var(--gold);

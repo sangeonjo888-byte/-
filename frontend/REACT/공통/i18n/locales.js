@@ -449,6 +449,7 @@ webRows.push(...[
   ["입력한 메뉴 번역", "Translate entered menu", "入力したメニューを翻訳", "翻译输入的菜单", "翻譯輸入的菜單", "Dịch thực đơn đã nhập", "แปลข้อความเมนู", "Terjemahkan teks menu"],
   ["메뉴판 인식 결과", "Menu scan results", "メニュー読み取り結果", "菜单识别结果", "菜單辨識結果", "Kết quả nhận diện thực đơn", "ผลการสแกนเมนู", "Hasil pemindaian menu"],
   ["영어 번역", "English translation", "英語訳", "英文翻译", "英文翻譯", "Bản dịch tiếng Anh", "คำแปลภาษาอังกฤษ", "Terjemahan bahasa Inggris"],
+  ["번역 결과", "Translation result", "翻訳結果", "翻译结果", "翻譯結果", "Bản dịch", "ผลการแปล", "Hasil terjemahan"],
   ["정확한 번역이 준비되지 않았어요.", "A translation is not available for this item yet.", "この項目の翻訳はまだありません。", "此项目暂时没有可用翻译。", "此項目暫無可用翻譯。", "Chưa có bản dịch cho mục này.", "ยังไม่มีคำแปลสำหรับรายการนี้", "Terjemahan untuk item ini belum tersedia."],
   ["메뉴판을 읽지 못했어요.", "No menu text was recognized.", "メニューの文字を読み取れませんでした。", "未能识别菜单文字。", "無法辨識菜單文字。", "Không nhận diện được chữ trên thực đơn.", "อ่านตัวอักษรบนเมนูไม่สำเร็จ", "Teks menu tidak dapat dikenali."],
   ["요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.", "The request could not be completed. Please try again shortly.", "リクエストを処理できませんでした。しばらくしてからもう一度お試しください。", "无法处理请求，请稍后重试。", "無法處理要求，請稍後再試。", "Không thể xử lý yêu cầu. Vui lòng thử lại sau.", "ดำเนินการไม่สำเร็จ โปรดลองอีกครั้งในภายหลัง", "Permintaan tidak dapat diproses. Coba lagi sebentar lagi."],

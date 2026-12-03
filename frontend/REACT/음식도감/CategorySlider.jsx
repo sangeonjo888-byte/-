@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useLayoutEffect, useRef } from 'react';
-import { foodCategories } from '../../JS/음식 도감/foodCatalog.js';
+import { foodCategories, getFoodCategoryLabel } from '../../JS/음식 도감/foodCatalog.js';
 import '../../CSS/음식도감/category-slider.css';
 import FoodCategoryIcon from './FoodCategoryIcon.jsx';
 import { translate, useLanguage } from '../공통/i18n/language.js';
@@ -33,7 +33,7 @@ export default function CategorySlider({ activeCategory }) {
       aria-label={translate('음식 도감 카테고리 바로가기', language)}
     >
       <div className="encyclopedia-category-track">
-        {foodCategories.map(({ icon, name, route }) => (
+        {foodCategories.map(({ icon, route }) => (
           <Link
             className={activeCategory === route ? 'is-active' : ''}
             key={route}
@@ -42,11 +42,14 @@ export default function CategorySlider({ activeCategory }) {
             onClick={event => {
               if (activeCategory === route && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
                 event.preventDefault();
+                // 같은 탭을 다시 누르면 검색 상태를 유지하면서 목록 상단을 보여줍니다.
+                const main = sliderRef.current?.parentElement?.querySelector(':scope > main');
+                main?.scrollTo({ top: 0, behavior: 'instant' });
               }
             }}
           >
             <span className="category-slider-icon"><FoodCategoryIcon icon={icon} /></span>
-            <strong>{translate(name, language)}</strong>
+            <strong>{getFoodCategoryLabel(route, language)}</strong>
           </Link>
         ))}
       </div>

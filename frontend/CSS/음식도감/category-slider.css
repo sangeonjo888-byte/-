@@ -49,6 +49,7 @@
 
 .encyclopedia-category-track {
   display: flex;
+  align-items: center;
   flex: 0 0 auto;
   min-width: 0;
   width: max-content;
@@ -60,19 +61,22 @@
   display: flex;
   flex: 0 0 auto;
   width: 120px;
-  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 7px;
   padding: 3px 8px;
   border: 1px solid #b78b5d;
-  border-radius: 6px;
   background: #f2dfbd;
   color: #4a2817;
   text-decoration: none;
   scroll-snap-align: start;
   box-shadow: 0 2px 4px rgb(35 17 8 / 20%);
   transition: background-color 150ms ease, color 150ms ease;
+}
+
+#root .app-shell.encyclopedia-page .encyclopedia-category-track a {
+  min-height: 46px;
+  border-radius: 12px;
 }
 
 .encyclopedia-category-track a.is-active {
@@ -108,11 +112,11 @@
   font-size: 21px;
 }
 
-.encyclopedia-category-track strong {
+#root .app-shell.encyclopedia-page .encyclopedia-category-track strong {
   min-width: 0;
   color: inherit;
-  font-size: 13px;
-  line-height: 1.2;
+  font-size: 12px;
+  line-height: 1.25;
   text-align: center;
   white-space: normal;
   overflow-wrap: anywhere;

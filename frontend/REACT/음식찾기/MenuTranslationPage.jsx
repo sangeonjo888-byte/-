@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AppHeader from '../공통/AppHeader.jsx';
 import BottomNavigation from '../공통/BottomNavigation.jsx';
@@ -13,16 +13,23 @@ import { translate, useLanguage } from '../공통/i18n/language.js';
 import { scanMenuImage, translateMenuText } from '../../JS/공통/backendApi.js';
 import '../../CSS/음식찾기/menu-translation.css';
 
+function localizedLines(original = [], translated = []) {
+  if (!original.length) return translated.filter(Boolean);
+  return original.map((line, index) => translated[index] || line).filter(Boolean);
+}
+
 export default function MenuTranslationPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const language = useLanguage();
+  const targetLanguage = language === 'ko' ? 'en' : language;
   const inputRef = useRef(null);
   const inputPanelRef = useRef(null);
   const pageTitleRef = useRef(null);
   const resultTitleRef = useRef(null);
   const resultScrollRef = useRef(null);
   const previousView = useRef(false);
+  const menuRequest = useRef(null);
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [file, setFile] = useState(null);
@@ -50,10 +57,48 @@ export default function MenuTranslationPage() {
     previousView.current = showingResults;
   }, [showingResults]);
 
-  function showResult(data) {
-    if (!data) return;
-    setResult(data);
-    setShowingResults(true);
+  const resetTranslation = useCallback(() => {
+    menuRequest.current?.abort();
+    menuRequest.current = null;
+    setResult(null);
+    setShowingResults(false);
+    setBusy('');
+    setError('');
+  }, []);
+
+  useLayoutEffect(() => {
+    resetTranslation();
+    return () => menuRequest.current?.abort();
+  }, [language, resetTranslation]);
+
+  function registerPhoto(photo) {
+    if (!photo) return;
+    resetTranslation();
+    setFile(photo);
+  }
+
+  async function runTranslation(kind, request) {
+    if (menuRequest.current) return;
+    const controller = new AbortController();
+    menuRequest.current = controller;
+    setBusy(kind);
+    setError('');
+    try {
+      const data = await request(controller.signal);
+      if (controller.signal.aborted || menuRequest.current !== controller) return;
+      if (data?.language !== targetLanguage) throw new Error('번역 결과의 언어가 요청과 다릅니다.');
+      setResult(data);
+      setShowingResults(true);
+    } catch {
+      if (!controller.signal.aborted && menuRequest.current === controller) {
+        setError(translate('요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.', language));
+      }
+    } finally {
+      if (!controller.signal.aborted && menuRequest.current === controller) {
+        menuRequest.current = null;
+        setBusy('');
+      }
+    }
   }
 
   function choosePhoto(camera = false) {
@@ -63,41 +108,26 @@ export default function MenuTranslationPage() {
     inputRef.current.click();
   }
 
-  async function recognizeMenu() {
+  function recognizeMenu() {
     if (!file) {
       setError(translate('메뉴판 사진을 먼저 선택해 주세요.', language));
       return;
     }
-    setBusy('scan');
-    setError('');
-    try {
-      const data = await scanMenuImage(file);
-      showResult(data);
-    } catch {
-      setError(translate('요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.', language));
-    } finally {
-      setBusy('');
-    }
+    return runTranslation('scan', signal => scanMenuImage(file, targetLanguage, { signal }));
   }
 
-  async function translateText(event) {
+  function translateText(event) {
     event?.preventDefault();
     if (!text.trim()) {
       setError(translate('메뉴 내용을 입력해 주세요.', language));
       return;
     }
-    setBusy('translate');
-    setError('');
-    try {
-      showResult(await translateMenuText(text));
-    } catch {
-      setError(translate('요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.', language));
-    } finally {
-      setBusy('');
-    }
+    return runTranslation('translate', signal => translateMenuText(text, targetLanguage, { signal }));
   }
 
   const items = Array.isArray(result?.items) ? result.items : [];
+  const englishResult = targetLanguage === 'en';
+  const notes = localizedLines(result?.notes, englishResult ? result?.notes_en : result?.notes_translation);
   const goBack = () => {
     if (showingResults) {
       setShowingResults(false);
@@ -133,8 +163,7 @@ export default function MenuTranslationPage() {
                   accept="image/*"
                   aria-label={translate('메뉴판 사진 선택', language)}
                   onChange={event => {
-                    setFile(event.target.files?.[0] || null);
-                    setError('');
+                    registerPhoto(event.target.files?.[0]);
                     event.target.value = '';
                   }}
                 />
@@ -181,36 +210,44 @@ export default function MenuTranslationPage() {
                 </button>
               </div>
               <div ref={resultScrollRef} className="menu-results-scroll" role="group" tabIndex={0} aria-labelledby="menu-results-title">
-                {items.length ? items.map((item, index) => (
-                  <article className="menu-result-item" key={`${item.original || item.name || 'item'}-${index}`}>
-                    <div className="menu-result-title">
-                      <strong>{item.original || item.name || item.recognized_name || '—'}</strong>
-                      {item.price_original && <span>{item.price_original}</span>}
-                    </div>
-                    <p className="menu-result-translation"><b>{translate('영어 번역', language)}:</b> {item.translation || item.short_translation || translate('정확한 번역이 준비되지 않았어요.', language)}</p>
-                    {(item.origin?.length > 0 || item.origin_en?.length > 0) && <p><b>{translate('원산지', language)}:</b> {[...(item.origin || []), ...(item.origin_en || [])].join(' · ')}</p>}
-                    {(item.notes?.length > 0 || item.notes_en?.length > 0) && <p><b>{translate('추가 정보', language)}:</b> {[...(item.notes || []), ...(item.notes_en || [])].join(' · ')}</p>}
-                    {item.candidates?.length > 0 && (
-                      <div className="menu-result-candidates">
-                        <b>{translate('비슷한 음식 후보', language)}</b>
-                        <div className="menu-candidate-list">
-                          {item.candidates.map((candidate, candidateIndex) => (
-                            <div className="menu-candidate" key={`${candidate.food_id || candidate.name_ko || 'candidate'}-${candidateIndex}`}>
-                              <FoodImage
-                                food={{ id: candidate.food_id, photos: candidate.photos, name_ko: candidate.name_ko, name_en: candidate.name_en }}
-                                fallbackLabel={candidate.name_ko || candidate.name_en || candidate.name}
-                                alt=""
-                              />
-                              <span>{candidate.name_ko || candidate.name_en}</span>
-                            </div>
-                          ))}
-                        </div>
+                {items.length ? items.map((item, index) => {
+                  const origins = localizedLines(item.origin, englishResult ? item.origin_en : item.origin_translation);
+                  const itemNotes = localizedLines(item.notes, englishResult ? item.notes_en : item.notes_translation);
+                  return (
+                    <article className="menu-result-item" key={`${item.original || item.name || 'item'}-${index}`}>
+                      <div className="menu-result-title">
+                        <strong>{item.original || item.name || item.recognized_name || '—'}</strong>
+                        {item.price_original && <span>{item.price_original}</span>}
                       </div>
-                    )}
-                  </article>
-                )) : result && !result.text && <p>{translate('메뉴판을 읽지 못했어요.', language)}</p>}
+                      <p className="menu-result-translation"><b>{translate(englishResult ? '영어 번역' : '번역 결과', language)}:</b> {item.translation || item.short_translation || translate('정확한 번역이 준비되지 않았어요.', language)}</p>
+                      {origins.length > 0 && <p><b>{translate('원산지', language)}:</b> {origins.join(' · ')}</p>}
+                      {itemNotes.length > 0 && <p><b>{translate('추가 정보', language)}:</b> {itemNotes.join(' · ')}</p>}
+                      {item.candidates?.length > 0 && (
+                        <div className="menu-result-candidates">
+                          <b>{translate('비슷한 음식 후보', language)}</b>
+                          <div className="menu-candidate-list">
+                            {item.candidates.map((candidate, candidateIndex) => {
+                              const name = (englishResult ? candidate.name_en : candidate.name_localized)
+                                || candidate.name_ko || candidate.name_en || candidate.name;
+                              return (
+                                <div className="menu-candidate" key={`${candidate.food_id || candidate.name_ko || 'candidate'}-${candidateIndex}`}>
+                                  <FoodImage
+                                    food={{ id: candidate.food_id, photos: candidate.photos, name_ko: candidate.name_ko, name_en: candidate.name_en }}
+                                    fallbackLabel={name}
+                                    alt=""
+                                  />
+                                  <span>{name}</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </article>
+                  );
+                }) : result && !result.text && <p>{translate('메뉴판을 읽지 못했어요.', language)}</p>}
                 {result?.text && <p className="menu-result-source">{result.text}</p>}
-                {result?.notes?.length > 0 && <ul className="menu-translation-notes">{result.notes.map((note, index) => <li key={`${note}-${index}`}>{note}</li>)}</ul>}
+                {notes.length > 0 && <ul className="menu-translation-notes">{notes.map((note, index) => <li key={`${note}-${index}`}>{note}</li>)}</ul>}
               </div>
             </section>
           </div>
@@ -222,10 +259,7 @@ export default function MenuTranslationPage() {
       <LiveCameraCapture
         open={cameraOpen}
         onClose={() => setCameraOpen(false)}
-        onCapture={capturedFile => {
-          setFile(capturedFile);
-          setError('');
-        }}
+        onCapture={registerPhoto}
       />
     </div>
   );

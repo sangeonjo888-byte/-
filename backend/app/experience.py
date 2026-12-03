@@ -427,7 +427,10 @@ def challenge_photo(record_id: int,user: User=Depends(current_user),db: Session=
     if not row: raise InputError(404,'RECORD_NOT_FOUND','기록이 없습니다.')
     if row.user_id!=user.user_id: raise InputError(403,'FORBIDDEN','본인 사진만 볼 수 있습니다.')
     if not row.photo_key: raise InputError(404,'PHOTO_NOT_FOUND','삭제한 사진입니다.')
-    return FileResponse(private_path(row.photo_key),media_type='image/jpeg',headers={'Cache-Control':'private, no-store'})
+    path = private_path(row.photo_key)
+    if not path.is_file():
+        raise InputError(404, 'PHOTO_NOT_FOUND', '제출 사진 파일을 찾을 수 없습니다.')
+    return FileResponse(path,media_type='image/jpeg',headers={'Cache-Control':'private, no-store'})
 
 @router.delete('/challenge-records/{record_id}/photo',status_code=204)
 def delete_challenge_photo(record_id: int,user: User=Depends(current_user),db: Session=Depends(get_session)):
