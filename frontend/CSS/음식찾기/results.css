@@ -1,0 +1,698 @@
+.result-page-title {
+  margin: 0 0 12px;
+  color: var(--gold);
+  font-size: 20px;
+  letter-spacing: -.04em;
+}
+
+.result-page-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--reading-text, #5b3b24);
+}
+
+.result-page-navigation > button.page-turn-arrow {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  min-width: 32px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--reading-text, #5b3b24);
+  font: 600 12px/1 var(--font);
+  cursor: pointer;
+}
+
+.result-page-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--reading-text, #5b3b24);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.result-page-count strong {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 1px solid var(--reading-rule, #90714b);
+  border-radius: 7px;
+  background: var(--reading-surface, #f4ead8);
+  color: var(--reading-text, #5b3b24);
+  font-size: 12px;
+}
+
+.result-page-navigation > button.page-turn-arrow:disabled {
+  background: transparent;
+  color: var(--reading-text, #5b3b24);
+  opacity: .4;
+  cursor: default;
+}
+
+.result-block {
+  padding: 12px 0;
+  border-top: 1px solid #514735;
+}
+
+.result-block h3, .record-section h3 {
+  margin: 0 0 9px;
+  color: #f0e5d1;
+  font-size: 13px;
+  letter-spacing: -.02em;
+}
+
+.searched-photo {
+  display: block;
+  width: 100%;
+  height: 126px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #24231d;
+}
+
+.found-food-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 12px;
+  background: #292821;
+}
+
+.found-food-photo {
+  min-width: 0;
+  margin: 0;
+  padding-right: 8px;
+  border-right: 1px solid var(--hanji-border, rgba(112, 70, 35, 0.28));
+}
+
+.found-food-photo figcaption {
+  padding: 8px 12px;
+  border-block-end: 1px solid var(--reading-rule);
+  font-weight: 700;
+}
+
+.app-shell.finder-shell .found-food-photo.result-source-photo img {
+  object-fit: contain;
+}
+
+.found-food-photo img,
+.found-food-photo>.empty-food-image,
+.found-food-photo>.food-image-name-fallback {
+  display: block;
+  width: 100%;
+  height: 138px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.app-shell.finder-shell .found-food-photo img {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+.found-food-photo>.food-image-name-fallback {
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  padding: 12px;
+  background: var(--field);
+  color: var(--reading-text, #321d0d);
+  text-align: center;
+}
+
+.found-food-photo>.empty-food-image,
+.taste-photo.empty-result-image {
+  background: var(--field);
+}
+
+.found-food-copy {
+  min-width: 0;
+  padding: 6px 4px;
+}
+
+.found-food-copy h3 {
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-size: 18px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.found-food-copy .detail-description,
+.found-food-copy .bilingual-food-description {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.found-food-copy .result-empty-message { margin: 0; }
+
+.related-foods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.related-food-card {
+  overflow: hidden;
+  border: 1px solid #514938;
+  border-radius: 10px;
+  background: #24231e;
+}
+
+.related-food-card img {
+  display: block;
+  width: 100%;
+  height: 92px;
+  object-fit: cover;
+}
+
+.related-food-card div {
+  padding: 7px;
+}
+
+.related-food-card strong {
+  color: var(--gold);
+  font-size: 10px;
+}
+
+.related-food-card p {
+  margin: 4px 0 0;
+  color: #c9c0b1;
+  font-size: 8px;
+  line-height: 1.4;
+}
+
+.together-foods .related-food-card p {
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.result-empty-message {
+  display: grid;
+  min-height: 48px;
+  place-items: center;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed #665b48;
+  border-radius: 10px;
+  background: #24231e;
+  color: #b9b0a0;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.searched-photo-empty {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  color: #b9b0a0;
+  font-size: 12px;
+  text-align: center;
+}
+
+.found-food-card .result-empty-message {
+  min-height: 82px;
+}
+
+.taste-photo.empty-result-image {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  color: #b9b0a0;
+  font-size: 12px;
+  text-align: center;
+}
+
+.record-section {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #514735;
+}
+
+.app-shell.encyclopedia-shell .encyclopedia-detail > .food-record-action-area {
+  margin-top: 8px;
+}
+
+.record-section>p {
+  margin: 0 0 9px;
+  color: #c9c0b1;
+  font-size: 9px;
+}
+
+.record-actions {
+  display: grid;
+  gap: 6px;
+}
+
+.record-actions button {
+  min-height: 34px;
+  padding: 5px 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #f0e5d1;
+  font: 600 13px var(--font);
+  cursor: pointer;
+}
+
+.record-actions button.record-action-wanted,
+.app-shell.finder-shell .result-page .record-section .record-actions button.record-action-wanted,
+.app-shell.finder-shell.encyclopedia-shell .record-section .record-actions button.record-action-wanted {
+  color: #4a2a18;
+}
+
+.record-actions button.record-action-eaten,
+.app-shell.finder-shell .result-page .record-section .record-actions button.record-action-eaten,
+.app-shell.finder-shell.encyclopedia-shell .record-section .record-actions button.record-action-eaten {
+  color: #4a2a18;
+}
+
+/* 음식 찾기 결과의 기록 버튼 테두리를 한옥의 적갈색으로 또렷하게 표시합니다. */
+.app-shell.finder-shell .result-page .record-section .record-actions button {
+  border-color: #8b472d;
+}
+
+.app-shell.finder-shell .result-page .record-section .record-actions button.recorded-wanted,
+.app-shell.finder-shell.encyclopedia-shell .record-section .record-actions button.recorded-wanted {
+  color: #b23d32 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+.app-shell.finder-shell .result-page .record-section .record-actions button.recorded-eaten,
+.app-shell.finder-shell.encyclopedia-shell .record-section .record-actions button.recorded-eaten {
+  color: #39734f !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+/* 음식 찾기 결과와 음식 도감 상세의 기록 카드를 같은 크기로 맞춥니다. */
+#root .app-shell.finder-shell :is(.result-page .record-section, .encyclopedia-detail .record-section) {
+  margin-top: 10px;
+  padding: 10px 10px 8px;
+}
+
+#root .app-shell.finder-shell :is(.result-page .record-section, .encyclopedia-detail .record-section) > h3 {
+  margin-bottom: 5px;
+}
+
+#root .app-shell.finder-shell :is(.result-page .record-section, .encyclopedia-detail .record-section) > p {
+  margin-bottom: 7px;
+}
+
+#root .app-shell.finder-shell :is(.result-page .record-section, .encyclopedia-detail .record-section) .record-actions {
+  grid-template-columns: repeat(2, minmax(0, 124px));
+  justify-content: center;
+  gap: 6px;
+}
+
+#root .app-shell.finder-shell :is(.result-page .record-section, .encyclopedia-detail .record-section) .record-actions > button {
+  width: 100%;
+  min-height: 34px;
+  border: 0;
+  padding: 5px 6px;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+#root .app-shell.finder-shell :is(.result-page .record-section, .encyclopedia-detail .record-section) .record-actions > button.recorded-wanted {
+  color: #b23d32 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+#root .app-shell.finder-shell :is(.result-page .record-section, .encyclopedia-detail .record-section) .record-actions > button.recorded-eaten {
+  color: #39734f !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+#root .app-shell.finder-shell :is(.result-page .record-section, .encyclopedia-detail .record-section) > .food-record-action-area {
+  margin-top: 6px;
+}
+
+#root .app-shell.finder-shell :is(.result-page .record-section, .encyclopedia-detail .record-section) .food-record-action-area > .food-record-links > button {
+  width: auto;
+  min-height: 32px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  margin-inline: auto;
+  padding: 4px 0;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.record-actions button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.record-actions button:focus-visible,
+#root .app-shell.finder-shell :is(.result-page .record-section, .encyclopedia-detail .record-section) .food-record-action-area > .food-record-links > button:focus-visible {
+  outline: 2px solid #f1c77d;
+  outline-offset: 3px;
+}
+
+.login-prompt-stage {
+  padding: 22px 16px;
+  text-align: center;
+}
+
+.login-prompt-stage>.finder-step {
+  margin: 0 auto 12px;
+}
+
+.login-prompt-stage>.finder-eyebrow {
+  justify-content: center;
+}
+
+.login-prompt-stage h2 {
+  margin: 13px 0 8px;
+  color: var(--gold);
+  font-size: 23px;
+  line-height: 1.35;
+  letter-spacing: -.04em;
+}
+
+.login-prompt-stage>p {
+  margin: 0 0 16px;
+  color: #d0c7b8;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.login-prompt-submit,
+.login-prompt-back {
+  width: 100%;
+  min-height: 43px;
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.finder-nav button,
+.finder-nav a {
+  background: none;
+  border: 0;
+  color: #b8b4ab;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: var(--font);
+}
+
+.finder-nav button>span,
+.finder-nav a>span {
+  font-size: 22px;
+  line-height: 1;
+  color: inherit;
+}
+
+.finder-nav small {
+  font: 500 9px var(--font);
+  white-space: nowrap;
+}
+
+.finder-nav .active {
+  color: var(--gold);
+}
+
+@media(max-width:390px) {
+  .finder-card {
+    padding: 13px 11px 12px;
+  }
+
+  .finder-upload {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.match-card {
+  grid-template-rows: auto auto;
+}
+
+.match-card img {
+  grid-row: 1;
+}
+
+.match-index,
+.match-food-name {
+  grid-row: 2;
+  align-self: center;
+}
+
+.match-card img {
+  grid-column: 1;
+}
+
+.match-index {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.match-food-name {
+  grid-column: 2;
+  justify-self: end;
+}
+/* Result page one: food matches, side dishes, and ingredients. */
+.together-foods {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ingredient-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ingredient-card {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid #514938;
+  border-radius: 10px;
+  background: #24231e;
+}
+
+.ingredient-card span {
+  font-size: 22px;
+}
+
+.ingredient-card strong {
+  color: #eee5d5;
+  font-size: 10px;
+}
+
+.ingredient-note {
+  margin: 8px 0 0;
+  color: #9f9789;
+  font-size: 9px;
+}
+
+/* Food details continue vertically in one scrollable result view. */
+.taste-photo {
+  display: block;
+  width: 100%;
+  height: 170px;
+  margin-bottom: 9px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.similar-food-list {
+  display: grid;
+  gap: 8px;
+}
+
+.similar-food-list .related-food-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  width: 100%;
+  padding: 0;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.similar-food-list .related-food-card:hover,
+.similar-food-list .related-food-card:focus-visible {
+  border-color: var(--gold);
+  outline: 2px solid #e7bf8540;
+}
+
+.similar-food-list .related-food-card img {
+  width: 100%;
+  height: 118px;
+}
+
+.similar-food-list .related-food-card div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px;
+}
+
+.similar-food-list .related-food-card strong {
+  font-size: 16px;
+}
+
+.similar-food-list .related-food-card p {
+  margin-top: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.review-form {
+  display: grid;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid #66583f;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #29271f, #1e1f1a);
+}
+
+.review-form label {
+  color: var(--gold);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.review-form>p {
+  margin: 0;
+  color: #d2c4a9;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.review-form textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 11px;
+  border: 1px solid #65563c;
+  border-radius: 10px;
+  background: #191a16;
+  color: var(--text);
+  font: 400 15px/1.6 var(--font);
+  resize: vertical;
+}
+
+.review-form textarea::placeholder {
+  color: #9f9789;
+}
+
+.review-form textarea:focus {
+  border-color: var(--gold);
+  outline: 2px solid #e7bf8528;
+}
+
+.review-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.review-form-footer>span {
+  color: #b9b0a0;
+  font-size: 12px;
+}
+
+/* 리뷰 글자 수를 밝은 한지 바탕에서도 쉽게 읽도록 명암과 크기를 높입니다. */
+.app-shell.finder-shell .result-page .review-form .review-form-footer > span {
+  color: #321d0d;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.review-form-footer button {
+  min-width: 112px;
+  min-height: 42px;
+  font-size: 14px;
+}
+
+
+/* 저장된 리뷰 화면으로 이동하는 링크 */
+.review-form .review-history-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 8px 0;
+  color: #684329;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Recipe steps belong to the food description, above page navigation. */
+.result-recipe {
+  margin-block-start: 12px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--reading-rule);
+  color: var(--reading-text);
+}
+
+.result-recipe :is(h2, h4) {
+  margin: 0 0 8px;
+  font-size: 1em;
+}
+
+.result-recipe ol {
+  margin: 0;
+  padding-inline-start: 1.5em;
+}
+
+.result-recipe li + li {
+  margin-block-start: 4px;
+}

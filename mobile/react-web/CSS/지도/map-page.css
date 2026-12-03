@@ -1,0 +1,1285 @@
+#mapScreen{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:12px 0 calc(92px + env(safe-area-inset-bottom));scrollbar-gutter:stable}
+#mapScreen .travel-view{padding:4px 0 20px;color:var(--text)}
+#mapScreen .map-panel>.map-page-heading{box-sizing:border-box;width:100%;margin:0;padding:8px 4px 0;border:0;background:transparent;color:#382417;box-shadow:none}
+#mapScreen .map-page-heading h1{margin:0 0 7px;color:#382417;font-size:var(--font-page-title,24px);line-height:1.4}
+#mapScreen .map-page-heading p{margin:0;color:#6b5947;font-size:16px;line-height:1.6}
+#mapScreen .map-page-heading::after{display:block;height:12px;margin:12px 0 0;background:linear-gradient(to right,#a97b53,#a97b53) center / 100% 1px no-repeat;content:''}
+#mapScreen .map-kicker{display:block;color:var(--gold);font-size:10px;font-weight:700;letter-spacing:.13em}
+#mapScreen .map-heading h1, #mapScreen .page-title{margin:5px 0 5px;color:var(--gold);font-size:23px;line-height:1.3;letter-spacing:-.04em}
+#mapScreen .map-heading>p, #mapScreen .record-count, #mapScreen .record-meta{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+#mapScreen .map-stats{display:flex;align-items:center;gap:16px;margin:16px 0}#mapScreen .map-stats>b{font-size:19px;color:var(--gold)}#mapScreen .map-stats small{display:block;color:var(--muted);font-size:10px;font-weight:500}#mapScreen .map-stats .button{margin-left:auto;min-height:40px;padding:8px 10px;font-size:12px}
+#mapScreen .map-panel, #mapScreen .my-records{margin:12px 0;padding:12px;border:1px solid #494438;border-radius:16px;background:linear-gradient(145deg,rgba(42,40,32,.97),rgba(25,26,22,.98));box-shadow:0 10px 28px #0004}
+#mapScreen .korea-map{position:relative;height:390px;margin-top:7px;overflow:hidden;border:1px solid #48483f;border-radius:13px;background:radial-gradient(ellipse at 48% 54%,#334049 0,#25333b 58%,#202a30 100%)}
+#mapScreen .sea{position:absolute;color:#bac3c4a6;font-size:9px;font-style:italic;letter-spacing:.04em}#mapScreen .sea-west{left:4%;top:48%;transform:rotate(-75deg)}#mapScreen .sea-east{right:4%;top:49%;transform:rotate(78deg)}#mapScreen .sea-south{left:43%;bottom:5%}#mapScreen .north-korea{position:absolute;top:6%;left:38%;color:#c5c7bd;font-size:10px;background:#1119;border-radius:4px;padding:2px 5px}#mapScreen .map-legend{display:flex;align-items:center;gap:6px;padding:8px 0 0;color:var(--muted);font-size:10px}#mapScreen .map-legend i{width:9px;height:9px;border-radius:50%;background:var(--red-light)}
+#mapScreen .region-picker{margin:18px 0}#mapScreen .region-picker h2, #mapScreen .my-records h2{margin:0 0 10px;color:var(--gold);font-size:17px}#mapScreen .region-picker>div{display:grid;grid-template-columns:1fr 1fr;gap:7px}#mapScreen .region-picker button{min-height:39px;padding:7px;border:1px solid #494438;border-radius:9px;background:#1b1c18;color:var(--text);font:500 11px var(--font);text-align:left}#mapScreen .map-write, #mapScreen .full-button{width:100%;min-height:46px;margin-top:9px}
+#mapScreen .region-hero{position:relative;display:flex;align-items:end;min-height:166px;margin:4px 0 12px;padding:16px;overflow:hidden;border-radius:16px;background:#272720}#mapScreen .region-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.46}#mapScreen .region-hero:after{content:"";position:absolute;inset:25% 0 0;background:linear-gradient(transparent,#111210e8)}#mapScreen .region-hero>div{position:relative;z-index:1}#mapScreen .region-hero h1{margin:4px 0;color:#fff5e5;font-size:25px}#mapScreen .region-hero h2{margin:0;color:#f1dfbe;font-size:13px;font-weight:600}#mapScreen .section-row{display:flex;justify-content:space-between;align-items:center}#mapScreen .section-row h2{margin:3px 0}#mapScreen .section-row>b{color:var(--gold);font-size:13px}#mapScreen .my-records>p{color:var(--muted);font-size:12px}#mapScreen .my-records .empty-note{padding:12px 0;color:var(--text)}#mapScreen .food-copy{padding:5px 2px 12px}#mapScreen .food-copy h2{margin:16px 0 5px;color:var(--gold);font-size:15px}#mapScreen .food-copy p{margin:0;color:#ddd6ca;font-size:12px;line-height:1.7}#mapScreen .travel-form{display:grid;gap:14px;margin-top:16px}#mapScreen .travel-form>label{display:grid;gap:6px;color:var(--gold);font-size:12px;font-weight:700}#mapScreen .travel-form input:not([type=file]), #mapScreen .travel-form select, #mapScreen .travel-form textarea{width:100%;min-height:44px;padding:10px;border:1px solid #625c50;border-radius:10px;background:#161714;color:var(--text);font:400 13px var(--font)}#mapScreen .travel-form input[type=file]{width:100%;padding:9px;border:1px dashed var(--line);border-radius:9px;color:var(--muted);font-size:11px}#mapScreen .travel-form textarea{resize:vertical}#mapScreen .travel-form fieldset{display:grid;gap:9px;padding:12px;border:1px solid var(--line);border-radius:10px}#mapScreen .travel-form legend{padding:0 5px;color:var(--gold);font-size:12px;font-weight:700}#mapScreen .radio-line{display:flex;align-items:center;gap:8px;color:var(--text);font-size:12px}#mapScreen .radio-line input{accent-color:var(--red-light)}#mapScreen .form-hint{margin:0;color:var(--muted);font-size:11px}#mapScreen .existing-photos, #mapScreen .record-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#mapScreen .existing-photos img, #mapScreen .record-gallery img{width:100%;height:100px;object-fit:cover;border-radius:8px}#mapScreen .record-card{display:flex;align-items:center;gap:10px;width:100%;min-height:74px;margin:8px 0;padding:8px;border:1px solid #494438;border-radius:12px;background:#1c1d19;color:var(--text);text-align:left}#mapScreen .record-card>img, #mapScreen .record-placeholder{width:56px;height:56px;flex:none;object-fit:cover;border-radius:8px}#mapScreen .record-placeholder{display:grid;place-items:center;padding:5px;background:#37342a;color:var(--gold);font-size:9px;text-align:center}#mapScreen .record-card>span:nth-child(2){display:grid;gap:5px;flex:1}#mapScreen .record-card b{font-size:12px}#mapScreen .record-card small{color:var(--muted);font-size:10px}#mapScreen .record-card i{color:var(--gold);font-size:22px;font-style:normal}#mapScreen .empty-state{padding:38px 10px;text-align:center;border:1px dashed #554c3c;border-radius:12px}#mapScreen .empty-state b{color:var(--gold);font-size:14px}#mapScreen .empty-state p{color:var(--muted);font-size:11px}#mapScreen .record-toolbar{display:flex;align-items:center;justify-content:space-between}#mapScreen .record-toolbar>span{display:flex;gap:10px}#mapScreen .record-toolbar>span button{border:0;background:none;color:var(--gold);font:600 12px var(--font)}#mapScreen .record-toolbar .delete-link{color:#dc8c75}#mapScreen .record-gallery{grid-template-columns:repeat(2,1fr);margin-top:14px}#mapScreen .record-gallery img{height:155px}#mapScreen .record-gallery:empty:after{content:"등록한 음식 사진이 없습니다.";grid-column:1/-1;padding:20px;text-align:center;color:var(--muted);font-size:12px}#mapScreen .text-back{margin:0 0 12px;color:var(--gold);font-size:12px}#mapScreen .travel-view>.text-back{display:block;border:0;background:none;font-family:var(--font);cursor:pointer}
+
+#mapScreen .korea-map.real-map{height:clamp(360px,42.3dvh,400px);padding:0;border-color:#806e4e;background:radial-gradient(ellipse at 50% 48%,#3a4d49,#27373c 78%);touch-action:pan-y}
+#mapScreen #koreaSvg{display:block;width:100%;height:100%;overflow:hidden}
+#mapScreen .north-korea-shape, #mapScreen .north-label{display:none}
+#mapScreen .map-area{fill:var(--province-fill,#657653);stroke:#4d5040;stroke-width:.65;vector-effect:non-scaling-stroke;cursor:default;transition:fill .12s ease}
+#mapScreen .map-area.is-selectable{cursor:pointer}
+#mapScreen #koreaSvg.province-map .map-area{stroke:none}
+#mapScreen #koreaSvg.province-map .province-outline,
+#mapScreen #koreaSvg.province-map .dong-boundary-layer{display:none}
+#mapScreen #koreaSvg.province-map .map-label{display:none!important}
+#mapScreen .map-area.province-marked{stroke:#dfcca2;stroke-width:.9}
+#mapScreen #koreaSvg.province-map .map-area.has-gold-record:not(.selected){fill:url(#province-gold-fill)!important;stroke:rgba(255,239,178,.92)!important;stroke-width:.8!important;filter:drop-shadow(0 0 2px rgba(255,190,38,.66));vector-effect:non-scaling-stroke}
+#mapScreen .dong-boundary-layer{pointer-events:none}
+#mapScreen .dong-outline{fill:none;stroke:#a7aa88;stroke-width:.38;stroke-opacity:.78;vector-effect:non-scaling-stroke}
+#mapScreen .map-area.selected{fill:#b95f3f;stroke:#f6dfb5;stroke-width:1.5;filter:drop-shadow(0 0 1.5px #21170f)}
+#mapScreen #koreaSvg.province-map .map-area.selected.has-gold-record{fill:url(#province-gold-fill)!important;stroke:#fff9d4!important;stroke-width:1.5!important;filter:drop-shadow(0 0 2.5px rgba(255,190,38,.78))}
+#mapScreen .map-record-marker{pointer-events:none}
+#mapScreen .map-record-marker .marker-pin,#mapScreen .map-photo-marker .marker-pin{fill:#e8d7b5;stroke:#754b2f;stroke-width:2;vector-effect:non-scaling-stroke}
+#mapScreen .map-record-marker .marker-center{fill:#d8c39f;stroke:#754b2f;stroke-width:1.5;vector-effect:non-scaling-stroke}
+#mapScreen .map-photo-marker{pointer-events:none}
+#mapScreen .map-photo-marker .map-photo{pointer-events:none}
+#mapScreen .map-photo-marker .marker-photo-ring{fill:none;stroke:#f6f4ed;stroke-width:2;vector-effect:non-scaling-stroke}
+#mapScreen .province-outline{fill:none;stroke:#dfcca2;stroke-width:1.1;vector-effect:non-scaling-stroke;pointer-events:none}
+#mapScreen .province-label{fill:#fff1d1;font:800 16px var(--font);paint-order:stroke fill;stroke:#17201d;stroke-width:2px;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer;pointer-events:all}
+#mapScreen .province-label:hover{fill:#f0c97e}
+#mapScreen .map-tools button[data-action="country-view"]{width:auto;min-width:38px;padding:0 7px;font-size:10px}
+#mapScreen .map-label{display:none;fill:#f6e8c9;font:600 13px var(--font);paint-order:stroke fill;stroke:#332d25;stroke-width:.8px;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:visiblePainted;cursor:pointer;text-anchor:middle}
+#mapScreen .map-label.is-visible{display:block}
+#mapScreen .map-area{transition:fill .18s ease,stroke .18s ease}
+#mapScreen .sea-label{fill:#c4cdce;font:italic 10px var(--font);opacity:.85;pointer-events:none}
+#mapScreen .map-photo{stroke:none}
+#mapScreen .region-picker .map-search-label{display:block;margin:0 0 5px;color:var(--muted);font-size:11px}
+#mapScreen .region-picker input[type=search]{width:100%;height:42px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:#161714;color:var(--text);font:400 12px var(--font)}
+#mapScreen .region-results{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+#mapScreen .region-results[hidden]{display:none}
+#mapScreen .region-list-toggle{width:100%;min-height:38px;margin-top:7px;padding:7px 10px;border:1px solid #806e4e;border-radius:8px;background:#28251f;color:var(--gold);font:600 11px var(--font);text-align:left;cursor:pointer}
+#mapScreen .region-results>button{min-height:37px;padding:7px;border:1px solid #494438;border-radius:8px;background:#1b1c18;color:var(--text);font:500 10px var(--font);text-align:left}
+#mapScreen .picker-hint{grid-column:1/-1;margin:4px 0;color:var(--muted);font-size:11px}
+#mapScreen .geo-credit{margin:12px 0;color:#908c82;font-size:9px;line-height:1.4}
+#mapScreen .region-hero{display:block;min-height:145px;padding:20px;border:1px solid #514b3e;background:linear-gradient(145deg,#343329,#1b1c18)}
+#mapScreen .region-hero:after{display:none}
+#mapScreen .region-hero h1{margin:8px 0 3px;color:var(--gold);font-size:24px}
+#mapScreen .region-hero p{margin:0;color:var(--muted);font-size:12px}
+#mapScreen .region-english{margin-bottom:6px!important;color:#d1c4ac!important;font-size:11px!important}
+#mapScreen .region-foods{margin:12px 0;padding:14px;border:1px solid #514b3e;border-radius:15px;background:linear-gradient(145deg,rgba(42,40,32,.97),rgba(25,26,22,.98));box-shadow:0 8px 22px #0003}
+#mapScreen .region-foods h2{margin:4px 0;color:var(--gold);font-size:17px}
+#mapScreen .region-foods>p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+#mapScreen .region-food-list{display:grid;gap:7px;margin-top:12px}
+#mapScreen .region-food-card{display:flex;align-items:stretch;gap:10px;width:100%;min-height:94px;padding:8px 10px;border:1px solid #554a37;border-radius:10px;background:#1c1d19;color:var(--text);text-align:left;cursor:pointer}
+#mapScreen .region-food-photo{display:grid;place-items:center;width:108px;height:78px;flex:none;overflow:hidden;border-radius:8px;background:#302b21;color:#c7b99e}
+#mapScreen .region-food-photo img{display:block;width:100%;height:100%;object-fit:cover}
+#mapScreen .region-food-photo-empty{padding:5px;font-size:10px;line-height:1.4;text-align:center}
+#mapScreen .region-food-copy{align-content:center;min-width:0}
+#mapScreen .region-food-number{display:grid;place-items:center;width:30px;height:30px;flex:none;border:1px solid #735b37;border-radius:8px;color:var(--gold);font:600 10px var(--font)}
+#mapScreen .region-food-card>span:nth-child(2){display:grid;gap:4px;flex:1}
+#mapScreen .region-food-card b{color:#f2e7d4;font-size:14px}
+#mapScreen .region-food-card>i{color:var(--gold);font-size:21px;font-style:normal}
+#mapScreen .region-detail-view .region-hero{min-height:145px;padding:18px;border-color:#ddc79f;background:#f0dfc2;box-shadow:0 7px 20px #100b0630}
+#mapScreen .region-detail-view .region-hero .map-kicker,#mapScreen .region-detail-view .my-records .map-kicker{color:#a24d30}
+#mapScreen .region-detail-view .region-hero h1{color:#382417}
+#mapScreen .region-detail-view .region-hero p{color:#6b5947}
+#mapScreen .region-detail-view .region-hero .region-english{color:#776754!important}
+#mapScreen .region-detail-view .region-foods .map-kicker{color:#a24d30!important}
+#mapScreen .region-detail-view .region-foods h2{color:#382417!important;font-weight:700}
+#mapScreen .region-detail-view .region-foods>p{color:#6b5947!important}
+#mapScreen .region-detail-view .my-records{margin:12px 0;padding:14px;border-color:#ddc79f;background:#f0dfc2;box-shadow:0 7px 20px #100b0630}
+#mapScreen .region-detail-view .my-records h2{color:#382417}
+#mapScreen .region-detail-view .my-records .section-row>b{color:#bd9451}
+#mapScreen .region-detail-view .my-records>p{color:#6b5947}
+#mapScreen .region-detail-view .my-records .empty-note{color:#6b5947}
+
+/* Center the photo picker icon and let the native file input stay accessible but invisible. */
+#mapScreen .map-photo-picker{position:relative;display:block;box-sizing:border-box;min-height:54px;padding:8px;border:1px dashed #90714b;border-radius:9px;background:#f0dfc2;cursor:pointer}
+#mapScreen .map-photo-upload-heading{display:flex;align-items:center;gap:6px;position:relative;margin-bottom:-8px;color:#87543a;font-size:12px;font-weight:700}
+#mapScreen .map-photo-upload-heading .map-photo-upload-label{color:inherit}
+#mapScreen .travel-form input.map-photo-input{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+#mapScreen .map-photo-picker-button{display:grid;box-sizing:border-box;width:42px;height:42px;place-items:center;border:1px solid #ad835b;border-radius:8px;background:#f7e9d2;color:#87543a;cursor:pointer;justify-self:center}
+#mapScreen .map-photo-picker-button svg{display:block;width:24px;height:24px}
+#mapScreen .travel-form input.map-photo-input:focus-visible~.travel-photo-preview .map-photo-picker-button{outline:3px solid #a76d37;outline-offset:2px}
+
+/* Keep the selected-region cards warm and make every text column share one clear alignment. */
+#mapScreen .map-panel{padding-bottom:0}
+#mapScreen .map-panel.has-selected-region{padding-bottom:12px}
+#mapScreen .map-panel>.map-legend{display:grid;grid-template-columns:9px minmax(0,1fr);align-items:center;gap:8px;padding:4px 12px 0;color:#6b5947;font-size:11px;line-height:1.25;text-align:left;white-space:nowrap}
+#mapScreen .map-panel>.map-legend i{width:9px;height:9px;margin-top:.42em;flex:none}
+#mapScreen .region-detail-view{display:grid;gap:12px;text-align:left}
+#mapScreen .region-detail-view .region-hero,
+#mapScreen .region-detail-view .region-foods,
+#mapScreen .region-detail-view .my-records{box-sizing:border-box;width:100%;margin:0;border-radius:15px;text-align:left}
+#mapScreen .region-detail-view .region-hero{display:grid;align-content:start;gap:5px;min-height:0;padding:17px 18px}
+#mapScreen .region-detail-view .region-hero .map-kicker,
+#mapScreen .region-detail-view .region-hero h1,
+#mapScreen .region-detail-view .region-hero p{margin:0;text-align:left}
+#mapScreen .region-detail-view .region-hero h1{font-size:22px;line-height:1.4;letter-spacing:-.025em}
+#mapScreen .region-detail-view .region-hero p{font-size:13px;line-height:1.5}
+#mapScreen .region-detail-view .region-hero .region-english{margin-top:1px!important}
+#mapScreen .region-detail-view .region-foods{padding:15px 16px;border-color:#514b3e;background:linear-gradient(145deg,#292821,#1b1c18);box-shadow:0 7px 20px #100b0630}
+#mapScreen .region-detail-view .region-foods .map-kicker{margin:0 0 5px;text-align:left}
+#mapScreen .region-detail-view .region-foods h2{margin:0 0 4px;font-size:18px;line-height:1.45;text-align:left}
+#mapScreen .region-detail-view .region-foods>p{margin:0;font-size:13px;line-height:1.55;text-align:left}
+#mapScreen .region-detail-view .region-food-list{margin-top:12px}
+#mapScreen .region-detail-view .region-foods .empty-note{margin:10px 0 0;color:#6b5947;font-size:12px;line-height:1.55;text-align:left}
+#mapScreen .region-detail-view .my-records{padding:15px 16px}
+#mapScreen .region-detail-view .my-records .section-row{align-items:flex-start;gap:10px}
+#mapScreen .region-detail-view .my-records .section-row>div{min-width:0}
+#mapScreen .region-detail-view .my-records .section-row>div .heading-help-row{z-index:3;width:auto;gap:7px}
+#mapScreen .region-detail-view .my-records .section-row>div .heading-help-row h2{margin:0}
+#mapScreen .region-detail-view .my-records .section-row>div .heading-help-row .heading-help-tooltip{letter-spacing:normal;text-align:left}
+#mapScreen .region-detail-view .my-records .map-kicker{margin:0 0 3px;text-align:left}
+#mapScreen .region-detail-view .my-records h2{margin:0;font-size:18px;line-height:1.45;text-align:left}
+#mapScreen .region-detail-view .my-records .section-row>b{flex:none;padding-top:3px;font-size:13px}
+#mapScreen .region-detail-view .my-records>p{margin:14px 0 8px;font-size:13px;line-height:1.6;text-align:left}
+#mapScreen .region-detail-view .my-records .empty-note{padding:12px 0;margin:0;font-size:13px;line-height:1.6;text-align:left}
+#mapScreen .region-detail-view .my-records .button{min-height:44px;margin-top:12px;font-size:13px}
+
+/* Give the three region-detail cards the same ornate hanji frame as the home feature cards. */
+#mapScreen .region-detail-view .region-hero,
+#mapScreen .region-detail-view .my-records{border:0;border-image:none;border-radius:0;background:#f1dfc2;box-shadow:none}
+#mapScreen .region-detail-view .region-foods{border:0;border-image:none;border-radius:0;background:#f1dfc2;box-shadow:none}
+#mapScreen .region-detail-view .region-hero{padding:14px 13px}
+#mapScreen .region-detail-view .my-records{padding:13px 13px}
+#mapScreen .region-detail-view .region-foods{padding:13px 13px}
+
+#mapScreen .real-map{overflow:hidden}
+#mapScreen #koreaSvg{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#mapScreen #koreaSvg:active, #mapScreen.is-panning #koreaSvg{cursor:grabbing}
+#mapScreen.is-panning #koreaSvg *{pointer-events:none!important}
+
+#mapScreen .map-delete-dialog {
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 32px));
+  max-width: calc(var(--app-frame-max, 430px) - 24px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: #382417;
+}
+
+#mapScreen .map-delete-dialog::backdrop {
+  background: rgb(28 17 10 / 58%);
+  backdrop-filter: blur(3px);
+}
+
+#mapScreen .map-bulk-delete-card {
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  gap: 13px;
+  width: min(290px, calc(100vw - 36px));
+  margin: auto;
+  padding: 16px;
+  border: 1px solid #a8875e;
+  border-radius: 10px;
+  background: #fff4df;
+  color: #4b321e;
+  box-shadow: 0 8px 24px #2412074a;
+}
+
+#mapScreen .map-bulk-delete-card h2 {
+  margin: 0;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+#mapScreen .map-bulk-delete-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+#mapScreen .map-bulk-delete-actions button {
+  box-sizing: border-box;
+  min-width: 58px;
+  min-height: 44px;
+  padding: 7px 13px;
+  border: 1px solid #a8875e;
+  border-radius: 8px;
+  background: #f6e8ca;
+  color: #50351e;
+  font: 700 13px/1.3 var(--font);
+  cursor: pointer;
+}
+
+#mapScreen .map-bulk-delete-actions .button.button-red {
+  border-color: #984e32;
+  background: #984e32;
+  color: #fff8eb;
+  box-shadow: 0 3px 7px rgb(78 34 18 / 20%);
+}
+
+#mapScreen .map-bulk-delete-actions button:focus-visible {
+  outline: 3px solid #c68341;
+  outline-offset: 2px;
+}
+
+#mapScreen .region-hero>div:not(.region-visual){z-index:1}
+
+/* Give the Korea map the full content width and let its frame unfold around selected-region details. */
+#mapScreen .map-panel { box-sizing:border-box; width:100%; margin:0 0 12px; }
+#mapScreen .korea-map.real-map { box-sizing:border-box; width:100%; height:clamp(320px,calc(100dvh - 470px),430px); min-height:0; margin:7px 0 0; background:radial-gradient(ellipse at 50% 42%,#385657 0%,#263b3e 80%); }
+#mapScreen .korea-map.real-map .sea-label { display: none; }
+#mapScreen .region-inline-view { margin-top: 14px; scroll-margin-top: 10px; }
+#mapScreen .map-region-expansion { display: grid; grid-template-rows: 1fr; }
+#mapScreen .map-region-expansion-inner { min-height: 0; overflow: visible; }
+#mapScreen .map-region-expansion.is-open { animation: none; }
+
+#root .map-app-shell #mapScreen .map-panel{padding-top:2px}
+
+/* 선택 지역의 세 내용을 한 장의 한지 카드 안에서 연결한다. */
+#root .map-app-shell #mapScreen .region-detail-view .region-detail-card{box-sizing:border-box;width:100%;display:grid;gap:0;padding:13px;border:0;border-image:none;background:#f1dfc2;text-align:left}
+#root .map-app-shell #mapScreen .region-detail-view .region-detail-card>.region-hero,
+#root .map-app-shell #mapScreen .region-detail-view .region-detail-card>.region-foods,
+#root .map-app-shell #mapScreen .region-detail-view .region-detail-card>.my-records{box-sizing:border-box;width:100%;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#root .map-app-shell #mapScreen .region-detail-view .region-detail-card>.region-hero{padding:4px 0 14px}
+#root .map-app-shell #mapScreen .region-detail-view .region-detail-card>.region-hero:after{display:none}
+#root .map-app-shell #mapScreen .region-detail-view .region-detail-card>.region-foods{padding:14px 0;border-top:1px solid #d4b98d}
+#root .map-app-shell #mapScreen .region-detail-view .region-detail-card>.my-records{padding:14px 0 0;border-top:1px solid #d4b98d}
+#root .map-app-shell #mapScreen .map-panel{border:0;border-image:none;border-radius:10px;background:var(--reading-surface);box-shadow:0 4px 6px #2c120589}
+#root .map-app-shell #mapScreen .map-panel {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+#root .map-app-shell #mapScreen:has(> .map-page-view > .map-panel:not(.has-selected-region)) {
+  display: flex;
+  flex-direction: column;
+}
+#root .map-app-shell #mapScreen > .map-page-view {
+  padding-top: 0;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+#root .map-app-shell #mapScreen > .map-page-view > .map-panel:not(.has-selected-region) {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  margin-bottom: 0;
+}
+#root .map-app-shell #mapScreen > .map-page-view:has(> .map-panel:not(.has-selected-region)) {
+  padding-bottom: 0;
+}
+#root .app-shell.map-app-shell > main#mapScreen {
+  bottom: calc(111px + env(safe-area-inset-bottom, 0px)) !important;
+}
+#root .map-app-shell #mapScreen .map-panel:not(.has-selected-region) .korea-map.real-map {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+#root .map-app-shell #mapScreen .map-panel.has-selected-region .korea-map.real-map {
+  flex: 0 0 auto;
+  height: clamp(360px, 42.3dvh, 400px);
+}
+#root .map-app-shell #mapScreen .map-region-expansion:not(.is-open) { display: none; }
+#root .map-app-shell #mapScreen .map-region-expansion.is-open {
+  display: grid;
+  flex: 0 0 auto;
+  min-height: auto;
+  grid-template-rows: auto;
+  overflow: visible;
+}
+#root .map-app-shell #mapScreen .map-region-expansion-inner {
+  min-height: auto;
+  overflow: visible;
+}
+#root .map-app-shell #mapScreen .map-region-expansion-inner > .region-inline-view {
+  height: auto;
+  min-height: auto;
+  margin-top: 0;
+}
+#root .map-app-shell #mapScreen .map-region-expansion-inner .region-detail-card {
+  box-sizing: border-box;
+  height: auto;
+  min-height: auto;
+  overflow: visible;
+}
+#root .map-app-shell #mapScreen .map-panel.has-selected-region {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+#root .map-app-shell #mapScreen .map-panel.has-selected-region > .korea-map.real-map {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 0;
+}
+#root .map-app-shell #mapScreen .map-panel.has-selected-region > .map-region-expansion.is-open {
+  position: relative;
+  z-index: 1;
+  margin-top: -16px;
+}
+#root .map-app-shell #mapScreen .map-panel.has-selected-region .region-detail-card {
+  padding-top: 29px;
+  background: #f1dfc2;
+}
+#root .app-shell.map-app-shell{background:#171a16}
+#root .app-shell.map-app-shell::before {
+  background-color: #21170f;
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent var(--app-main-header-height),
+      rgba(55, 35, 19, .7) var(--app-main-header-height),
+      rgba(55, 35, 19, .7) 100%
+    ),
+    url("../../assets/home-hall/eaves-and-sign.jpg"),
+    url("../../assets/home-hall/curtain-and-courtyard.jpg?v=2"),
+    url("../../assets/home-hall/cabinet-wood.jpg"),
+    url("../../assets/home-hall/maru.jpg");
+  background-position:
+    center top,
+    center top,
+    center var(--app-main-header-height),
+    center calc(var(--app-main-header-height) + var(--home-welcome-height)),
+    center bottom;
+  background-repeat: no-repeat;
+  background-size:
+    100% 100%,
+    100% var(--app-main-header-height),
+    100% var(--home-welcome-height),
+    100% calc(100% - var(--app-main-header-height) - var(--home-welcome-height) - var(--home-maru-height)),
+    100% var(--home-maru-height);
+  opacity: 1;
+}
+
+#mapScreen .travel-form fieldset .radio-line {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  justify-content: initial;
+  gap: 10px;
+  min-height: 38px;
+  text-align: left;
+}
+
+#mapScreen .travel-form fieldset .radio-line input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  margin: 0;
+  padding: 0;
+  justify-self: center;
+  accent-color: #9b4c35;
+}
+
+#mapScreen .travel-form fieldset .radio-line {
+  justify-content: center;
+}
+
+/* Replace the browser-native date popup with a map-screen hanji calendar. */
+#mapScreen .map-date-control{position:relative;display:flex;align-items:stretch;width:100%}
+#mapScreen .map-date-control .map-date-input{box-sizing:border-box;flex:1;min-width:0;padding-right:46px;border-color:#a88b66;background:#f2e5cf;color:#38291e;font:500 16px var(--font);cursor:pointer}
+#mapScreen .map-date-trigger{position:absolute;top:0;right:0;display:grid;width:44px;height:100%;min-height:44px;place-items:center;border:0;border-radius:0 10px 10px 0;background:transparent;color:#805436;cursor:pointer}
+#mapScreen .map-date-trigger svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#mapScreen .map-date-calendar{position:absolute;z-index:22;top:calc(100% + 6px);left:0;box-sizing:border-box;width:min(100%,340px);padding:12px;border:1px solid #a98256;border-radius:12px;background:linear-gradient(145deg,#fff3dc,#f1dfc2);color:#38291e;box-shadow:0 12px 28px #1d120c55}
+#mapScreen .map-date-calendar[hidden]{display:none!important}
+#mapScreen .map-date-calendar-head{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:6px;margin-bottom:8px;text-align:center}
+#mapScreen .map-date-calendar-head strong{font-size:15px;color:#543821}
+#mapScreen .map-date-calendar-head button,#mapScreen .map-date-calendar-foot button{min-height:34px;border:1px solid #c4a77e;border-radius:8px;background:#f7ebd7;color:#754b2d;font:600 17px var(--font);cursor:pointer}
+#mapScreen .map-date-weekdays,#mapScreen .map-date-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+#mapScreen .map-date-weekdays{padding:5px 0;color:#8d5736;font-size:11px;font-weight:700}
+#mapScreen .map-date-day{display:grid;min-width:0;min-height:34px;place-items:center;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:#49382b;font:500 12px var(--font);cursor:pointer}
+#mapScreen .map-date-day:hover{border-color:#cfb48b;background:#f7ebd7}
+#mapScreen .map-date-day.is-outside{color:#af9a7b}
+#mapScreen .map-date-day.is-today{border-color:#bc7449;color:#93492f;font-weight:700}
+#mapScreen .map-date-day.is-selected{border-color:#8d4029;background:#9e4e35;color:#fff2da;font-weight:700}
+#mapScreen .map-date-calendar-foot{display:flex;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #dcc5a2}
+#mapScreen .map-date-calendar-foot button{min-width:62px;padding:4px 10px;font-size:12px}
+
+/* A single photo in a visit detail should use the full content width. */
+#mapScreen .record-gallery.is-single-photo{grid-template-columns:minmax(0,1fr)}
+#mapScreen .record-gallery.is-single-photo img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+
+/* 지도 상세의 음식 목록을 도감의 밝은 한지 목록 카드와 같은 읽기 흐름으로 맞춥니다. */
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-detail-card {
+  color: #382417;
+  background: #f4ead8;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-foods h2,
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .my-records h2 {
+  color: #382417;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-food-list {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-food-list::-webkit-scrollbar {
+  display: none;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-food-card {
+  box-sizing: border-box;
+  flex: 0 0 148px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 150px minmax(44px, auto);
+  align-content: start;
+  align-items: center;
+  column-gap: 4px;
+  row-gap: 8px;
+  width: 148px;
+  min-height: 212px;
+  padding: 8px 7px;
+  border: 1px solid #9b805e;
+  border-radius: 8px;
+  background: #ead8ba;
+  color: #382417;
+  text-align: left;
+  box-shadow: none;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-food-card:hover {
+  border-color: #87543a;
+  background: #f0dfc4;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-food-card:focus-visible {
+  outline: 2px solid #8a4529;
+  outline-offset: 2px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-food-photo {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+  height: 150px;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 6px;
+  background: #dfc9a5;
+  color: #594630;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-food-photo-empty {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  place-items: center;
+  color: #806f59;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-food-copy {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: center;
+  min-height: 28px;
+  min-width: 0;
+  width: 100%;
+  place-items: center;
+  padding: 0;
+  text-align: center;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-food-card b {
+  display: block;
+  width: 100%;
+  color: #382417;
+  font-size: 16px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-food-card > i {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  color: #87543a;
+  font-size: 21px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .record-write-link {
+  display: inline-flex;
+  width: auto;
+  min-height: 0;
+  margin: 12px 0 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #87543a;
+  font: 700 14px/1.4 var(--font);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .record-write-link:focus-visible {
+  outline: 2px solid #8a4529;
+  outline-offset: 3px;
+}
+
+/* 기록 목록도 도감 목록처럼 종이 바탕 위에서 편하게 읽히도록 맞춥니다. */
+#root .app-shell.map-app-shell #mapScreen .record-card {
+  min-height: 88px;
+  padding: 10px 12px;
+  border-color: #9b805e;
+  border-radius: 10px;
+  background: #ead8ba;
+  color: #382417;
+  box-shadow: none;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-card b {
+  color: #382417;
+  font-size: 15px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-card small {
+  color: #594630;
+  font-size: 13px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-card i {
+  color: #87543a;
+}
+
+/* 방문 기록 상세의 수정·삭제 동작을 선명하고 충분한 터치 영역으로 표시합니다. */
+#root .app-shell.map-app-shell #mapScreen .record-toolbar > span {
+  gap: 7px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-toolbar > span button {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  padding: 3px 1px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #54361f;
+  font: 700 13px/1.2 var(--font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-toolbar > span button:hover {
+  color: #9b4c32;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-toolbar > span .delete-link {
+  color: #87513b;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-toolbar > span .delete-link:hover {
+  color: #a33f2b;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-toolbar > span button:focus-visible {
+  outline: 3px solid #b7793f;
+  outline-offset: 2px;
+}
+
+/* 방문 기록 상세를 하나의 정돈된 종이 카드로 묶고 정보 간격을 맞춥니다. */
+#root .app-shell.map-app-shell #mapScreen .travel-memory-detail {
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  margin: 8px 0 18px;
+  padding: 14px;
+  border: 1px solid #ad9167;
+  border-radius: 12px;
+  background: #f4ead8;
+  color: #382417;
+  box-shadow: 0 4px 10px #2c12052b;
+}
+
+/* 방문 기록 목록·상세·작성 화면은 같은 한지 프레임과 안쪽 여백을 사용합니다. */
+#root .app-shell.map-app-shell #mapScreen :is(.travel-record-form-view, .travel-memory-page) {
+  display: flex;
+  min-height: 100%;
+  padding: 0;
+}
+
+#root .app-shell.map-app-shell #mapScreen :is(.travel-memory-detail.hanji-card, .travel-record-form-card.hanji-card) {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  flex: 1 0 100%;
+  min-height: 100%;
+  align-content: start;
+  margin: 0;
+  padding: var(--hanji-frame-inset-block) var(--hanji-frame-inset-inline);
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-memory-heading {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #382417;
+  box-shadow: none;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-memory-heading .record-toolbar {
+  margin-bottom: 12px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-memory-heading .map-kicker {
+  display: block;
+  margin-bottom: 4px;
+  color: #806849;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-memory-heading .page-title {
+  margin: 0;
+  color: #382417;
+  font-size: 24px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-memory-heading .record-meta {
+  margin-top: 5px;
+  color: #705a43;
+  font-size: 14px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-memory-detail .record-gallery {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-memory-detail .record-gallery:empty {
+  display: grid;
+  min-height: 76px;
+  align-content: center;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-memory-detail .record-gallery:empty::after {
+  box-sizing: border-box;
+  padding: 16px 10px;
+  border: 1px dashed #bda582;
+  border-radius: 9px;
+  background: #ead8ba;
+  color: #705a43;
+  font-size: 13px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-memory-detail .food-copy {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  background: transparent !important;
+  color: #382417;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-memory-fact {
+  padding: 10px 12px;
+  border: 1px solid #d0b995;
+  border-radius: 9px;
+  background: #ead8ba;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-memory-fact h2 {
+  margin: 0;
+  color: #382417;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-memory-fact p {
+  margin: 4px 0 0;
+  color: #594630;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 18px;
+  padding: 14px;
+  border: 1px solid #ad9167;
+  border-radius: 12px;
+  background: #f4ead8;
+  color: #382417;
+  box-shadow: 0 4px 10px #2c12052b;
+}
+
+/* 방문 기록 페이지는 관심 목록과 같은 한지 프레임으로 세로 공간을 채웁니다. */
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-view {
+  display: flex;
+  min-height: 100%;
+  padding: 0;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card.hanji-card {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  flex: 1 0 100%;
+  min-height: 100%;
+  align-content: start;
+  margin: 0;
+  padding: var(--hanji-frame-inset-block) var(--hanji-frame-inset-inline);
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card.hanji-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-form-card {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 18px;
+  padding: 14px;
+  border: 1px solid #ad9167;
+  border-radius: 12px;
+  background: #f4ead8;
+  color: #382417;
+  box-shadow: 0 4px 10px #2c12052b;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-form-card > .map-heading {
+  margin: 0;
+  padding: 0 0 8px;
+  border: 0;
+  border-bottom: 1px solid #d0b995;
+  border-radius: 0;
+  background: transparent;
+  color: #382417;
+  box-shadow: none;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-form-card .text-back {
+  display: block;
+  margin: 0 0 8px;
+  padding: 0;
+  color: #87543a;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-form-card .page-title {
+  margin: 0;
+  color: #382417;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-form-card .travel-form {
+  margin-top: 0;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card > .map-heading {
+  margin: 0;
+  padding: 0 0 8px;
+  border: 0;
+  border-bottom: 1px solid #d0b995;
+  border-radius: 0;
+  background: transparent;
+  color: #382417;
+  box-shadow: none;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-list-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-list-heading-row .page-title {
+  min-width: 0;
+  margin: 0;
+  color: #382417;
+  font-size: clamp(19px, 5vw, 23px);
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-province-filter {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  color: #87543a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-province-filter select {
+  max-width: min(34vw, 132px);
+  min-height: 36px;
+  padding: 0 26px 0 9px;
+  border: 1px solid #ad9167;
+  border-radius: 8px;
+  background: #fbefd8;
+  color: #382417;
+  font: 600 11px var(--font);
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card .record-count {
+  margin: 3px 0 0;
+  color: #755d43;
+  font-size: 12px;
+}
+
+#mapScreen .photo-upload-status {
+  padding: 8px 10px;
+  border: 1px solid #d0b995;
+  border-radius: 8px;
+  background: #f7ecd8;
+  color: #755d43;
+  line-height: 1.5;
+}
+#mapScreen .photo-upload-status:empty { display: none; }
+
+#mapScreen .photo-upload-status.is-error {
+  border-color: #ad6047;
+  background: #fae5dc;
+  color: #8b382b;
+}
+
+#mapScreen .travel-photo-preview:empty {
+  display: none;
+}
+
+#mapScreen .travel-photo-preview {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+}
+
+#mapScreen .travel-photo-preview.has-photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#mapScreen .travel-photo-preview .photo-preview-item {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #c6a77c;
+  border-radius: 8px;
+  background: #ead8ba;
+}
+
+#mapScreen .travel-photo-preview .photo-preview-item > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#mapScreen .travel-photo-preview .photo-preview-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid #f4e4c9;
+  border-radius: 50%;
+  background: #392719e8;
+  color: #fff3df;
+  font: 700 17px/1 var(--font);
+  cursor: pointer;
+}
+
+#mapScreen .travel-photo-preview .photo-preview-remove:focus-visible {
+  outline: 2px solid #a24d30;
+  outline-offset: 2px;
+}
+
+#mapScreen .travel-photo-preview.has-photos .map-photo-picker-button {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-items {
+  display: grid;
+  gap: 8px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card .record-card {
+  margin: 0;
+  border-color: #c5a981;
+  background: #fbefd8;
+}
+
+/* 저장 기록 카드의 나란한 사진·내용 배치를 지도 방문 기록에도 적용합니다. */
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card .record-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 98px;
+  padding: 3px;
+  border-radius: 8px;
+  background: #ead8ba;
+  text-align: left;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card .record-card > .record-card-thumb {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card .record-card-thumb > img,
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card .record-card-thumb > .record-placeholder {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  border-radius: inherit;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card .record-card-thumb > img {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card .record-card-thumb > .record-placeholder {
+  display: grid;
+  place-items: center;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card .record-card > span:nth-child(2) {
+  align-content: center;
+  gap: 5px;
+  padding: 4px 24px 4px 10px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card .record-card > span:nth-child(2) > small {
+  display: grid;
+  gap: 2px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card .record-card > i {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card .empty-state b {
+  color: #54361f;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card .empty-state p {
+  color: #705a43;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-count-row,
+#root .app-shell.map-app-shell #mapScreen .record-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-count-row:has(.record-selection-actions) {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-selection-actions {
+  flex: 1 0 100%;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-selection-toggle,
+#root .app-shell.map-app-shell #mapScreen .record-selection-actions button {
+  flex: 0 0 auto;
+  min-height: 0;
+  padding: 3px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #68402b;
+  font: 700 11px/1.3 var(--font);
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-selection-toggle {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-selection-actions .is-danger {
+  border: 0;
+  background: transparent;
+  color: #97492f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-selection-actions button:disabled {
+  opacity: .5;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-selection-hint {
+  margin: 8px 0;
+  color: #705a43;
+  font-size: 12px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .map-record-row {
+  position: relative;
+  min-width: 0;
+  border-radius: 8px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .map-record-row .record-card {
+  position: relative;
+  z-index: 1;
+  touch-action: pan-y;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-card-thumb {
+  position: relative;
+}
+
+#root .app-shell.map-app-shell #mapScreen .record-select-indicator {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  left: 6px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid #f8e6c8;
+  border-radius: 50%;
+  background: rgb(48 39 29 / 75%);
+  color: #fff5df;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+#root .app-shell.map-app-shell #mapScreen .map-record-row.is-selected .record-select-indicator {
+  border-color: #97492f;
+  background: #97492f;
+}
+
+#root .app-shell.map-app-shell #mapScreen .map-panel > .map-page-heading {
+  padding-inline: 0 !important;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 0 2px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-pagination > span {
+  min-width: 42px;
+  color: #382417;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card > .full-button {
+  margin-top: 2px;
+}
+
+/* Keep the selected-region detail the same width as the map frame; the food strip scrolls inside its own bounds. */
+#root .app-shell.map-app-shell #mapScreen .map-panel.has-selected-region,
+#root .app-shell.map-app-shell #mapScreen .map-region-expansion.is-open,
+#root .app-shell.map-app-shell #mapScreen .map-region-expansion-inner,
+#root .app-shell.map-app-shell #mapScreen .region-inline-view,
+#root .app-shell.map-app-shell #mapScreen .region-detail-view,
+#root .app-shell.map-app-shell #mapScreen .region-detail-card,
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-foods,
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-food-list {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#root .app-shell.map-app-shell #mapScreen .map-region-expansion.is-open,
+#root .app-shell.map-app-shell #mapScreen .map-region-expansion-inner,
+#root .app-shell.map-app-shell #mapScreen .region-inline-view,
+#root .app-shell.map-app-shell #mapScreen .region-detail-view,
+#root .app-shell.map-app-shell #mapScreen .region-detail-card {
+  width: 100%;
+}
+
+/* Stack record actions so the underline link never collides with the history button. */
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-record-actions {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 10px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-record-actions > p {
+  margin: 0;
+  color: #6b5947;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-record-actions > .button {
+  margin: 0;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .record-write-link {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid #783d2c;
+  border-radius: 8px;
+  background: #97492f;
+  box-shadow: 0 2px 4px rgb(40 20 8 / 18%);
+  color: #fff5e8;
+  font: 700 14px/1.4 var(--font);
+  text-align: center;
+  text-decoration: none;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-record-actions > button[data-action="list"] {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #a8875e;
+  border-radius: 8px;
+  background: #f4e8d2;
+  box-shadow: none;
+  color: #594630;
+  font: 700 14px/1.4 var(--font);
+  text-align: center;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-record-actions > button[data-action="list"]:focus-visible {
+  outline: 2px solid #8a4529;
+  outline-offset: 3px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-form-card .travel-form > button[type="submit"].full-button {
+  display: block;
+  justify-self: start;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #a24d30;
+  font: 700 14px/1.4 var(--font);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-form-card .travel-form > button[type="submit"].full-button:focus-visible {
+  outline: 2px solid #8a4529;
+  outline-offset: 3px;
+}
+
+/* 지도 기록 액션은 앱의 기존 기능을 유지하는 밑줄 텍스트 컨트롤로 통일합니다. */
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-record-actions > .map-record-text-action,
+#root .app-shell.map-app-shell #mapScreen .travel-record-form-card .travel-form > .map-record-text-action {
+  display: inline-block;
+  justify-self: start;
+  align-self: start;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #a24d30;
+  font: 700 14px/1.4 var(--font);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-record-actions > .map-record-text-action:focus-visible,
+#root .app-shell.map-app-shell #mapScreen .travel-record-form-card .travel-form > .map-record-text-action:focus-visible {
+  outline: 2px solid #8a4529;
+  outline-offset: 3px;
+}
+
+/* Region detail actions: plain left-aligned history link and centered write link. */
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-record-actions > button[data-action="list"].map-record-text-action {
+  display: block;
+  justify-self: start;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #594630;
+  text-align: left;
+  text-decoration: none;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-record-actions > button.record-write-link {
+  justify-self: center;
+  align-self: center;
+  width: auto;
+  margin-inline: auto;
+  color: #87543a;
+  text-align: center;
+}

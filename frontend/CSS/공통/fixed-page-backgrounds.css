@@ -1,0 +1,75 @@
+/* Keep page artwork fixed to the device frame and behind every interactive layer. */
+#root .app-shell:not(.is-home) {
+  isolation: isolate;
+}
+
+#root .app-shell:not(.is-home):not(:has(> .app-screen.loading-screen)):not(:has(> .app-screen.kf-entry))::before {
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: var(--app-frame-center);
+  width: var(--app-frame-width);
+  height: 100dvh;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+#root .app-shell:not(.is-home):has(> .app-header)::before {
+  filter: saturate(.7) contrast(.9) brightness(.94);
+}
+
+/* Loading keeps its hanji artwork, now painted on the fixed rear layer. */
+#root .app-shell:has(> .app-screen.loading-screen) {
+  isolation: isolate;
+  background: transparent !important;
+}
+
+#root .app-shell:has(> .app-screen.loading-screen)::before {
+  display: block !important;
+  content: "" !important;
+  position: fixed;
+  z-index: -1;
+  inset: 0 auto 0 var(--app-frame-center);
+  width: var(--app-frame-width);
+  height: 100dvh;
+  transform: translateX(-50%);
+  background-color: var(--entry-hanji-color, #f5e5cc);
+  background-image: var(--entry-hanji-image);
+  background-position: center, center, left top;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 154px 128px;
+  pointer-events: none;
+}
+
+#root .app-shell:has(> .app-screen.loading-screen) > .app-screen.loading-screen,
+#root .app-shell:has(> .app-screen.loading-screen) > .app-screen.loading-screen .loading-paper {
+  background: transparent !important;
+}
+
+/* Entry and login screens share one stationary paper backplate. */
+#root .app-shell:has(> .app-screen.kf-entry) {
+  isolation: isolate;
+  background: transparent !important;
+}
+
+#root .app-shell:has(> .app-screen.kf-entry)::before {
+  display: block !important;
+  content: "" !important;
+  position: fixed;
+  z-index: -1;
+  inset: 0 auto 0 var(--app-frame-center);
+  width: var(--app-frame-width);
+  height: 100dvh;
+  transform: translateX(-50%);
+  background-color: var(--entry-hanji-color, #f5e5cc);
+  background-image: var(--entry-hanji-image);
+  background-position: center, center, left top;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 154px 128px;
+  pointer-events: none;
+}
+
+#root .app-shell:has(> .app-screen.kf-entry) > .app-screen.kf-entry,
+#root .app-shell:has(> .app-screen.kf-entry) > .app-screen.kf-entry.kf-entry {
+  background: transparent !important;
+}

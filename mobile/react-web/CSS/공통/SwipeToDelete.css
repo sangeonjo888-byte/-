@@ -1,0 +1,75 @@
+.swipe-delete-shell {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  isolation: isolate;
+}
+
+.swipe-delete-reveal {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding-right: 4px;
+  pointer-events: none;
+}
+
+.swipe-delete-button {
+  display: grid;
+  flex: 0 0 64px;
+  width: 64px;
+  min-height: 56px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #bd4934;
+  color: #fff2d9;
+  box-shadow: 0 2px 4px #32170e38;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: filter 120ms ease, transform 120ms ease;
+}
+
+.swipe-delete-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.swipe-delete-button:active {
+  filter: brightness(.94);
+  transform: scale(.96);
+}
+
+.swipe-delete-button:focus-visible {
+  outline: 2px solid #f5e2c2;
+  outline-offset: -4px;
+}
+
+.swipe-delete-track {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  transform: translateX(var(--swipe-offset, 0));
+  transition: transform 190ms cubic-bezier(.2, .8, .2, 1);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.swipe-delete-track[data-dragging="true"] { transition: none; }
+.swipe-delete-track[data-deleting="true"] { pointer-events: none; }
+.swipe-delete-track > * { user-select: text; -webkit-user-select: text; }
+
+.swipe-delete-shell .food-review-row {
+  min-height: 100%;
+  background: #f7ecd8;
+}
+
+.swipe-delete-shell .my-review-card {
+  min-height: 100%;
+}

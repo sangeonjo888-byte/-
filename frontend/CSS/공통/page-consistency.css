@@ -1,0 +1,592 @@
+/* The home screen is the shared visual baseline for every page. */
+:root {
+  --app-frame-max: 430px;
+  --app-side-space: 18px;
+  --app-header-height: 68px;
+  --app-main-frame-start: clamp(190px, 26.88dvh, 260px);
+  --app-main-header-height: clamp(94px, 16.8dvh, 160px);
+  --home-welcome-height: clamp(89px, 14.5dvh, 150px);
+  --home-maru-height: clamp(64px, 12dvh, 142px);
+  --app-bottom-nav-height: 67px;
+  --font-brand: 30px;
+  --font-brand-weight: 700;
+  --font-brand-color: #ffefce;
+  --feature-action-fill: #873d2d;
+  --feature-action-hover: #713326;
+  --feature-action-text: #fff9ed;
+  --font-page-title: 24px;
+  --font-section-title: 22px;
+  --font-label: 17px;
+  --font-body: 16px;
+  --font-control: 16px;
+  --font-nav-label: 12px;
+  --size-icon-nav: 22px;
+  --button-height-home-primary: 48px;
+  --button-height-home-secondary: 43px;
+  --button-radius-home: 10px;
+}
+
+html {
+  min-height: 100%;
+  scrollbar-gutter: auto;
+}
+
+body {
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  align-items: stretch;
+}
+
+/* Make the React mount point share the full viewport before centering the app. */
+body > #root {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  justify-content: center;
+}
+
+/*
+ * Mobile: fill the available device viewport.
+ * Desktop preview: stay centered and capped at the phone width.
+ * Do not couple frame width to viewport height or force a fixed aspect ratio.
+ */
+.app-shell {
+  box-sizing: border-box;
+  width: min(100%, var(--app-frame-max));
+  max-width: var(--app-frame-max);
+  min-width: 0;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  aspect-ratio: auto;
+  flex: 0 1 var(--app-frame-max);
+  align-self: stretch;
+  padding-right: var(--app-side-space) !important;
+  padding-left: var(--app-side-space) !important;
+  padding-bottom: 0 !important;
+  font-family: var(--font);
+  font-size: 14px;
+  overflow: hidden;
+}
+
+/* Loading and guest screens fill the app frame without drawing a second frame. */
+.app-shell > .app-screen {
+  box-sizing: border-box;
+  width: calc(100% + 2 * var(--app-side-space));
+  max-width: none;
+  min-height: 0;
+  height: auto;
+  flex: 1 1 auto;
+  margin-right: calc(-1 * var(--app-side-space));
+  margin-left: calc(-1 * var(--app-side-space));
+  padding-right: var(--app-side-space);
+  padding-left: var(--app-side-space);
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(155deg, #1b1c19 0%, #151613 54%, #191813 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.app-shell > .guest-screen {
+  overflow-y: auto;
+}
+
+/* Mobile app pages scroll inside the fixed device frame with native touch gestures. */
+.app-shell > .app-screen:not(.loading-screen) {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app-shell > .auth-screen:not([hidden]) {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Keep the device frame identical; only the page content scrolls inside it. */
+.app-shell > main {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(var(--app-bottom-nav-height) + 33px + env(safe-area-inset-bottom));
+}
+
+.app-shell > .auth-screen:not([hidden]) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0 !important;
+  height: auto;
+  flex: 1 1 auto;
+}
+
+.app-shell > .topbar, .app-shell > .finder-topbar, .app-shell > .profile-topbar {
+  flex: 0 0 var(--app-header-height);
+}
+
+.app-shell .start-screen {
+  padding-right: var(--app-side-space) !important;
+  padding-left: var(--app-side-space) !important;
+}
+
+.bottom-nav {
+  left: 50%;
+  width: min(100%, var(--app-frame-max));
+  height: calc(var(--app-bottom-nav-height) + env(safe-area-inset-bottom));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  touch-action: none;
+  user-select: none;
+}
+
+/* 같은 화면 너비에서는 메뉴 선택에 관계없이 같은 칸을 씁니다. */
+#root .app-shell > .bottom-nav {
+  padding: 4px 7px calc(4px + env(safe-area-inset-bottom));
+  border-width: 1px;
+  border-style: solid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.app-shell > .status-bar {
+  box-sizing: border-box;
+  height: calc(27px + env(safe-area-inset-top));
+  min-height: calc(27px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+}
+
+.bottom-nav,
+.floating-scroll-controls {
+  box-sizing: border-box;
+}
+
+.app-shell > .topbar, .app-shell > .finder-topbar, .app-shell > .profile-topbar, .app-shell .auth-screen > .login-topbar {
+  height: var(--app-header-height);
+  min-height: var(--app-header-height);
+  flex: 0 0 var(--app-header-height);
+}
+
+.app-shell .splash-brand {
+  height: var(--app-header-height);
+}
+
+/* All header profile controls share an opaque badge over photos, paper and wood. */
+.app-shell header .profile-button:not([hidden]) {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid #683b25;
+  border-radius: 50%;
+  background: #fff2d4;
+  color: #68321f;
+  box-shadow: inset 0 0 0 2px #d9ac6d, 0 2px 4px #30190759;
+}
+
+.app-shell header .profile-button > .profile-avatar {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  justify-self: center;
+  border: 0;
+  transform: none;
+}
+
+.app-shell header .profile-button > .profile-avatar::before,
+.app-shell header .profile-button > .profile-avatar::after {
+  left: 50%;
+  transform: translateX(-50%);
+  background: currentColor;
+}
+
+.app-shell header .profile-button > .profile-avatar::before {
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.app-shell header .profile-button > .profile-avatar::after {
+  bottom: 2px;
+  width: 22px;
+  height: 10px;
+  border-radius: 12px 12px 5px 5px;
+}
+
+.app-shell header .profile-button:focus-visible {
+  outline: 2px solid #fff2d4;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #683b25;
+}
+
+.app-shell .brand,
+.app-shell .splash-brand h1,
+.app-shell .login-topbar > span:nth-child(2) {
+  font-size: var(--font-brand);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.app-shell .login-topbar {
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+}
+
+.app-shell main .section-heading h1, .app-shell main > h1, .app-shell main .profile-welcome h1, .app-shell main .stage-title h2, .app-shell main .encyclopedia-hero-copy h1, .app-shell main .login-prompt-stage h2 {
+  font-size: var(--font-page-title);
+  line-height: 1.35;
+}
+
+.app-shell main .section-heading p, .app-shell main .profile-welcome p:last-child {
+  font-size: var(--font-body);
+  line-height: 1.5;
+}
+
+.app-shell .field-label {
+  font-size: var(--font-label);
+}
+
+.app-shell input:not([type="checkbox"]):not([type="radio"]),
+.app-shell select,
+.app-shell textarea {
+  font-size: var(--font-control);
+}
+
+.app-shell .button {
+  box-sizing: border-box;
+  min-height: var(--button-height-home-primary);
+  font-family: var(--font);
+  border-radius: var(--button-radius-home);
+}
+
+.app-shell .upload-actions .button {
+  min-height: var(--button-height-home-secondary);
+}
+
+.app-shell .upload-actions .home-photo-upload {
+  border-color: #c7ad83;
+  background: #f3ecdf;
+  color: #171612;
+}
+
+.app-shell button:not(.button):not(.bottom-nav button):not(.profile-button):not(.finder-profile):not(.floating-scroll-controls button):not(.finder-back) {
+  box-sizing: border-box;
+}
+
+.app-shell .button:active,
+.app-shell button:active,
+.app-shell a:active {
+  transform: none !important;
+}
+
+.bottom-nav button,
+.bottom-nav a {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  color: #b8b4ab;
+  text-decoration: none;
+}
+
+/* Keep the loading wordmark inside the same centered phone frame. */
+.app-shell .loading-center h1 {
+  max-width: 100%;
+  font-size: 44px;
+  white-space: nowrap;
+}
+
+/* Guest home keeps the same five destinations and layout as member home. */
+.app-shell.is-guest .challenge-card,
+.app-shell.is-guest .map-card,
+.app-shell.is-guest .bottom-nav [data-tab="챌린지"],
+.app-shell.is-guest .bottom-nav [data-tab="지도"] {
+  display: flex !important;
+}
+
+.app-shell.is-guest .bottom-nav {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+}
+
+.bottom-nav small {
+  font-size: var(--font-nav-label) !important;
+  line-height: 1.2;
+}
+
+.bottom-nav button.active,
+.bottom-nav a.active {
+  color: var(--gold);
+  font-weight: inherit;
+}
+
+.bottom-nav button.active > span,
+.bottom-nav a.active > span {
+  transform: none;
+}
+
+
+/* Back controls stay above the fixed bottom navigation. */
+.finder-back,
+.profile-topbar > a:first-child,
+.profile-topbar > button:first-child,
+.challenge-guide-back:not(.challenge-result-home) {
+  position: fixed;
+  z-index: 25;
+  bottom: calc(var(--app-bottom-nav-height) + env(safe-area-inset-bottom) + 10px);
+  left: max(var(--app-side-space), calc((100vw - var(--app-frame-max)) / 2 + var(--app-side-space)));
+  display: grid;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #c39558;
+  border-radius: 50%;
+  background: #4b2d1c;
+  color: #f2d6a2;
+  font-size: 25px;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 5px 16px #0008;
+}
+
+.profile-topbar > button:first-child {
+  cursor: pointer;
+}
+
+.app-shell .auth-back {
+  position: fixed;
+  z-index: 25;
+  left: max(var(--app-side-space), calc((100vw - var(--app-frame-max)) / 2 + var(--app-side-space)));
+  bottom: 18px;
+  width: 46px;
+  height: 46px;
+  padding: 0 0 2px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 50%;
+  background: #211f19;
+  text-align: center;
+  box-shadow: 0 5px 16px #0008;
+}
+
+/* 버튼의 모든 상태가 같은 셀과 아이콘 상자를 사용합니다. */
+#root .bottom-nav > :is(button, a) {
+  display: grid;
+  grid-template-rows: 28px 27px;
+  place-content: center;
+  place-items: center;
+  gap: 1px;
+  box-sizing: border-box;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0;
+  min-height: 0 !important;
+  margin: 0;
+  padding: 0 !important;
+  font: inherit;
+  transform: none !important;
+  transition: none !important;
+}
+
+.bottom-nav > :is(button, a) > span {
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  width: 28px !important;
+  height: 28px !important;
+  flex: 0 0 28px !important;
+  color: inherit;
+  font-size: var(--size-icon-nav) !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+.bottom-nav > :is(button, a) > small { color: inherit; }
+
+.bottom-nav .bottom-nav-icon {
+  display: block;
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px;
+  min-height: 22px;
+  flex: 0 0 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transform: none !important;
+  transition: none !important;
+}
+/* Keep the home food search CTA in the same rounded dark style as the challenge controls. */
+.app-shell.is-home .search-card .search-button {
+  min-height: 40px;
+  border: 1px solid #10110f;
+  border-radius: 30px;
+  background: #10110f;
+  color: #f1e7d4;
+}
+
+.app-shell .upload-actions .button {
+  width: 100%;
+}
+
+.photo-stack-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  vertical-align: middle;
+}
+
+.camera-icon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  vertical-align: middle;
+}
+
+.upload-symbol .photo-stack-icon {
+  width: 29px;
+  height: 29px;
+  flex-basis: 29px;
+}
+
+/* 홈 이외의 기능 페이지는 챌린지와 같은 한옥 배경을 공유합니다. */
+.app-shell:not(.is-home) {
+  isolation: isolate;
+}
+
+.app-shell:not(.is-home)::before {
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  width: min(100vw, var(--app-frame-max, 430px));
+  height: 100dvh;
+  transform: translateX(-50%);
+  background-color: #21170f;
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent var(--app-main-header-height),
+      rgba(55, 35, 19, .7) var(--app-main-header-height),
+      rgba(55, 35, 19, .7) 100%
+    ),
+    linear-gradient(#4b2414, #784220),
+    url("../../assets/home-hall/curtain-and-courtyard.jpg?v=2"),
+    url("../../assets/home-hall/cabinet-wood.jpg"),
+    url("../../assets/home-hall/maru.jpg");
+  background-position:
+    center top,
+    center top,
+    center calc(var(--app-main-header-height) - 12px),
+    center calc(var(--app-main-header-height) + var(--home-welcome-height)),
+    center bottom;
+  background-repeat: no-repeat;
+  background-size:
+    100% 100%,
+    100% var(--app-main-header-height),
+    100% calc(var(--home-welcome-height) + 12px),
+    100% calc(100% - var(--app-main-header-height) - var(--home-welcome-height) - var(--home-maru-height)),
+    100% var(--home-maru-height);
+  content: "";
+  opacity: 1;
+  pointer-events: none;
+}
+
+.app-shell > main:has(.login-gate),
+.app-shell:has(:is(.account-drawer.is-open, .category-menu-drawer.is-open, .challenge-live-camera)) > main {
+  overflow-y: hidden;
+}
+
+.category-menu-drawer {
+  max-height: calc(100dvh - var(--app-header-height) - 27px - env(safe-area-inset-top));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-drawer, .account-drawer-backdrop, .category-menu-drawer, .category-menu-backdrop {
+    transition: none;
+  }
+}
+
+/* Give page copy a small, consistent inset so left-aligned text clears card edges. */
+.app-shell main :is(h1, h2, h3, p, li, dt, dd):not(.result-empty-message) {
+  padding-inline: 6px;
+}
+
+/* Keep the shared masthead fixed while every page's content scrolls inside the app frame. */
+#root .app-shell:has(> .app-header) > .status-bar {
+  position: fixed;
+  z-index: 61;
+  top: 0;
+  left: 50%;
+  width: min(100vw, var(--app-frame-max, 430px));
+  max-width: var(--app-frame-max, 430px);
+  transform: translateX(-50%);
+}
+
+#root .app-shell:has(> .app-header) > .app-header {
+  position: fixed !important;
+  z-index: 60;
+  top: 0 !important;
+  left: var(--app-frame-center);
+  box-sizing: border-box;
+  width: var(--app-frame-width) !important;
+  max-width: var(--app-frame-max, 430px) !important;
+  margin-inline: 0 !important;
+  transform: translateX(-50%) !important;
+}
+
+/* Status remains over the sign; every page shares the same header origin. */
+#root .app-shell.is-home:has(> .app-header) > .status-bar {
+  top: env(safe-area-inset-top, 0px);
+  left: max(8px, calc(50% - var(--app-frame-max, 430px) / 2 + 8px));
+  width: max-content;
+  max-width: calc(var(--app-frame-max, 430px) - 16px);
+  transform: none;
+}
+
+#root .app-shell.is-home:has(> .app-header) > #homeScreen {
+  position: absolute;
+  top: var(--app-main-header-height);
+  right: 0;
+  bottom: var(--app-bottom-nav-space);
+  left: 0;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  overscroll-behavior: none;
+}
+

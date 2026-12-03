@@ -1,0 +1,14 @@
+/* Keep the banner fit algorithm's measured size and geometry; add only visual styling. */
+.app-shell.is-home .home-welcome-banner h1 {
+  --font: 'Noto Sans KR';
+  font-family: 'Noto Sans KR' !important;
+  color: #4f301d;
+  letter-spacing: .015em;
+  text-shadow: 0 1px 0 #fff6d847;
+  mix-blend-mode: multiply;
+  text-wrap: balance;
+}
+
+html:lang(en) .app-shell.is-home .home-welcome-banner h1 {
+  letter-spacing: .005em;
+}

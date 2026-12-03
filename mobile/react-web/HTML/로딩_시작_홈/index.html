@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111210" />
+    <title>K-Food Lens — 한국 음식 찾기</title>
+    <link rel="stylesheet" href="../../CSS/공통/styles.css" />
+    <link rel="stylesheet" href="../../CSS/공통/page-consistency.css" />
+</head>
+
+<body>
+    <div class="app-shell">
+        <div class="status-bar"><span id="localTime" aria-label="현재 기기 시간">--:--</span></div>
+        <section class="auth-screen loading-screen" id="loadingScreen">
+            <div class="loading-center"><span class="loading-rule"></span>
+                <h1>K-Food Lens</h1>
+                <p>한국의 맛을 준비하고 있어요</p>
+                <div class="loading-track"><i></i></div><small>LOADING</small>
+            </div>
+        </section>
+        <section class="auth-screen start-screen" id="startScreen" hidden>
+            <div class="splash-brand"><span class="brand-rule"></span>
+                <h1>K-Food Lens</h1><span class="brand-rule"></span>
+            </div>
+            <div class="splash-photo-frame"><img id="splashPhoto" src="../../assets/bulgogi.jpg" alt=""
+                    aria-hidden="true" /><span class="photo-shade"></span><span class="photo-caption">한국의 맛을 발견해
+                    보세요</span></div>
+            <div class="splash-actions">
+                <label class="language-label" for="languageSelect">언어 선택</label>
+                <select id="languageSelect" aria-label="언어 선택">
+                    <option>한국어</option>
+                    <option>English</option>
+                    <option>日本語</option>
+                </select>
+                <button class="button button-red splash-login" type="button" data-open-screen="loginScreen">로그인</button>
+                <button class="button button-red splash-signup" type="button"
+                    data-open-screen="signupScreen">회원가입</button>
+                <button class="button button-outline splash-skip" type="button" data-open-screen="guestScreen">로그인 없이
+                    건너뛰기</button>
+            </div>
+        </section>
+        <section class="auth-screen guest-screen" id="guestScreen" hidden>
+            <div class="login-topbar"><button class="auth-back" data-auth-back="startScreen"
+                    aria-label="뒤로">←</button><span>K-Food Lens</span><span></span></div>
+            <div class="guest-content">
+                <span class="guest-label">GUEST MODE</span>
+                <h1>비회원 둘러보기</h1>
+                <p class="login-welcome">한국 음식 정보를 자유롭게 살펴보세요.</p>
+                <div class="guest-notice"><strong>비회원 이용 안내</strong><span>검색·방문·음식 활동 기록은 저장되지 않아요.</span></div>
+                <button type="button" class="guest-feature" data-guest-action="음식 찾기"><span>⌕</span><b>AI 음식
+                        찾기</b><small>사진과 음식 특징으로 한국 음식을 찾아보세요.</small><i>›</i></button>
+                <button type="button" class="guest-feature" data-guest-action="음식 도감"><span>▤</span><b>음식
+                        도감</b><small>한국 음식의 이름과 특징을 둘러보세요.</small><i>›</i></button>
+                <button type="button" class="guest-feature" data-guest-action="편의점 꿀조합"><span>▣</span><b>편의점
+                        꿀조합</b><small>한국 편의점에서 즐기는 조합을 살펴보세요.</small><i>›</i></button>
+                <div class="guest-foot"><span>비회원으로 홈을 둘러보세요.</span><button type="button" id="guestContinue">계속
+                        건너뛰기</button></div>
+            </div>
+        </section>
+        <section class="login-screen auth-screen" id="loginScreen" hidden>
+            <div class="login-topbar"><button class="auth-back" data-auth-back="startScreen"
+                    aria-label="뒤로">←</button><span>K-Food Lens</span><span></span></div>
+            <div class="login-content">
+                <div class="login-mark"></div>
+                <h1>로그인</h1>
+                <p class="login-welcome">K-Food Lens에 오신 것을 환영합니다.</p>
+                <form id="loginForm">
+                    <label for="loginEmail">이메일 주소</label>
+                    <input id="loginEmail" type="email" placeholder="이메일 주소를 입력하세요" autocomplete="email" required />
+                    <label for="loginPassword">비밀번호</label>
+                    <div class="password-wrap"><input id="loginPassword" type="password" placeholder="비밀번호를 입력하세요"
+                            autocomplete="current-password" required /><button type="button" id="togglePassword"
+                            aria-label="비밀번호 보기">◉</button></div>
+                    <button class="button login-submit" type="submit">로그인</button>
+                </form>
+                <div class="login-links"><button type="button" data-open-screen="findIdScreen">아이디
+                        찾기</button><i>|</i><button type="button" data-open-screen="resetPasswordScreen">비밀번호 찾기</button>
+                </div>
+                <div class="login-divider"></div>
+                <button type="button" class="social-button google-button" data-login-message="Google 로그인"><span>◎</span>
+                    Google 로그인</button>
+                <button type="button" class="social-button kakao-button" data-login-message="Kakao 로그인"><span>○</span>
+                    KAKAO 로그인</button>
+                <button type="button" class="signup-button" data-open-screen="signupScreen">회원가입</button>
+                <p class="login-note" id="loginNote" aria-live="polite"></p>
+            </div>
+        </section>
+        <section class="auth-screen secondary-auth" id="signupScreen" hidden>
+            <div class="login-topbar"><button class="auth-back" data-auth-back="loginScreen"
+                    aria-label="뒤로">←</button><span>K-Food Lens</span><span></span></div>
+            <div class="login-content">
+                <div class="login-mark"></div>
+                <h1>회원가입</h1>
+                <form id="signupForm">
+                    <label for="signupName">이름</label><input id="signupName" placeholder="이름을 입력하세요" autocomplete="name"
+                        required />
+                    <label for="signupEmail">이메일 주소</label><input id="signupEmail" type="email"
+                        placeholder="이메일 주소를 입력하세요" autocomplete="email" required />
+                    <label for="signupPassword">비밀번호</label><input id="signupPassword" type="password"
+                        placeholder="비밀번호를 입력하세요" autocomplete="new-password" minlength="8" required />
+                    <label for="signupConfirm">비밀번호 확인</label><input id="signupConfirm" type="password"
+                        placeholder="비밀번호를 다시 입력하세요" autocomplete="new-password" minlength="8" required />
+                    <label class="check-row"><input type="checkbox" required /> 이용약관 동의</label>
+                    <label class="check-row"><input type="checkbox" required /> 개인정보 처리방침 동의</label>
+                    <button class="button login-submit" type="submit">회원가입</button>
+                </form>
+                <p class="auth-footnote">이미 계정이 있으신가요? <button type="button" data-open-screen="loginScreen">로그인</button>
+                </p>
+                <p class="login-note" id="signupNote" aria-live="polite"></p>
+            </div>
+        </section>
+        <section class="auth-screen secondary-auth" id="findIdScreen" hidden>
+            <div class="login-topbar"><button class="auth-back" data-auth-back="loginScreen"
+                    aria-label="뒤로">←</button><span>K-Food Lens</span><span></span></div>
+            <div class="login-content">
+                <div class="login-mark"></div>
+                <h1>아이디 찾기</h1>
+                <p class="login-welcome">가입할 때 등록한 정보를 입력해 주세요.</p>
+                <form id="findIdForm">
+                    <label for="findIdName">이름</label><input id="findIdName" placeholder="이름을 입력하세요" autocomplete="name"
+                        required />
+                    <label for="findIdEmail">이메일 주소</label><input id="findIdEmail" type="email"
+                        placeholder="가입한 이메일 주소를 입력하세요" autocomplete="email" required />
+                    <button class="button login-submit" type="submit">아이디 찾기</button>
+                </form>
+                <p class="login-note" id="findIdNote" aria-live="polite"></p>
+                <button class="text-back" type="button" data-open-screen="loginScreen">로그인 화면으로 돌아가기</button>
+            </div>
+        </section>
+        <section class="auth-screen secondary-auth" id="resetPasswordScreen" hidden>
+            <div class="login-topbar"><button class="auth-back" data-auth-back="loginScreen"
+                    aria-label="뒤로">←</button><span>K-Food Lens</span><span></span></div>
+            <div class="login-content">
+                <div class="login-mark"></div>
+                <h1>비밀번호 찾기</h1>
+                <p class="login-welcome">가입한 이메일 주소를 입력해 주세요.</p>
+                <form id="resetPasswordForm">
+                    <label for="resetEmail">이메일 주소</label><input id="resetEmail" type="email"
+                        placeholder="이메일 주소를 입력하세요" autocomplete="email" required />
+                    <button class="button login-submit" type="submit">비밀번호 재설정 링크 받기</button>
+                </form>
+                <p class="login-note" id="resetNote" aria-live="polite"></p>
+                <button class="text-back" type="button" data-open-screen="loginScreen">로그인 화면으로 돌아가기</button>
+            </div>
+        </section>
+        <header class="topbar" hidden>
+            <span class="topbar-spacer" aria-hidden="true"></span>
+            <a class="brand" href="#home" aria-label="K-Food Lens 홈">K-Food Lens</a>
+            <button class="profile-button" id="profileButton" aria-label="내 프로필" hidden><span class="profile-avatar"
+                    aria-hidden="true"></span></button>
+        </header>
+
+        <main id="homeScreen" hidden>
+            <section class="search-card panel" id="searchPanel">
+                <div class="section-heading"><span class="heading-icon">⌕</span>
+                    <div>
+                        <h1>AI 음식 찾기</h1>
+                        <p>사진 또는 음식의 특징을 설명해 한국 음식을 찾아보세요.</p>
+                    </div>
+                </div>
+                <button class="upload-zone" id="uploadZone" aria-label="음식 사진 업로드">
+                    <span class="upload-symbol">▧<b>＋</b></span><span id="uploadLabel">음식 사진을 올리거나 찍어보세요</span>
+                </button>
+                <input type="file" id="photoInput" accept="image/*" hidden />
+                <div class="upload-actions">
+                    <button class="button button-outline" id="uploadButton"><span>▧</span> 사진 업로드</button>
+                    <button class="button button-red" id="cameraButton"><span>◉</span> 사진 촬영</button>
+                </div>
+                <label class="field-label" for="foodDescription"><span>✎</span> 음식 특징 설명하기</label>
+                <textarea id="foodDescription" rows="2"
+                    placeholder="음식의 모양, 재료, 맛, 기억나는 특징 등을 자유롭게 작성해 보세요."></textarea>
+                <button class="button button-red search-button" id="findFood"><span class="search-icon">⌕</span> 음식
+                    찾기</button>
+                <p class="inline-result" id="searchResult" aria-live="polite"></p>
+            </section>
+
+            <section class="panel encyclopedia" id="encyclopedia">
+                <button class="section-heading accordion-heading" id="categoryToggle" aria-expanded="true">
+                    <span class="heading-icon book-icon">▤</span><span>
+                        <h2>음식 도감</h2>
+                        <p>한국 음식의 이름과 특징을 알아보세요.</p>
+                    </span><span class="chevron">⌄</span>
+                </button>
+                <div class="category-grid" id="categoryGrid">
+                    <button class="category-tile" data-category="밥류"><span>🍚</span><b>밥류</b></button>
+                    <button class="category-tile" data-category="면류"><span>🍜</span><b>면류</b></button>
+                    <button class="category-tile" data-category="국·찌개"><span>🍲</span><b>국·찌개</b></button>
+                    <button class="category-tile" data-category="고기류"><span>🥩</span><b>고기류</b></button>
+                    <button class="category-tile" data-category="분식"><span>🥘</span><b>분식</b></button>
+                    <button class="category-tile" data-category="반찬"><span>🥬</span><b>반찬</b></button>
+                    <button class="category-tile" data-category="전·튀김"><span>🥞</span><b>전·튀김</b></button>
+                    <button class="category-tile" data-category="간식·디저트"><span>🍡</span><b>간식·디저트</b></button>
+                    <button class="category-tile" data-category="음료"><span>🍵</span><b>음료</b></button>
+                </div>
+                <div class="category-feedback" id="categoryFeedback" aria-live="polite"></div>
+            </section>
+
+            <a class="feature-card challenge-card" href="#challenge" data-nav="챌린지"><span
+                    class="feature-icon">♜</span><span class="feature-copy"><b>챌린지</b><small>다양한 한국 음식에 도전해
+                        보세요.</small></span><span class="feature-art">🍲 🏆</span><span class="arrow">›</span></a>
+            <a class="feature-card store-card" href="#store" data-nav="편의점 꿀조합"><span class="feature-icon">▣</span><span
+                    class="feature-copy"><b>편의점 꿀조합</b><small>한국 편의점에서 즐길 수 있는 다양한 조합을 살펴보세요.</small></span><span
+                    class="feature-art">🥤 🍜</span><span class="arrow">›</span></a>
+            <a class="feature-card map-card" href="#map" data-nav="지도"><span class="feature-icon">♧</span><span
+                    class="feature-copy"><b>지도</b><small>한국 곳곳의 음식 정보를 지도에서 둘러보세요.</small></span><span
+                    class="feature-art">📍 🗺️</span><span class="arrow">›</span></a>
+        </main>
+
+        <nav class="bottom-nav" id="homeNav" aria-label="주요 메뉴" hidden>
+            <button data-tab="음식찾기"><span>⌕</span><small>음식찾기</small></button>
+            <button data-tab="챌린지"><span>♜</span><small>챌린지</small></button>
+            <button class="active" data-tab="홈"><span>⌂</span><small>홈</small></button>
+            <button data-tab="편의점"><span>▣</span><small>편의점</small></button>
+            <button data-tab="지도"><span>◫</span><small>지도</small></button>
+        </nav>
+        <div class="floating-scroll-controls" id="scrollControls" aria-label="화면 위로 이동"></div>
+        <div class="toast" id="toast" role="status"></div>
+    </div>
+    <script src="../../JS/공통/sidebar.js"></script>
+    <script src="../../JS/공통/floating-scroll.js"></script>
+    <script src="../../JS/로딩_시작_홈/app.js"></script>
+</body>
+
+</html>

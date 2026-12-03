@@ -1,0 +1,173 @@
+/* Fluid constraints shared by every route; page-specific art and palette stay intact. */
+:root {
+  --app-safe-top: env(safe-area-inset-top, 0px);
+  --app-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --app-safe-left: env(safe-area-inset-left, 0px);
+  --app-safe-right: env(safe-area-inset-right, 0px);
+  --app-safe-inline: max(var(--app-safe-left), var(--app-safe-right));
+  --app-control-gutter: clamp(12px, 4vw, 20px);
+}
+
+html,
+body,
+#root {
+  min-width: 0;
+  max-width: 100%;
+}
+
+html {
+  min-height: 100%;
+  min-height: 100svh;
+  overflow-x: clip;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  width: 100%;
+  min-height: 100%;
+  min-height: 100svh;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+body > #root {
+  width: 100%;
+  min-height: 100%;
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+
+#root .app-shell {
+  box-sizing: border-box;
+  width: min(calc(100% - var(--app-safe-left) - var(--app-safe-right)), var(--app-frame-max, 430px));
+  max-width: 100%;
+  min-width: 0;
+  min-height: 100svh;
+  min-height: 100dvh;
+  height: 100svh;
+  height: 100dvh;
+  max-height: none;
+  flex: 0 1 var(--app-frame-max, 430px);
+}
+
+/* Let flex/grid descendants use the actual available content width. */
+.app-shell :where(main, section, article, form, header, footer, nav, aside, fieldset,
+  .hanji-card, .panel, .card, [class*="content"], [class*="copy"], [class*="title"],
+  [class*="label"], [class*="description"], [class*="details"]) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app-shell :where(p, li, dt, dd, label, small, figcaption, h1, h2, h3, button, a, [role="button"]) {
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  hyphens: none !important;
+}
+
+.app-shell :where(input, textarea, select, button, a, [role="button"]) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  touch-action: manipulation;
+}
+
+.app-shell :where(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+  font-size: max(16px, 1em) !important;
+  scroll-margin-block: 12px;
+}
+
+.app-shell :where(textarea) {
+  max-inline-size: 100%;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.app-shell :where(img, video, canvas) {
+  max-inline-size: 100%;
+}
+
+.app-shell :where(.button, button, a[role="button"], [role="button"]) {
+  text-wrap: pretty;
+}
+
+.app-shell :where(main, [class*="scroll"], [class*="list"], [role="dialog"], dialog) {
+  overscroll-behavior-inline: contain;
+  scroll-padding-block-end: calc(var(--app-bottom-nav-height, 67px) + 24px + var(--app-safe-bottom));
+}
+
+#root .app-shell .bottom-nav {
+  left: calc(var(--app-safe-left) + (100% - var(--app-safe-left) - var(--app-safe-right)) / 2);
+  width: min(calc(100% - var(--app-safe-left) - var(--app-safe-right)), var(--app-frame-max, 430px));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: calc(var(--app-bottom-nav-height, 67px) + var(--app-safe-bottom));
+  min-height: calc(var(--app-bottom-nav-height, 67px) + var(--app-safe-bottom));
+  padding-bottom: max(5px, var(--app-safe-bottom));
+}
+
+#root .app-shell .bottom-nav :where(button, small, span) {
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+  word-break: normal !important;
+  overflow-wrap: normal;
+}
+
+#root .app-shell .bottom-nav button {
+  width: 100%;
+}
+
+#root .app-shell .bottom-nav small {
+  white-space: normal;
+  text-wrap: balance;
+  line-height: var(--line-nav, 1.2);
+}
+
+#root .app-shell.is-home .home-search-form textarea {
+  min-height: 76px !important;
+}
+
+.app-shell :where(.header-language-menu, .language-options, .category-menu-drawer,
+  [role="dialog"], dialog, .account-drawer) {
+  max-inline-size: calc(100vw - 2 * max(8px, var(--app-safe-inline, 0px)));
+  max-block-size: calc(100dvh - var(--app-safe-top) - var(--app-safe-bottom) - 16px);
+}
+
+@media (max-width: 429px) {
+  #root .app-shell.is-home .home-search-form textarea {
+    min-height: 96px !important;
+  }
+}
+
+@media (max-width: 359px) {
+  :root { --app-control-gutter: 12px; }
+
+  #root .app-shell > .bottom-nav > :is(button, a) {
+    grid-template-rows: 28px minmax(15px, 29px);
+    gap: 0;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  #root .app-shell {
+    min-height: 100svh;
+    min-height: 100dvh;
+    height: 100svh;
+    height: 100dvh;
+  }
+
+  .app-shell > main {
+    scroll-padding-block-start: calc(var(--app-main-header-height, 94px) + var(--app-safe-top));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

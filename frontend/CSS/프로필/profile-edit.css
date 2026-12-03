@@ -1,0 +1,528 @@
+.app-shell.account-edit-shell {
+  --account-ink: #402515;
+  --account-muted: #705139;
+  --account-rule: #9b6b3d;
+  width: min(100vw, 430px);
+  min-height: 100dvh;
+  height: 100dvh;
+  padding: 0 12px max(12px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  background: transparent !important;
+  color: var(--account-ink);
+  font-family: var(--font) !important;
+  scrollbar-color: #a48665 #eee2d1;
+}
+
+.account-edit-sheet {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 410px;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-self: center;
+  margin: auto;
+  padding: 25px 22px 16px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.account-edit-header {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  align-items: center;
+  min-height: 46px;
+  margin-bottom: 4px;
+}
+
+.account-edit-header h1 {
+  margin: 0;
+  color: var(--account-ink);
+  font-size: clamp(23px, 6.4vw, 28px) !important;
+  font-weight: 700 !important;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.account-edit-main {
+  display: flex;
+  width: 100%;
+  max-width: 390px;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-self: center;
+  padding: 0;
+}
+
+.account-edit-icon-section {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  align-items: center;
+  flex-direction: column;
+  gap: 9px;
+  margin: 12px 0 21px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--account-ink);
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
+
+.account-edit-icon-section::before,
+.account-edit-icon-section::after {
+  display: none !important;
+  content: none !important;
+}
+
+.account-edit-avatar:hover,
+.account-edit-avatar:focus-visible {
+  outline: 2px solid #9f6a37;
+  outline-offset: 3px;
+}
+
+.account-edit-avatar {
+  display: grid;
+  width: clamp(98px, 29vw, 120px);
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid #90613a;
+  border-radius: 50%;
+  background: #f5e8cf;
+  color: #754726;
+  box-shadow: inset 0 0 0 5px #e6c99a, 0 3px 8px #48280d2c;
+  font: inherit;
+  cursor: pointer;
+}
+
+.account-edit-avatar svg {
+  width: 58%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.2;
+}
+
+.account-icon-picker {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 6px;
+  margin: 3px 0 2px;
+  background: transparent;
+}
+
+.account-icon-picker[hidden] { display: none; }
+
+.account-icon-color-group {
+  display: grid;
+  gap: 4px;
+  padding: 5px 0 7px;
+  border-top: 1px solid #d8c3a4;
+  color: var(--profile-icon-color);
+}
+
+.account-icon-color-group h2 {
+  margin: 0;
+  color: var(--profile-icon-color);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.account-icon-color-group > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.account-icon-choice {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #65452b;
+  font: inherit;
+  cursor: pointer;
+}
+
+.account-icon-choice > span {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--profile-icon-color) 55%, #e9d6b7);
+  border-radius: 50%;
+  background: var(--profile-icon-surface);
+  color: var(--profile-icon-color);
+  transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.account-icon-choice .profile-icon-glyph {
+  width: 29px;
+  height: 29px;
+}
+
+.account-icon-choice small {
+  color: var(--profile-icon-color);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.account-icon-choice.is-selected > span {
+  border-color: var(--profile-icon-color);
+  background: color-mix(in srgb, var(--profile-icon-color) 14%, #f8edd9);
+  box-shadow: inset 0 0 0 2px #f9efd9;
+}
+
+.account-icon-choice:focus-visible > span {
+  outline: 2px solid #984a30;
+  outline-offset: 2px;
+}
+
+.profile-icon-glyph {
+  display: block;
+  width: 64%;
+  height: 64%;
+}
+
+.profile-avatar--wood { --profile-icon-color: #754726; --profile-icon-surface: #f3e4c9; }
+.profile-avatar--terracotta { --profile-icon-color: #9e4932; --profile-icon-surface: #f4dfd2; }
+.profile-avatar--pine { --profile-icon-color: #355b4c; --profile-icon-surface: #e1ebdf; }
+
+#root .app-shell .account-edit-avatar.profile-avatar--wood,
+#root .app-shell .account-edit-avatar.profile-avatar--terracotta,
+#root .app-shell .account-edit-avatar.profile-avatar--pine {
+  border-color: var(--profile-icon-color);
+  background: var(--profile-icon-surface);
+  color: var(--profile-icon-color);
+  box-shadow: inset 0 0 0 5px rgb(255 250 239 / 66%), 0 3px 9px rgb(77 45 21 / 12%);
+}
+
+.account-edit-icon-action {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #633b1e;
+  line-height: 1.25;
+  pointer-events: none;
+}
+
+.account-edit-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.account-edit-field-label {
+  margin: 7px 0 -5px;
+  color: var(--account-ink);
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  line-height: 1.3;
+}
+
+.account-edit-field-note {
+  margin: 0 0 -2px;
+  color: var(--account-muted);
+  font-size: 12px !important;
+  line-height: 1.4;
+}
+
+.account-edit-input {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #a17a50;
+  border-radius: 8px;
+  background: #f4e5ca;
+  color: #3b2819;
+  font: 500 16px/1.4 var(--font);
+}
+
+.account-edit-input {
+  padding: 10px 13px;
+  outline: none;
+}
+
+.account-edit-input::placeholder { color: #80654b; opacity: 1; }
+
+.account-edit-input:focus-visible {
+  border-color: #77421f;
+  box-shadow: 0 0 0 3px #a8753b35;
+}
+
+.account-edit-email-wrap { position: relative; }
+
+.account-edit-email-wrap .account-edit-input { padding-right: 52px; }
+
+.account-edit-input.is-locked {
+  border-color: #b79c77;
+  background: #e8d4b2;
+  color: #60462e;
+  cursor: not-allowed;
+}
+
+.account-edit-email-wrap > svg {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 23px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: #69482c;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
+  pointer-events: none;
+}
+
+.account-edit-email-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 2px 5px;
+  color: var(--account-muted);
+  font-size: 13px !important;
+  line-height: 1.4;
+}
+
+.account-edit-save {
+  min-height: 52px;
+  margin: 18px 0 0;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #984a30;
+  font: 700 17px/1.25 var(--font);
+  cursor: pointer;
+  box-shadow: none;
+  transition: color .16s ease;
+}
+
+.account-edit-save:hover:not(:disabled) { background: transparent; color: #71351f; }
+.account-edit-save:active:not(:disabled) { color: #572a0d; }
+.account-edit-save:disabled { cursor: progress; opacity: .7; }
+
+.account-edit-actions {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.account-edit-actions button {
+  display: inline-flex;
+  min-width: 40px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: #80654c;
+  font: 600 15px/1.3 var(--font);
+  cursor: pointer;
+}
+
+.account-edit-actions button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.account-edit-actions .account-edit-withdraw {
+  color: #a94730;
+}
+
+.account-edit-toast {
+  position: fixed;
+  z-index: 30;
+  right: 18px;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  left: 18px;
+  width: fit-content;
+  max-width: calc(100vw - 36px);
+  margin-inline: auto;
+  padding: 12px 16px;
+  border: 1px solid #a87848;
+  border-radius: 9px;
+  background: #f7e8cb;
+  color: #432b18;
+  box-shadow: 0 8px 24px #442b1738;
+  font-size: 14px !important;
+  text-align: center;
+}
+
+.account-edit-shell :is(button, input, select):focus-visible {
+  outline: 2px solid #824a27;
+  outline-offset: 3px;
+}
+
+@media (max-width: 360px) {
+  .account-edit-shell { padding-inline: 8px; }
+  .account-edit-sheet { padding: 23px 18px 14px !important; }
+  .account-edit-header h1 { font-size: 22px !important; }
+  .account-edit-field-label { font-size: 16px !important; }
+  .account-edit-input,
+  .account-edit-save { min-height: 49px; font-size: 16px; }
+}
+
+/* 회원정보 수정 화면을 시작 가이드의 밝은 한지·둥근 카드 분위기로 맞춥니다. */
+#root .app-shell.account-edit-shell {
+  --account-ink: #452a18;
+  --account-muted: #765b43;
+  --account-rule: #d1a16b;
+  padding: 0 12px !important;
+  background: #ffecd2 url("../../assets/entry/paper.webp") 0 0 / 154px 128px repeat !important;
+  scrollbar-color: #ba9268 #ffecd2;
+}
+
+#root .app-shell.account-edit-shell::before {
+  background: #ffecd2 url("../../assets/entry/paper.webp") 0 0 / 154px 128px repeat;
+}
+
+#root .app-shell.account-edit-shell::after {
+  display: none;
+}
+
+#root .app-shell.account-edit-shell > .account-edit-sheet.hanji-card {
+  position: absolute;
+  top: max(95px, calc(var(--app-safe-top) + 72px)) !important;
+  bottom: auto !important;
+  inset-inline: 14px;
+  box-sizing: border-box;
+  width: auto;
+  max-width: 410px;
+  height: auto;
+  min-height: 0;
+  max-height: calc(100dvh - max(95px, calc(var(--app-safe-top) + 72px)) - var(--app-bottom-nav-space) - 12px);
+  align-self: stretch;
+  margin: 0 auto;
+  padding: 22px 18px 14px !important;
+  overflow: hidden auto !important;
+  overscroll-behavior-y: contain;
+  border: 1px solid #d3a16a !important;
+  border-radius: 24px !important;
+  background: rgb(255 248 234 / 84%) !important;
+  box-shadow: 0 9px 22px rgb(93 57 27 / 13%) !important;
+}
+
+#root .app-shell.account-edit-shell .account-edit-sheet.hanji-card::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 6px;
+  border: 1px solid rgb(210 158 101 / 43%);
+  border-image: none;
+  border-radius: 19px;
+  pointer-events: none;
+}
+
+#root .app-shell.account-edit-shell .account-edit-header {
+  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  min-height: 42px;
+  margin-bottom: 4px;
+}
+
+#root .app-shell.account-edit-shell .account-edit-header h1 {
+  color: #4a2d19;
+  font-size: clamp(25px, 6vw, 29px) !important;
+  letter-spacing: -.025em;
+}
+
+#root .app-shell.account-edit-shell .account-edit-icon-section {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  gap: 8px;
+  margin: 10px 0 17px;
+  color: #54341e;
+}
+
+#root .app-shell.account-edit-shell .account-edit-avatar {
+  width: clamp(94px, 27vw, 110px);
+  border: 1px solid #c99b66;
+  background: #eee0c9;
+  color: #775332;
+  box-shadow: inset 0 0 0 5px #f6ebd8, 0 3px 9px rgb(77 45 21 / 12%);
+}
+
+#root .app-shell.account-edit-shell .account-edit-icon-action {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #653d21;
+}
+
+#root .app-shell.account-edit-shell .account-edit-field-label {
+  margin: 5px 0 -4px;
+  color: #4b2e1b;
+  font-size: 16px !important;
+}
+
+#root .app-shell.account-edit-shell .account-edit-field-note {
+  color: #765b43;
+  font-size: 12px !important;
+}
+
+#root .app-shell.account-edit-shell .account-edit-input {
+  min-height: 48px;
+  border: 1px solid #d4c3ab;
+  border-radius: 12px;
+  background: #fffaf1;
+  color: #3d2b1d;
+}
+
+#root .app-shell.account-edit-shell .account-edit-input.is-locked {
+  border-color: transparent;
+  background: #eee4d5;
+  color: #68543f;
+}
+
+#root .app-shell.account-edit-shell .account-edit-save {
+  min-height: 54px;
+  margin-top: 13px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #984a30;
+  box-shadow: none;
+}
+
+#root .app-shell.account-edit-shell .account-edit-save:hover:not(:disabled) {
+  background: transparent;
+  color: #71351f;
+}
+
+#root .app-shell.account-edit-shell .account-edit-actions .account-edit-withdraw {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 6px;
+  transform: translateY(9px);
+  font-size: 13px;
+  line-height: 1.2;
+}
+

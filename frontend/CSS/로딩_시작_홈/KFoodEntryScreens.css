@@ -1,0 +1,2734 @@
+/* 시작 화면과 로그인 없이 건너뛰기 화면 전용 스타일 */
+:root {
+  --entry-hanji-color: #f5e5cc;
+  --entry-hanji-image:
+    radial-gradient(ellipse at 15% 12%, rgb(255 253 242 / 34%), transparent 42%),
+    linear-gradient(145deg, rgb(255 245 222 / 22%), rgb(221 182 129 / 12%)),
+    url("../../assets/entry/paper.webp");
+}
+
+.kf-entry,
+.kf-entry * {
+  box-sizing: border-box;
+}
+
+.kf-entry {
+  --entry-ink: #321b0d;
+  --entry-brown: #683008;
+  --entry-line: #c48b53;
+  container-type: inline-size;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 auto;
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+  background: #fff0dc url("../../assets/entry/paper.webp") center / cover;
+  color: var(--entry-ink);
+  font-family: var(--font) !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.kf-entry::-webkit-scrollbar {
+  display: none;
+}
+
+/* 진입 화면은 기능 페이지용 한옥 사진 배경을 상속하지 않습니다. */
+.app-shell:has(> .app-screen.kf-entry)::before {
+  display: none;
+}
+
+#root .app-shell:has(> .app-screen.kf-entry) {
+  --font-page-title: clamp(18px, 5.2vw, 22px);
+  --font-section-title: 16px;
+  --font-body: 14px;
+  --font-control: 14px;
+}
+
+.app-shell:has(> .app-screen.kf-entry) {
+  height: 100dvh;
+  min-height: 100dvh;
+  padding-bottom: 0 !important;
+}
+
+.app-shell:not(.is-home):not(.store-combo-page) > .app-screen.kf-entry {
+  position: absolute !important;
+  inset: 0 auto 0 50% !important;
+  background: #fff0dc url("../../assets/entry/paper.webp") center / cover !important;
+  width: min(100vw, var(--app-frame-max, 430px)) !important;
+  max-width: var(--app-frame-max, 430px) !important;
+  height: auto !important;
+  flex: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translateX(-50%) !important;
+  overflow: hidden !important;
+}
+
+.kf-entry__top,
+.kf-entry__bottom {
+  width: 100%;
+  flex: 0 0 auto;
+  opacity: .74;
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+}
+
+.kf-entry__top {
+  height: clamp(120px, 22.4dvh, 210px);
+  background-position: center top;
+  background-image: none;
+}
+
+.kf-entry__bottom {
+  height: clamp(110px, 18.5dvh, 185px);
+  margin-top: auto;
+  background-position: center bottom;
+  background-image: none;
+}
+
+.kf-entry--login .kf-entry__top {
+  height: clamp(120px, 22.4dvh, 210px);
+  background-image: none;
+}
+
+.kf-entry--login .kf-entry__bottom {
+  height: clamp(180px, 25dvh, 240px);
+  background-image: none;
+}
+
+/* 시작 화면: 배경 장면 아래에 음식 사진을 비워 둔 프레임과 조작부를 둡니다. */
+.kf-entry__login-body {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0 4.5%;
+  background: transparent;
+}
+
+.kf-entry__photo {
+  width: 100%;
+  height: clamp(180px, 33dvh, 312px);
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 2px solid #fffaf1;
+  border-radius: clamp(16px, 4.5cqw, 22px);
+  background: linear-gradient(145deg, #f4e1c5, #fff4e2 52%, #ead3b2);
+  box-shadow: 0 2px 8px rgb(82 44 17 / 14%);
+}
+
+.kf-entry__taegeuk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2.2cqw, 12px);
+  width: clamp(165px, 44cqw, 190px);
+  height: clamp(30px, 8.5cqw, 38px);
+}
+
+.kf-entry__taegeuk > img {
+  display: block;
+  flex: 0 0 auto;
+  width: clamp(30px, 8.2cqw, 36px);
+  height: clamp(30px, 8.2cqw, 36px);
+  object-fit: contain;
+}
+
+.kf-entry__taegeuk > span {
+  flex: 1 1 auto;
+  height: 2px;
+  border-radius: 999px;
+}
+
+.kf-entry__taegeuk > span:first-child {
+  background: linear-gradient(90deg, transparent, #d93435 22%);
+}
+
+.kf-entry__taegeuk > span:last-child {
+  background: linear-gradient(90deg, #1763aa 78%, transparent);
+}
+
+.kf-entry__controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(9px, 2.4cqw, 12px);
+  padding: 0 6% 0;
+  margin-top: clamp(10px, 1.4dvh, 14px);
+}
+
+.kf-entry__language {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: clamp(46px, 12cqw, 52px);
+  padding: 0 14px;
+  border: 1px solid #9b693d;
+  border-radius: 999px;
+  background: #fff7e9;
+  color: var(--entry-ink);
+}
+
+.kf-entry__language > span:first-child {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  color: #613516;
+}
+
+.kf-entry__language > span:first-child svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+
+.kf-entry__language select {
+  width: 100%;
+  min-width: 0;
+  padding: 0 !important;
+  appearance: none;
+  border: 0 !important;
+  outline-offset: 3px;
+  background: transparent;
+  color: inherit;
+  font: 600 15px/1.2 var(--font) !important;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.kf-entry__language > span:last-child {
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.kf-entry button {
+  font-family: var(--font) !important;
+  cursor: pointer;
+  transform: none !important;
+  transition-property: color, background-color, border-color, box-shadow;
+}
+
+.kf-entry button:hover,
+.kf-entry button:active,
+.kf-entry button:focus,
+.kf-entry button:focus-visible {
+  transform: none !important;
+}
+
+.kf-entry__primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 94%;
+  min-height: clamp(49px, 12.5cqw, 54px);
+  padding: 8px 14px;
+  border: 1px solid #9d6138;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #71370f, #4f2109);
+  color: #fff8e9;
+  font-size: clamp(15px, 3.9cqw, 17px) !important;
+  font-weight: 700 !important;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.kf-entry__primary:hover,
+.kf-entry__primary:active {
+  background: #71370f;
+}
+
+.kf-entry__google {
+  display: grid;
+  flex: 0 0 clamp(30px, 7.5cqw, 34px);
+  width: clamp(30px, 7.5cqw, 34px);
+  height: clamp(30px, 7.5cqw, 34px);
+  overflow: hidden;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #4285f4;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.kf-entry__google img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.kf-entry__text-button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  color: #51290f;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.kf-entry__text-button .kf-entry__text-arrow,
+.kf-entry__start span {
+  font-size: 1.4em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+/* 건너뛰기 안내: 여섯 기능 카드를 3열 2행으로 유지합니다. */
+.kf-entry__welcome-body {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 4px 4%;
+  background: transparent;
+  text-align: center;
+}
+
+.kf-entry__welcome-body h1 {
+  margin: 0 2% 16px;
+  color: #321b0d;
+  font-family: var(--font) !important;
+  font-size: clamp(20px, 5.1cqw, 23px) !important;
+  font-weight: 800 !important;
+  line-height: 1.25;
+  letter-spacing: -.035em;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+
+.kf-entry__description {
+  max-width: 34ch;
+  margin: 0 auto 28px;
+  color: #4f3827;
+  font-family: var(--font) !important;
+  font-size: clamp(13px, 3.4cqw, 15px) !important;
+  line-height: 1.4;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.kf-entry__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, auto));
+  gap: clamp(7px, 1.8cqw, 9px);
+  touch-action: pan-y;
+}
+
+.kf-entry__card {
+  display: flex;
+  min-width: 0;
+  min-height: clamp(125px, 18dvh, 170px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: clamp(4px, 1.2cqw, 6px);
+  padding: 8px clamp(4px, 1.2cqw, 7px);
+  border: 1px solid #c1844d;
+  border-radius: clamp(14px, 4cqw, 20px);
+  background: linear-gradient(145deg, rgb(255 249 235 / 92%), rgb(255 238 213 / 82%));
+  color: #25170d;
+  font-family: var(--font) !important;
+  text-align: center;
+}
+
+.kf-entry__card-icon {
+  display: block;
+  width: clamp(44px, 12cqw, 52px);
+  height: clamp(40px, 11cqw, 48px);
+  flex: 0 0 clamp(40px, 11cqw, 48px);
+  background: none;
+  mix-blend-mode: normal;
+}
+
+.kf-entry__card-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.kf-entry__card strong {
+  color: #2b190d;
+  font-family: var(--font) !important;
+  font-size: clamp(12px, 3.7cqw, 16px) !important;
+  font-weight: 800 !important;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+#root .app-shell .kf-entry__card strong {
+  font-size: clamp(14px, 4vw, 16px) !important;
+}
+
+.kf-entry__card > span:last-child {
+  color: #4f3928;
+  font-family: var(--font) !important;
+  font-size: clamp(10px, 2.9cqw, 12.5px) !important;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+#root .app-shell .kf-entry__card > span:last-child {
+  font-size: clamp(11px, 3.2vw, 13px) !important;
+  line-height: 1.4;
+}
+
+.kf-entry__start {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+  touch-action: manipulation;
+  width: 95%;
+  min-height: clamp(50px, 12.5cqw, 56px);
+  margin: 24px auto 0;
+  font-size: clamp(16px, 4cqw, 17px) !important;
+}
+
+.kf-entry :is(button, select):focus-visible {
+  outline: 2px solid #71370f;
+  outline-offset: 3px;
+}
+
+/* 로그인 없이 건너뛰기 화면에서는 풍경 삽화만 빼고 브랜드 제목을 유지합니다. */
+.kf-entry--welcome .kf-entry__top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background-image: none;
+  opacity: 1;
+}
+
+.kf-entry--welcome .kf-entry__top > strong {
+  color: var(--entry-ink);
+  font-family: var(--font) !important;
+  font-size: clamp(25px, 7cqw, 32px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.kf-entry--welcome .kf-entry__top > img {
+  display: block;
+  width: clamp(94px, 28cqw, 128px);
+  height: auto;
+  object-fit: contain;
+}
+
+.kf-entry--welcome .kf-entry__bottom {
+  background-image: none;
+  opacity: 1;
+}
+
+/* 로그인 시작 화면은 참고 이미지처럼 로고, 빈 사진 프레임, 로그인 조작부 순서로 배치합니다. */
+.kf-entry--login .kf-entry__top {
+  display: flex;
+  height: clamp(100px, 14.5dvh, 145px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background-image: none;
+  opacity: 1;
+}
+
+.kf-entry--login .kf-entry__top > strong {
+  color: #683008;
+  font-family: var(--font) !important;
+  font-size: clamp(38px, 10.2cqw, 46px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.kf-entry--login .kf-entry__top > img {
+  display: block;
+  width: clamp(165px, 44cqw, 190px);
+  height: auto;
+  object-fit: contain;
+}
+
+.kf-entry--login .kf-entry__login-body {
+  justify-content: flex-start;
+  gap: 0;
+  padding-inline: 4.5%;
+}
+
+.kf-entry--login .kf-entry__photo {
+  height: clamp(240px, 47dvh, 450px);
+  border: 2px solid #fffdf8;
+  border-radius: clamp(28px, 8cqw, 36px);
+  background: linear-gradient(145deg, #fff8eb, #fffdf7 52%, #fbf0df);
+  box-shadow: 0 6px 14px rgb(82 44 17 / 13%);
+}
+
+.kf-entry--login .kf-entry__controls {
+  gap: clamp(12px, 2.2dvh, 21px);
+  padding-inline: 2%;
+  margin-top: clamp(22px, 4dvh, 38px);
+}
+
+.kf-entry--login .kf-entry__language {
+  width: 96%;
+  height: clamp(54px, 7.2dvh, 66px);
+  border-width: 2px;
+  background: rgb(255 250 241 / 92%);
+}
+
+.kf-entry--login .kf-entry__language select {
+  display: block;
+  align-self: center;
+  height: 36px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  appearance: none;
+  -webkit-appearance: none;
+  color: #4c270f;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 36px !important;
+}
+
+.kf-entry--login .kf-entry__language > span:last-child {
+  align-self: center;
+  justify-self: center;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.kf-entry--login .kf-entry__primary {
+  width: 100%;
+  min-height: clamp(54px, 8dvh, 72px);
+  font-size: clamp(17px, 4.2cqw, 19px) !important;
+}
+
+.kf-entry--login .kf-entry__text-button {
+  min-height: clamp(44px, 6dvh, 56px);
+  margin-top: clamp(4px, 1.5dvh, 14px);
+  font-size: clamp(18px, 4.8cqw, 22px) !important;
+  text-underline-offset: 5px;
+}
+
+.kf-entry--login .kf-entry__bottom {
+  display: none;
+}
+
+@media (max-height: 700px) {
+  .kf-entry--login .kf-entry__top { height: 12dvh; }
+  .kf-entry--login .kf-entry__photo { height: 44dvh; }
+  .kf-entry--login .kf-entry__controls { gap: 9px; margin-top: 2.5dvh; }
+  .kf-entry--login .kf-entry__language { height: 50px; }
+  .kf-entry--login .kf-entry__primary { min-height: 52px; }
+  .kf-entry--login .kf-entry__text-button { min-height: 44px; margin-top: 2px; }
+}
+
+@media (max-width: 350px) {
+  .kf-entry__cards { gap: 5px; }
+  .kf-entry__card { padding-inline: 3px; }
+  .kf-entry__welcome-body h1 { margin-inline: 0; }
+}
+
+@media (max-width: 360px) {
+  .kf-entry__welcome-body h1 { font-size: 19px !important; margin-bottom: 6px; }
+  .kf-entry__description { font-size: 12px !important; margin-bottom: 10px; }
+  .kf-entry__card { gap: 3px; padding-block: 5px; }
+  .kf-entry__card-icon { width: 34px; height: 30px; flex-basis: 30px; }
+  .kf-entry__card strong { font-size: 11px !important; }
+  .kf-entry__card > span:last-child { font-size: 9.5px !important; line-height: 1.28; }
+  .kf-entry__start { min-height: 46px; margin-top: 10px; }
+}
+
+@media (max-height: 700px) {
+  .kf-entry__top { height: 13dvh; }
+  .kf-entry__bottom { height: 12dvh; }
+  .kf-entry__controls { gap: 6px; padding-block: 8px; }
+  .kf-entry__photo { height: 22dvh; }
+  .kf-entry__welcome-body { padding-block: 5px; }
+  .kf-entry__welcome-body h1 { font-size: 18px !important; margin-bottom: 4px; }
+  .kf-entry__description { font-size: 11px !important; line-height: 1.3; margin-bottom: 7px; }
+  .kf-entry__card { min-height: 0; gap: 2px; padding-block: 3px; }
+  .kf-entry__card-icon { width: 30px; height: 25px; flex-basis: 25px; }
+  .kf-entry__card strong { font-size: 10px !important; }
+  .kf-entry__card > span:last-child { font-size: 8.5px !important; line-height: 1.2; }
+  .kf-entry__start { min-height: 40px; margin-top: 7px; font-size: 14px !important; }
+}
+
+@media (max-height: 700px) {
+  .kf-entry--login .kf-entry__top { height: 20dvh; }
+  .kf-entry--login .kf-entry__bottom { height: 14dvh; }
+  .kf-entry__photo { height: 22dvh; }
+}
+
+@media (min-height: 701px) and (max-height: 840px) {
+  .kf-entry__bottom { height: 15dvh; }
+  .kf-entry--login .kf-entry__bottom { height: 15dvh; }
+  .kf-entry__photo { height: 27dvh; }
+  .kf-entry__card { min-height: 15.5dvh; }
+  .kf-entry__welcome-body { padding-block: 4px; }
+}
+
+@media (min-height: 841px) and (max-height: 900px) {
+  .kf-entry--login .kf-entry__bottom { height: 22dvh; }
+  .kf-entry--login .kf-entry__photo { height: 30dvh; }
+}
+
+/* 환영 화면 요소를 전반적으로 키우되 기존 3×2 카드 배열과 한 화면 구성을 유지합니다. */
+#root .app-shell .kf-entry--welcome .kf-entry__top > strong {
+  font-size: clamp(31px, 8.8cqw, 38px) !important;
+  line-height: 1.12 !important;
+}
+
+.kf-entry--welcome .kf-entry__taegeuk {
+  width: clamp(180px, 49cqw, 210px);
+  height: clamp(36px, 9.5cqw, 42px);
+  gap: clamp(9px, 2.5cqw, 13px);
+}
+
+.kf-entry--welcome .kf-entry__taegeuk > img {
+  width: clamp(36px, 9.5cqw, 42px);
+  height: clamp(36px, 9.5cqw, 42px);
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__welcome-body h1 {
+  margin-bottom: 10px;
+  font-size: clamp(24px, 6.7cqw, 29px) !important;
+  line-height: 1.25 !important;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__description {
+  margin-bottom: clamp(14px, 2.4dvh, 22px);
+  font-size: clamp(15px, 4cqw, 17px) !important;
+  line-height: 1.5 !important;
+}
+
+.kf-entry--welcome .kf-entry__cards {
+  gap: clamp(8px, 2.2cqw, 11px);
+}
+
+.kf-entry--welcome .kf-entry__card {
+  min-height: clamp(145px, 19.5dvh, 180px);
+  gap: clamp(5px, 1.5cqw, 8px);
+  padding: 10px clamp(5px, 1.5cqw, 9px);
+  border-width: 1.5px;
+}
+
+.kf-entry--welcome .kf-entry__card-icon {
+  width: clamp(52px, 15cqw, 62px);
+  height: clamp(48px, 14cqw, 58px);
+  flex-basis: clamp(48px, 14cqw, 58px);
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__card strong {
+  font-size: clamp(15px, 4.6vw, 18px) !important;
+  line-height: 1.3 !important;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__card > span:last-child {
+  font-size: clamp(12px, 3.5vw, 14px) !important;
+  line-height: 1.45 !important;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__start {
+  min-height: clamp(56px, 7.5dvh, 68px);
+  margin-top: clamp(14px, 2.4dvh, 22px);
+  font-size: clamp(18px, 4.7vw, 20px) !important;
+}
+
+@media (max-height: 700px) {
+  .kf-entry--welcome .kf-entry__card { min-height: clamp(124px, 17dvh, 145px); }
+  .kf-entry--welcome .kf-entry__description { margin-bottom: 10px; }
+  .kf-entry--welcome .kf-entry__start { margin-top: 10px; }
+}
+
+/* 환영 화면의 주 요소를 한 단계 더 키우고, 브랜드만 약간 아래로 내립니다. */
+#root .app-shell .kf-entry--welcome .kf-entry__top > strong {
+  transform: translateY(8px);
+  font-size: clamp(36px, 10cqw, 43px) !important;
+}
+
+.kf-entry--welcome .kf-entry__welcome-body {
+  padding-inline: 2%;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__welcome-body h1 {
+  font-size: clamp(27px, 7.4cqw, 32px) !important;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__description {
+  font-size: clamp(16px, 4.4cqw, 19px) !important;
+}
+
+.kf-entry--welcome .kf-entry__card {
+  min-height: clamp(158px, 21dvh, 194px);
+  padding-inline: clamp(6px, 2cqw, 10px);
+}
+
+.kf-entry--welcome .kf-entry__card-icon {
+  width: clamp(58px, 16.5cqw, 68px);
+  height: clamp(54px, 15.5cqw, 64px);
+  flex-basis: clamp(54px, 15.5cqw, 64px);
+}
+
+.kf-entry--welcome .kf-entry__welcome-spacer {
+  height: clamp(42px, 7dvh, 58px);
+  flex: 0 0 auto;
+}
+
+.kf-entry--welcome .kf-entry__guide-note {
+  margin: clamp(8px, 1.4dvh, 12px) 0 0;
+  color: #694a32;
+  font-size: clamp(11px, 3cqw, 12px);
+  line-height: 1.35;
+  text-align: center;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__card strong {
+  font-size: clamp(16px, 4.9vw, 19px) !important;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__card > span:last-child {
+  font-size: clamp(13px, 3.8vw, 15px) !important;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__start {
+  min-height: clamp(62px, 8.2dvh, 74px);
+  font-size: clamp(19px, 5vw, 22px) !important;
+}
+
+@media (max-height: 700px) {
+  .kf-entry--welcome .kf-entry__card { min-height: clamp(132px, 18dvh, 154px); }
+  #root .app-shell .kf-entry--welcome .kf-entry__top > strong { font-size: clamp(32px, 9cqw, 38px) !important; }
+}
+
+/* 로그인 시작 화면의 상단 브랜드를 비회원 환영 화면과 동일한 규격으로 맞춥니다. */
+.kf-entry--login .kf-entry__top {
+  height: clamp(120px, 22.4dvh, 210px);
+  gap: 4px;
+}
+
+#root .app-shell .kf-entry--login .kf-entry__top > strong {
+  transform: translateY(8px);
+  font-size: clamp(36px, 10cqw, 43px) !important;
+}
+
+.kf-entry--login .kf-entry__taegeuk {
+  width: clamp(180px, 49cqw, 210px);
+  height: clamp(36px, 9.5cqw, 42px);
+  gap: clamp(9px, 2.5cqw, 13px);
+}
+
+.kf-entry--login .kf-entry__taegeuk > img {
+  width: clamp(36px, 9.5cqw, 42px);
+  height: clamp(36px, 9.5cqw, 42px);
+}
+
+@media (max-height: 700px) {
+  .kf-entry--login .kf-entry__top { height: 13dvh; }
+  #root .app-shell .kf-entry--login .kf-entry__top > strong { font-size: clamp(32px, 9cqw, 38px) !important; }
+}
+
+/* 시작(로그인)과 로그인 없이 건너뛰기의 상단을 같은 규칙으로 렌더링합니다. */
+.kf-entry:is(.kf-entry--login, .kf-entry--welcome) .kf-entry__top {
+  display: flex;
+  height: clamp(120px, 22.4dvh, 210px);
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background-image: none;
+  opacity: 1;
+}
+
+#root .app-shell .kf-entry:is(.kf-entry--login, .kf-entry--welcome) .kf-entry__top > strong {
+  transform: translateY(8px);
+  color: #321b0d;
+  font-family: var(--font) !important;
+  font-size: clamp(36px, 10cqw, 43px) !important;
+  font-weight: 800 !important;
+  line-height: 1.12 !important;
+}
+
+.kf-entry:is(.kf-entry--login, .kf-entry--welcome) .kf-entry__taegeuk {
+  width: clamp(180px, 49cqw, 210px);
+  height: clamp(36px, 9.5cqw, 42px);
+  gap: clamp(9px, 2.5cqw, 13px);
+}
+
+.kf-entry:is(.kf-entry--login, .kf-entry--welcome) .kf-entry__taegeuk > img {
+  width: clamp(36px, 9.5cqw, 42px);
+  height: clamp(36px, 9.5cqw, 42px);
+}
+
+@media (max-height: 700px) {
+  .kf-entry:is(.kf-entry--login, .kf-entry--welcome) .kf-entry__top { height: 13dvh; }
+  #root .app-shell .kf-entry:is(.kf-entry--login, .kf-entry--welcome) .kf-entry__top > strong {
+    font-size: clamp(32px, 9cqw, 38px) !important;
+  }
+}
+
+/* 시작·건너뛰기·Google 로그인은 앱 셸의 같은 한지 바탕을 함께 사용합니다. */
+.app-shell:has(> .kf-entry--login),
+.app-shell:has(> .kf-entry--welcome),
+.app-shell:has(> .login-screen.auth-screen),
+.app-shell:has(> .app-screen.loading-screen) {
+  background-color: var(--entry-hanji-color) !important;
+  background-image: var(--entry-hanji-image) !important;
+  background-position: center, center, left top !important;
+  background-repeat: no-repeat, no-repeat, repeat !important;
+  background-size: 100% 100%, 100% 100%, 154px 128px !important;
+}
+
+#root .app-shell:not(.is-home):not(.store-combo-page) > .app-screen.kf-entry,
+.app-shell:has(> .login-screen.auth-screen) > .login-screen.auth-screen {
+  background: transparent !important;
+}
+
+/* 가이드 화면은 한지 바탕과 어울리는 입체 카드·시작 버튼으로 다시 구성합니다. */
+.kf-entry--welcome .kf-entry__welcome-body {
+  padding-top: clamp(12px, 2.2dvh, 22px);
+}
+
+.kf-entry--welcome .kf-entry__welcome-body h1 {
+  color: #48240f;
+  letter-spacing: -.025em;
+  text-shadow: 0 1px 0 #fff8e9;
+}
+
+.kf-entry--welcome .kf-entry__description {
+  color: #5b3b25;
+  text-shadow: 0 1px 0 #fff8e9;
+}
+
+.kf-entry--welcome .kf-entry__card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #b9783d;
+  border-radius: clamp(18px, 5cqw, 24px);
+  background:
+    linear-gradient(145deg, rgb(255 249 235 / 93%), rgb(249 230 201 / 89%)),
+    url("../../assets/entry/paper.webp") center / cover;
+  box-shadow:
+    inset 0 0 0 2px rgb(255 253 242 / 88%),
+    inset 0 0 0 4px rgb(183 117 58 / 16%),
+    0 4px 10px rgb(92 49 18 / 12%);
+}
+
+.kf-entry--welcome .kf-entry__card::before {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgb(174 105 48 / 25%);
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+
+.kf-entry--welcome .kf-entry__card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.kf-entry--welcome .kf-entry__card-icon {
+  border: 1px solid rgb(169 105 46 / 20%);
+  border-radius: 11px;
+  background-color: rgb(255 240 211 / 82%);
+  box-shadow: 0 2px 5px rgb(89 47 17 / 12%);
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__start {
+  border: 1px solid #9a5124;
+  background: linear-gradient(180deg, #78380f, #572608);
+  box-shadow: inset 0 1px 0 rgb(255 230 188 / 30%), 0 4px 0 #d6ad79;
+  color: #fff5e4;
+}
+
+/* Google 로그인 인증 화면은 가이드와 같은 진입 화면 구성·한지 카드 스타일을 사용합니다. */
+.app-shell:has(> .kf-entry--auth) {
+  background-color: #f5e5cc !important;
+  background-image:
+    radial-gradient(ellipse at 15% 12%, rgb(255 253 242 / 34%), transparent 42%),
+    linear-gradient(145deg, rgb(255 245 222 / 22%), rgb(221 182 129 / 12%)),
+    url("../../assets/entry/paper.webp") !important;
+  background-position: center, center, left top !important;
+  background-repeat: no-repeat, no-repeat, repeat !important;
+  background-size: 100% 100%, 100% 100%, 154px 128px !important;
+}
+
+#root .app-shell > .app-screen.kf-entry--auth {
+  position: relative !important;
+  inset: auto !important;
+  display: flex;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  flex: 1 1 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  transform: none !important;
+}
+
+.kf-entry--auth .kf-entry__top {
+  display: flex;
+  height: clamp(120px, 22.4dvh, 210px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  padding-top: clamp(20px, 3.3dvh, 32px);
+  background-image: none;
+  opacity: 1;
+}
+
+#root .app-shell .kf-entry--auth .kf-entry__top > strong {
+  transform: translateY(8px);
+  color: var(--entry-ink);
+  font-family: var(--font) !important;
+  font-size: clamp(36px, 10cqw, 43px) !important;
+  font-weight: 800 !important;
+  line-height: 1.12;
+}
+
+.kf-entry--auth .kf-entry__taegeuk {
+  width: clamp(180px, 49cqw, 210px);
+  height: clamp(36px, 9.5cqw, 42px);
+  gap: clamp(9px, 2.5cqw, 13px);
+}
+
+.kf-entry--auth .kf-entry__taegeuk > img {
+  width: clamp(36px, 9.5cqw, 42px);
+  height: clamp(36px, 9.5cqw, 42px);
+}
+
+.kf-entry__auth-body {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 5%;
+}
+
+.kf-entry__auth-card {
+  display: flex;
+  width: 100%;
+  max-width: 380px;
+  min-height: clamp(320px, 52dvh, 470px);
+  flex-direction: column;
+  padding: clamp(20px, 5.5cqw, 28px);
+  border: 1px solid #b9783d;
+  border-radius: clamp(20px, 5.5cqw, 26px);
+  background:
+    linear-gradient(145deg, rgb(255 249 235 / 96%), rgb(249 230 201 / 93%)),
+    url("../../assets/entry/paper.webp") center / cover;
+  box-shadow:
+    inset 0 0 0 2px rgb(255 253 242 / 88%),
+    inset 0 0 0 4px rgb(183 117 58 / 16%),
+    0 5px 14px rgb(92 49 18 / 14%);
+  color: #321b0d;
+}
+
+.kf-entry__auth-mark {
+  width: 34px;
+  height: 3px;
+  margin-bottom: 12px;
+  border-radius: 3px;
+  background: #8a4b1e;
+}
+
+.kf-entry__auth-card h1 {
+  margin: 0 0 6px;
+  color: #48240f;
+  font-size: clamp(22px, 6cqw, 27px);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.kf-entry__auth-description {
+  margin: 0 0 16px;
+  color: #5b3b25;
+  font-size: clamp(14px, 3.7cqw, 16px);
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.kf-entry--auth .google-setup-note {
+  min-height: 68px;
+  padding: 12px;
+  border: 1px solid #c1844d;
+  border-radius: 10px;
+  background: #f1dfc1;
+  box-shadow: none;
+  color: #5b3b25;
+}
+
+.kf-entry--auth .google-setup-note strong {
+  color: #48240f;
+  font-size: 15px;
+}
+
+.kf-entry--auth .google-setup-note span,
+.kf-entry--auth .google-loading-note {
+  color: #5b3b25;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.kf-entry--auth .google-button-area {
+  display: flex;
+  min-height: 48px;
+  flex-direction: column;
+  justify-content: center;
+  margin: 18px 0 0;
+}
+
+.kf-entry--auth .google-button-area > div {
+  justify-content: center;
+}
+
+.kf-entry--auth .login-note {
+  min-height: 0;
+  margin: 8px 0 0;
+  color: #70441f;
+  font-size: 12px;
+}
+
+.kf-entry--auth .kf-entry__auth-guest {
+  width: 100%;
+  min-height: 48px;
+  margin: auto 0 0;
+  border: 1px solid #b9783d;
+  border-radius: 12px;
+  background: #fff4df;
+  box-shadow: inset 0 1px 0 #fffdf6;
+  color: #572b0f;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+
+.kf-entry--auth .kf-entry__bottom {
+  display: none;
+}
+
+@media (max-height: 620px) {
+  .kf-entry--auth .kf-entry__top {
+    height: clamp(94px, 15.8dvh, 112px);
+    padding-top: clamp(16px, 3.3dvh, 24px);
+  }
+  .kf-entry__auth-body { padding-block: 6px; }
+  .kf-entry__auth-card { min-height: 300px; padding: 17px; }
+}
+
+/* 로그인 선택 화면: 가이드와 같은 한지 배경, 축소한 랜덤 음식 사진, 하단 조작부 */
+#root .app-shell:has(> .app-screen.kf-entry--login) {
+  min-height: 100dvh;
+}
+
+#root .app-shell:has(> .app-screen.kf-entry--login) > .app-screen.kf-entry--login {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  max-width: var(--app-frame-max, 430px) !important;
+  height: auto !important;
+  flex: none !important;
+  margin: 0 !important;
+  padding: var(--app-safe-top) 0 0 !important;
+  transform: none !important;
+  background: transparent !important;
+}
+
+.kf-entry--login::before {
+  display: none;
+}
+
+.kf-entry--login > * {
+  position: relative;
+  z-index: 1;
+}
+
+.kf-entry--login .kf-entry__top {
+  height: clamp(100px, 14.5dvh, 145px);
+  flex: 0 0 auto;
+  background-image: none !important;
+}
+
+.kf-entry--login .kf-entry__login-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  justify-content: space-between;
+  gap: clamp(10px, 1.5dvh, 14px);
+  padding: 0 4.5% 0;
+}
+
+.kf-entry--login .kf-entry__photo {
+  position: relative;
+  width: 100%;
+  height: clamp(200px, 31.3dvh, 300px);
+  min-height: 0;
+  flex: 0 0 auto;
+  border: 1px solid rgb(132 94 63 / 22%);
+  border-radius: 20px;
+  background-color: #f8f1e6;
+  background-image: none;
+  box-shadow: 0 4px 12px rgb(82 58 35 / 8%);
+}
+
+.kf-entry--login .kf-entry__photo::before {
+  display: none;
+}
+
+.kf-entry--login .kf-entry__controls {
+  flex: 0 0 auto;
+  gap: clamp(9px, 1.25dvh, 12px);
+  padding: 0 4% calc(8px + env(safe-area-inset-bottom));
+  margin-top: auto;
+}
+
+.kf-entry--login .kf-entry__language {
+  width: 100%;
+  height: clamp(52px, 6.2dvh, 56px);
+  flex: 0 0 auto;
+  padding-inline: 12px;
+}
+
+.kf-entry--login .kf-entry__language select {
+  font-size: 16px !important;
+  line-height: 1.3 !important;
+}
+
+.kf-entry--login .kf-entry__primary {
+  width: 100%;
+  height: clamp(54px, 6.25dvh, 58px);
+  min-height: clamp(54px, 6.25dvh, 58px);
+  flex: 0 0 auto;
+  gap: 10px;
+  padding-inline: 12px;
+  font-size: clamp(16px, 4.2cqw, 17px) !important;
+}
+
+.kf-entry--login .kf-entry__google {
+  width: 32px;
+  height: 32px;
+  flex-basis: 32px;
+}
+
+.kf-entry--login .kf-entry__text-button {
+  width: 100%;
+  min-height: 44px;
+  flex: 0 0 auto;
+  margin-top: 0;
+  padding-inline: 10px;
+  font-size: clamp(16px, 4.3cqw, 17px) !important;
+}
+
+.kf-entry--login .kf-entry__bottom {
+  display: none;
+  background-image: none !important;
+}
+
+@media (max-height: 700px) {
+  .kf-entry--login .kf-entry__top { height: clamp(88px, 12dvh, 100px); }
+  .kf-entry--login .kf-entry__photo { height: clamp(170px, 31.3dvh, 220px); }
+  .kf-entry--login .kf-entry__controls {
+    gap: 8px;
+    padding-bottom: calc(5px + env(safe-area-inset-bottom));
+    margin-top: 8px;
+  }
+}
+
+@media (min-width: 481px) {
+  body:has(.kf-entry) { background: #e8dfd2; }
+}
+
+/* 가이드 화면: 브랜드 헤더를 빼고 전체 글자를 기존보다 2px 작게 표시합니다. */
+.kf-entry--welcome .kf-entry__welcome-body h1 {
+  font-size: clamp(25px, calc(7.4cqw - 2px), 30px) !important;
+}
+
+.kf-entry--welcome .kf-entry__description {
+  font-size: clamp(14px, calc(4.4cqw - 2px), 17px) !important;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__card strong {
+  font-size: clamp(14px, calc(4.9cqw - 2px), 17px) !important;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__card > span:last-child {
+  font-size: clamp(11px, calc(3.8cqw - 2px), 13px) !important;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__start {
+  font-size: clamp(17px, calc(5cqw - 2px), 20px) !important;
+}
+
+.kf-entry--welcome .kf-entry__guide-note {
+  font-size: clamp(10px, calc(3cqw - 2px), 10px);
+}
+
+/* 가이드의 제목·설명·기능 카드·버튼을 한 묶음으로 화면 가운데에 정렬합니다. */
+.kf-entry--welcome .kf-entry__welcome-body {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.kf-entry--welcome .kf-entry__welcome-body > :is(h1, .kf-entry__description, .kf-entry__cards, .kf-entry__guide-note) {
+  width: 100%;
+}
+
+/* 참고 화면 비율: 상단 브랜드, 큰 빈 프레임, 하단 로그인 선택 순서로 배치합니다. */
+.kf-entry--login .kf-entry__top {
+  height: clamp(108px, 15.8dvh, 160px);
+  justify-content: flex-start;
+  gap: 2px;
+  padding-top: clamp(20px, 3.3dvh, 32px);
+}
+
+#root .app-shell .kf-entry--login .kf-entry__top {
+  height: clamp(97px, 15.8dvh, 160px) !important;
+}
+
+.kf-entry--login .kf-entry__login-body {
+  justify-content: flex-start;
+  gap: 0;
+}
+
+.kf-entry--login .kf-entry__photo {
+  height: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  margin-bottom: clamp(30px, 5.5dvh, 42px) !important;
+  border: 2px solid #fffdf8;
+  border-radius: clamp(28px, 8cqw, 36px);
+  background: linear-gradient(145deg, #fff8eb, #fffdf7 52%, #fbf0df);
+  box-shadow: 0 6px 14px rgb(82 44 17 / 13%);
+}
+
+.kf-entry--login .kf-entry__controls {
+  gap: clamp(10px, 1.8dvh, 18px);
+  padding-inline: 1.5%;
+  margin-top: auto;
+}
+
+.kf-entry--login .kf-entry__language {
+  width: 96%;
+  height: clamp(54px, 6.8dvh, 66px);
+  border-width: 2px;
+}
+
+.kf-entry--login .kf-entry__primary {
+  width: 100%;
+  height: clamp(56px, 7.8dvh, 74px);
+  min-height: clamp(56px, 7.8dvh, 74px);
+  font-size: clamp(16px, 4.3cqw, 19px) !important;
+}
+
+.kf-entry--login .kf-entry__text-button {
+  min-height: clamp(48px, 7.4dvh, 68px);
+  font-size: clamp(19px, calc(4.4cqw + 3px), 23px) !important;
+}
+
+@media (max-height: 700px) {
+  .kf-entry--login .kf-entry__top {
+    height: clamp(94px, 15.8dvh, 112px);
+    padding-top: clamp(16px, 3.3dvh, 24px);
+  }
+
+  .kf-entry--login .kf-entry__photo {
+    margin-bottom: clamp(14px, 3.2dvh, 22px);
+  }
+
+  .kf-entry--login .kf-entry__controls {
+    gap: 8px;
+    padding-bottom: calc(4px + env(safe-area-inset-bottom));
+  }
+}
+
+/* 시작 화면의 태극 문양과 양쪽 선을 제목 아래로 살짝 내립니다. */
+.kf-entry--login .kf-entry__taegeuk {
+  transform: translateY(4px);
+}
+
+.kf-entry--auth .kf-entry__taegeuk {
+  transform: translateY(8px);
+}
+
+@media (max-height: 700px) {
+  .kf-entry--auth .kf-entry__top {
+    height: clamp(94px, 15.8dvh, 112px);
+    padding-top: clamp(16px, 3.3dvh, 24px);
+  }
+
+  #root .app-shell .kf-entry--auth .kf-entry__top > strong {
+    font-size: clamp(32px, 9cqw, 38px) !important;
+  }
+}
+
+/* 빈 상·하단 장식 영역을 제외하고 가이드 콘텐츠 전체를 화면 정중앙에 둡니다. */
+.kf-entry--welcome .kf-entry__welcome-spacer,
+.kf-entry--welcome .kf-entry__bottom {
+  display: none !important;
+}
+
+.kf-entry--welcome .kf-entry__welcome-body {
+  flex: 1 1 100%;
+  justify-content: center;
+  transform: none;
+}
+
+/* 로그인 브랜드와 안내 카드를 각각 화면의 중앙 축에 배치합니다. */
+.kf-entry--auth {
+  position: relative;
+}
+
+.kf-entry--auth .kf-entry__top {
+  display: none !important;
+}
+
+.kf-entry--auth .kf-entry__auth-body {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 5%;
+  pointer-events: none;
+}
+
+.kf-entry--auth .kf-entry__auth-card {
+  align-items: center;
+  text-align: center;
+  pointer-events: auto;
+}
+
+.kf-entry--auth .kf-entry__auth-mark {
+  margin-inline: auto;
+}
+
+.kf-entry--auth .kf-entry__auth-description,
+.kf-entry--auth .google-setup-note,
+.kf-entry--auth .google-button-area,
+.kf-entry--auth .login-note,
+.kf-entry--auth .kf-entry__auth-guest {
+  width: 100%;
+  text-align: center;
+}
+
+.kf-entry--login .kf-entry__text-button {
+  width: max-content;
+  max-width: 100%;
+  align-self: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.kf-entry--login .kf-entry__text-label {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.kf-entry--login .kf-entry__text-arrow {
+  flex: 0 0 auto;
+  font-size: 1.1em;
+  transform: translateY(-1px);
+}
+
+/* 가이드에서 언어를 선택하고, 로그인 화면에는 두 동작만 세로로 둡니다. */
+.kf-entry--welcome .kf-entry__guide-language {
+  width: min(100%, 420px);
+  height: clamp(48px, 6.2dvh, 56px);
+  flex: 0 0 auto;
+  margin: 0 auto clamp(10px, 1.6dvh, 14px);
+  padding-inline: 14px;
+}
+
+.kf-entry--welcome .kf-entry__guide-language select {
+  font-size: 16px !important;
+  line-height: 1.3 !important;
+}
+
+.kf-entry--welcome .kf-entry__welcome-body > .kf-entry__guide-language {
+  width: min(100%, 420px);
+}
+
+@media (max-height: 700px) {
+  .kf-entry--welcome .kf-entry__guide-language {
+    height: 44px;
+    margin-bottom: 7px;
+  }
+
+  .kf-entry--welcome .kf-entry__welcome-body {
+    padding-block: 2px;
+  }
+
+  .kf-entry--welcome .kf-entry__welcome-body h1 {
+    margin-bottom: 5px;
+  }
+
+  .kf-entry--welcome .kf-entry__description {
+    margin-bottom: 10px;
+  }
+
+  .kf-entry--welcome .kf-entry__card {
+    min-height: clamp(126px, 20dvh, 142px);
+    padding-block: 6px;
+  }
+
+  .kf-entry--welcome .kf-entry__card-icon {
+    width: 42px;
+    height: 38px;
+    flex-basis: 38px;
+  }
+
+  .kf-entry--welcome .kf-entry__guide-note {
+    margin-block: 6px 0;
+  }
+
+  .kf-entry--welcome .kf-entry__start {
+    min-height: 46px;
+    margin-top: 8px;
+  }
+}
+
+/* 언어 선택은 바깥 캡슐 하나로 보이고, 내부 select에는 별도 상자를 그리지 않습니다. */
+#root .app-shell .kf-entry--welcome .kf-entry__guide-language select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 시작·로그인 주요 버튼의 원형 박스만 소폭 축소합니다. */
+.kf-entry--welcome .kf-entry__start {
+  width: 92%;
+  min-height: clamp(54px, 7.2dvh, 66px);
+}
+
+.kf-entry--login .kf-entry__primary {
+  width: 96%;
+  height: clamp(52px, 7.1dvh, 68px);
+  min-height: clamp(52px, 7.1dvh, 68px);
+}
+
+/* 가이드 카드 안의 문장이 길면 줄바꿈하고 행 높이를 내용에 맞춰 늘립니다. */
+.kf-entry--welcome .kf-entry__cards {
+  grid-template-rows: repeat(2, minmax(min-content, auto));
+  align-items: stretch;
+}
+
+.kf-entry--welcome .kf-entry__card {
+  height: auto;
+  min-width: 0;
+  overflow: visible;
+}
+
+.kf-entry--welcome .kf-entry__card strong,
+.kf-entry--welcome .kf-entry__card > span:last-child {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+/* 주요 CTA의 캡슐 외곽을 줄입니다. 구체적인 기존 앱 셀렉터보다 뒤에서 적용합니다. */
+#root .app-shell .kf-entry--welcome .kf-entry__start {
+  width: 88%;
+  min-height: clamp(50px, 6.8dvh, 60px);
+  margin-top: clamp(10px, 1.6dvh, 16px);
+}
+
+#root .app-shell .kf-entry--login .kf-entry__primary {
+  width: 90%;
+  height: clamp(48px, 6.4dvh, 62px);
+  min-height: clamp(48px, 6.4dvh, 62px);
+}
+
+/* 진입 흐름 CTA를 같은 반응형 캡슐 규격으로 맞춥니다. */
+#root .app-shell .kf-entry--welcome .kf-entry__start,
+#root .app-shell .kf-entry--login .kf-entry__primary,
+#root .app-shell .kf-entry--auth .kf-entry__auth-guest {
+  box-sizing: border-box;
+  width: min(82vw, 360px);
+  height: clamp(50px, 6.8dvh, 60px);
+  min-height: clamp(50px, 6.8dvh, 60px);
+  border-radius: 999px;
+}
+
+#root .app-shell .kf-entry--auth .google-button-area {
+  box-sizing: border-box;
+  display: flex;
+  width: min(82vw, 360px);
+  min-height: clamp(50px, 6.8dvh, 60px);
+  align-self: center;
+}
+
+#root .app-shell .kf-entry--auth .google-button-area > div {
+  width: 100%;
+}
+
+/* 건너뛰기 동작은 유지하고 버튼 위치만 3px 위로 이동합니다. */
+#root .app-shell .kf-entry--login .kf-entry__text-button {
+  margin-top: -3px !important;
+}
+
+/* 사용자가 선택한 폭 50%를 가이드·로그인 시작의 두 주요 버튼에 적용합니다. */
+#root .app-shell .kf-entry--welcome .kf-entry__start,
+#root .app-shell .kf-entry--login .kf-entry__primary {
+  box-sizing: border-box;
+  width: min(51.25vw, 225px) !important;
+  height: clamp(50px, 6.8dvh, 60px);
+  min-height: clamp(50px, 6.8dvh, 60px);
+}
+
+#root .app-shell .kf-entry--login .kf-entry__primary {
+  gap: clamp(3px, 1.3vw, 5px);
+  padding-inline: 4px;
+  font-size: clamp(11px, 3.7vw, 15px) !important;
+}
+
+#root .app-shell .kf-entry--login .kf-entry__primary.is-pending {
+  font-size: clamp(11px, 3.1vw, 13px) !important;
+  white-space: nowrap;
+}
+
+#root .app-shell .kf-entry--login .kf-entry__google {
+  width: clamp(18px, 6vw, 24px);
+  height: clamp(18px, 6vw, 24px);
+  flex-basis: clamp(18px, 6vw, 24px);
+}
+
+#root .app-shell .kf-entry--login .kf-entry__text-button {
+  margin-top: -8px !important;
+}
+
+/* Google action matches the guest action's final type size; scale its badge from that text. */
+#root .app-shell .kf-entry--login :is(.kf-entry__primary, .kf-entry__text-button) {
+  font-size: clamp(19px, calc(4.4cqw + 3px), 23px) !important;
+  line-height: 1.4;
+}
+
+#root .app-shell .kf-entry--login .kf-entry__google {
+  box-sizing: border-box;
+  flex: 0 0 1.45em;
+  width: 1.45em;
+  height: 1.45em;
+  padding: 1px;
+  border: 1px solid rgb(255 255 255 / 88%);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 30%);
+  font-size: 1em;
+}
+
+#root .app-shell .kf-entry--login .kf-entry__google img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+/* 가이드 언어 캡슐을 현재 크기에서 가로·세로 25% 축소합니다. */
+#root .app-shell .kf-entry--welcome .kf-entry__guide-language {
+  box-sizing: border-box;
+  width: min(75%, 315px);
+  height: clamp(36px, 4.65dvh, 42px);
+  padding-inline: 10px;
+}
+
+/* 인증 카드 안의 버튼은 카드 내부 폭에 맞춰 원래의 작은 모서리를 유지합니다. */
+#root .app-shell .kf-entry--auth .kf-entry__auth-guest {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 100%;
+  height: auto;
+  min-height: 48px;
+  border-radius: 12px;
+}
+
+#root .app-shell .kf-entry--auth .google-button-area {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  align-self: stretch;
+}
+
+/* 로그인 카드의 상단 콘텐츠와 비회원 버튼 사이의 빈 공간을 줄입니다. */
+#root .app-shell .kf-entry--auth .kf-entry__auth-card {
+  min-height: 0;
+}
+
+#root .app-shell .kf-entry--auth .kf-entry__auth-guest {
+  margin: 18px 0 0;
+  flex: 0 0 auto;
+}
+
+/* Center food photos inside the original start-screen frame. */
+#root .app-shell .kf-entry--login .kf-entry__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  animation: start-food-photo-in .22s ease-out;
+}
+@keyframes start-food-photo-in {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .app-shell .kf-entry--login .kf-entry__photo img { animation: none; }
+}
+
+/* Match the reference photo frame and place both login actions directly below it. */
+#root .app-shell .kf-entry--login .kf-entry__login-body {
+  justify-content: center !important;
+  gap: 0 !important;
+}
+#root .app-shell .kf-entry--login .kf-entry__photo {
+  box-sizing: border-box;
+  width: 100% !important;
+  height: clamp(320px, 45dvh, 440px) !important;
+  min-height: 0 !important;
+  flex: 0 0 auto !important;
+  margin-bottom: clamp(8px, 1.4dvh, 14px) !important;
+}
+#root .app-shell .kf-entry--login .kf-entry__controls {
+  width: 100%;
+  margin-top: 0 !important;
+  align-items: center;
+}
+#root .app-shell .kf-entry--login .kf-entry__photo img {
+  object-fit: cover;
+  object-position: center;
+}
+@media (max-height: 700px) {
+  #root .app-shell .kf-entry--login .kf-entry__photo {
+    height: clamp(250px, 45dvh, 330px) !important;
+  }
+}
+
+/* 언어 선택은 로그인 선택 화면의 왼쪽 아래에 지구본만 보이도록 둡니다. */
+#root .app-shell .kf-entry--login .kf-entry__login-language {
+  position: absolute;
+  z-index: 3;
+  left: 6px;
+  bottom: max(10px, calc(var(--app-safe-bottom) + 8px));
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgb(104 48 8 / 48%);
+  border-radius: 50%;
+  background: rgb(255 247 233 / 88%);
+  color: #683008;
+  cursor: pointer;
+}
+
+#root .app-shell .kf-entry--login .kf-entry__login-language svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  pointer-events: none;
+}
+
+#root .app-shell .kf-entry--login .kf-entry__login-language-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  z-index: 1;
+}
+
+#root .app-shell .kf-entry--login .kf-entry__login-language-trigger {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  cursor: pointer;
+}
+
+#root .app-shell .kf-entry--login .kf-entry__login-language-trigger .app-select__value {
+  font-size: 0;
+}
+
+/* 기능 사용법을 한 장씩 넘겨 보는 피크 캐러셀 */
+.kf-entry--welcome .kf-entry__welcome-body {
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 8px 0 12px;
+}
+
+.kf-entry--welcome .kf-entry__welcome-body > h1,
+.kf-entry--welcome .kf-entry__description {
+  flex: 0 0 auto;
+  text-align: center;
+}
+
+.kf-entry--welcome .kf-entry__description {
+  margin-bottom: 8px;
+}
+
+#root .kf-entry--welcome .kf-entry__cards > .kf-entry__guide-arrow {
+  position: absolute;
+  top: calc(50% - 22px);
+  z-index: 2;
+  display: grid;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0 clamp(3px, calc(8vw - 23px), 14px);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #663a1d;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kf-entry--welcome .kf-entry__guide-arrow.is-previous {
+  left: max(0px, calc((100% - 430px) / 2));
+  justify-items: start;
+}
+
+.kf-entry--welcome .kf-entry__guide-arrow.is-next {
+  right: max(0px, calc((100% - 430px) / 2));
+  justify-items: end;
+}
+
+#root .kf-entry--welcome .kf-entry__cards > .kf-entry__guide-arrow:is(:hover, :active, :focus) {
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+#root .kf-entry--welcome .kf-entry__guide-arrow:focus-visible > span {
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+
+.kf-entry--welcome .kf-entry__cards {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  display: block;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.kf-entry--welcome .kf-entry__track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform .38s cubic-bezier(.22, .61, .36, 1);
+  will-change: transform;
+}
+
+.kf-entry--welcome .kf-entry__slide {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 100%;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+  padding: 10px 0;
+}
+
+.kf-entry--welcome .kf-entry__card {
+  position: relative;
+  width: min(78%, 350px);
+  flex: 0 0 min(78%, 350px);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 18px 17px;
+  overflow: hidden;
+  border: 1px solid #d4aa76;
+  border-radius: 22px;
+  background: linear-gradient(155deg, #fff8ea, #f2dfc1);
+  box-shadow: 0 6px 16px rgb(92 49 20 / 16%);
+  text-align: left;
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.kf-entry--welcome .kf-entry__card-count {
+  color: #986642;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+.kf-entry--welcome .kf-entry__card-icon {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  margin: 2px auto 0;
+  border: 1px solid #d2a16a;
+  border-radius: 18px;
+  background: #f8e8cb;
+}
+
+.kf-entry--welcome .kf-entry__card strong {
+  width: 100%;
+  color: #512d16;
+  font-size: clamp(19px, 5.3cqw, 23px) !important;
+  text-align: center;
+}
+
+.kf-entry--welcome .kf-entry__card-description {
+  width: 100%;
+  color: #76533a;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.kf-entry--welcome .kf-entry__card-steps {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kf-entry--welcome .kf-entry__card-steps li {
+  position: relative;
+  min-height: 36px;
+  padding: 8px 8px 8px 34px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 54%);
+  color: #4e3827;
+  font-size: clamp(12px, 3.5cqw, 14px);
+  line-height: 1.38;
+}
+
+.kf-entry--welcome .kf-entry__card-steps li::before {
+  position: absolute;
+  top: 8px;
+  left: 9px;
+  color: #a24a32;
+  font-weight: 800;
+  content: counter(list-item, decimal-leading-zero);
+}
+
+.kf-entry--welcome .kf-entry__guide-dots {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  gap: 7px;
+  padding: 2px 0 8px;
+}
+
+.kf-entry--welcome .kf-entry__guide-dots button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: #b89c78;
+}
+
+.kf-entry--welcome .kf-entry__guide-dots button.is-active {
+  width: 22px;
+  background: #a44831;
+}
+
+.kf-entry--welcome .kf-entry__guide-note { display: none; }
+
+.kf-entry--welcome .kf-entry__start {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+@media (max-height: 700px) {
+  .kf-entry--welcome .kf-entry__card { gap: 5px; padding-block: 12px; }
+  .kf-entry--welcome .kf-entry__card-icon { width: 48px; height: 48px; flex-basis: 48px; }
+  .kf-entry--welcome .kf-entry__card-steps { gap: 5px; margin-top: 1px; }
+  .kf-entry--welcome .kf-entry__card-steps li { min-height: 30px; padding-block: 6px; }
+}
+
+/* 번역된 제목과 자세한 사용 설명이 잘리고 비지 않도록 내용 크기에 맞춥니다. */
+#root .app-shell .kf-entry--welcome .kf-entry__welcome-body h1 {
+  margin-bottom: 8px;
+  font-size: clamp(32px, 8.2cqw, 38px) !important;
+  line-height: 1.18;
+  text-align: center;
+  text-wrap: balance;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__description {
+  max-width: 34ch;
+  margin: 0 auto 12px;
+  font-size: clamp(17px, 4.6cqw, 20px) !important;
+  line-height: 1.48;
+  text-align: center;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+/* 환영 문구만 아래로 내려 제목과 안내 글이 상단에 붙지 않게 합니다. */
+#root .app-shell .kf-entry--welcome .kf-entry__welcome-body > h1,
+#root .app-shell .kf-entry--welcome .kf-entry__description {
+  transform: translateY(clamp(22px, 4.5dvh, 40px));
+}
+
+.kf-entry--welcome .kf-entry__card {
+  width: min(82%, 350px);
+  height: auto;
+  max-height: calc(100% - 20px);
+  min-height: 0;
+  padding: 18px 17px;
+  gap: 10px;
+}
+
+.kf-entry--welcome .kf-entry__card.is-active {
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.kf-entry--welcome .kf-entry__card.is-active::-webkit-scrollbar { display: none; }
+
+.kf-entry--welcome .kf-entry__card-description {
+  font-size: clamp(15px, 4cqw, 17px);
+  line-height: 1.5;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.kf-entry--welcome .kf-entry__card-steps {
+  gap: 9px;
+  margin-top: 5px;
+}
+
+.kf-entry--welcome .kf-entry__card-steps li {
+  min-height: 0;
+  padding: 11px 10px 11px 40px;
+  font-size: clamp(14px, 3.8cqw, 16px);
+  line-height: 1.52;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.kf-entry--welcome .kf-entry__card-steps li::before {
+  top: 11px;
+  left: 12px;
+}
+
+/* 번역 문장은 언어별 길이에 맞춰 글씨를 줄이고 자연스럽게 여러 줄로 표시합니다. */
+#root .app-shell .kf-entry--welcome.is-translated .kf-entry__welcome-body h1 {
+  font-size: clamp(27px, 7.1cqw, 33px) !important;
+  line-height: 1.22;
+  letter-spacing: -.02em;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+#root .app-shell .kf-entry--welcome.is-translated .kf-entry__description {
+  max-width: 38ch;
+  font-size: clamp(14px, 3.8cqw, 17px) !important;
+  line-height: 1.5;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.kf-entry--welcome.is-translated .kf-entry__card strong {
+  font-size: clamp(17px, 4.6cqw, 20px) !important;
+  line-height: 1.3;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.kf-entry--welcome.is-translated .kf-entry__card-description {
+  font-size: clamp(13px, 3.5cqw, 15px);
+  line-height: 1.48;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.kf-entry--welcome.is-translated .kf-entry__card-steps li {
+  font-size: clamp(12px, 3.3cqw, 14px);
+  line-height: 1.5;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.kf-entry--welcome.is-translated .kf-entry__card.is-active {
+  scrollbar-gutter: stable;
+}
+
+.kf-entry--welcome .kf-entry__guide-toggle {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 2px 0 0;
+  color: #694a32;
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+.kf-entry--welcome {
+  position: relative;
+}
+
+.kf-entry__guide-language-back {
+  position: absolute;
+  inset-block-start: calc(4px + var(--app-safe-top));
+  inset-inline-start: 12px;
+  z-index: 2;
+}
+
+.kf-entry__guide-language-back > svg {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 11px;
+  inset-inline-start: 10px;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #683008;
+  stroke-width: 1.7;
+  pointer-events: none;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__guide-language-trigger {
+  width: min(194px, calc(100vw - 44px));
+  height: 44px;
+  min-height: 44px;
+  padding: 4px 10px 4px 40px;
+  border: 1px solid #ad865e;
+  border-radius: 22px;
+  background: #fff7e9;
+  color: #683008;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.kf-entry__guide-language-trigger .app-select__value {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.kf-entry--welcome .kf-entry__guide-toggle input {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin: 0;
+  accent-color: #9d4a31;
+}
+
+.kf-entry--welcome .kf-entry__guide-toggle span {
+  overflow-wrap: anywhere;
+}
+
+/* 가이드의 목록과 상세 내용은 같은 카드 영역을 사용합니다. */
+#root .app-shell:has(> .kf-entry--welcome) {
+  height: auto !important;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#root .app-shell:not(.is-home):not(.store-combo-page) > .app-screen.kf-entry--welcome {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  max-width: var(--app-frame-max, 430px) !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  flex: 1 0 auto !important;
+  transform: none !important;
+  overflow: visible !important;
+}
+
+.kf-entry--welcome .kf-entry__welcome-body {
+  min-height: 100dvh;
+  flex: 0 0 auto;
+  justify-content: center;
+  justify-content: safe center;
+  overflow: visible;
+  --guide-block-padding: clamp(24px, 4dvh, 36px);
+  padding: calc(var(--guide-block-padding) + var(--app-safe-top)) 0 calc(var(--guide-block-padding) + var(--app-safe-bottom));
+}
+
+.kf-entry--welcome .kf-entry__welcome-body > h1,
+.kf-entry--welcome .kf-entry__description {
+  transform: none !important;
+  max-width: min(100%, 38ch);
+  margin-inline: auto;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.kf-entry--welcome .kf-entry__cards {
+  display: block;
+  width: 100%;
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding: 12px 0;
+}
+
+.kf-entry--welcome .kf-entry__track {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  transition: transform .38s cubic-bezier(.22, .61, .36, 1);
+  will-change: transform;
+}
+
+.kf-entry--welcome .kf-entry__slide {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 100%;
+  justify-content: center;
+  min-width: 0;
+  padding: 0;
+}
+
+.kf-entry--welcome .kf-entry__card {
+  position: relative;
+  top: auto;
+  left: auto;
+  grid-area: auto;
+  flex: 0 0 min(82%, 350px);
+  width: min(82%, 350px);
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+  transition: none;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.kf-entry--welcome .kf-entry__card.is-active {
+  position: relative;
+  top: auto;
+  left: auto;
+  grid-area: auto;
+  flex-basis: min(82%, 350px);
+  width: min(82%, 350px);
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  overflow: visible;
+  transform: none;
+  scrollbar-gutter: auto;
+}
+
+.kf-entry--welcome .kf-entry__card.is-previous,
+.kf-entry--welcome .kf-entry__card.is-next {
+  position: relative;
+  top: auto;
+  left: auto;
+  flex-basis: min(82%, 350px);
+  width: min(82%, 350px);
+  height: auto;
+  max-height: none;
+  transform: none;
+  opacity: 1;
+}
+
+.kf-entry--welcome .kf-entry__card strong,
+.kf-entry--welcome .kf-entry__card-steps li {
+  min-width: 0;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+@media (max-width: 360px) {
+  .kf-entry--welcome .kf-entry__card.is-active {
+    width: calc(100% - 24px);
+    flex-basis: calc(100% - 24px);
+    padding-inline: 14px;
+  }
+}
+
+/* 가이드 단계 카드의 바깥 여백을 조금 줄이고 카드 자체를 사방으로 확장합니다. */
+#root .app-shell .kf-entry--welcome .kf-entry__card,
+#root .app-shell .kf-entry--welcome .kf-entry__card.is-active,
+#root .app-shell .kf-entry--welcome .kf-entry__card.is-previous,
+#root .app-shell .kf-entry--welcome .kf-entry__card.is-next {
+  box-sizing: border-box;
+  width: min(86%, 370px);
+  flex-basis: min(86%, 370px);
+  padding: 20px 18px;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__card-steps {
+  gap: 10px;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__card-steps li {
+  padding-block: 12px;
+}
+
+@media (max-width: 360px) {
+  #root .app-shell .kf-entry--welcome .kf-entry__card,
+  #root .app-shell .kf-entry--welcome .kf-entry__card.is-active,
+  #root .app-shell .kf-entry--welcome .kf-entry__card.is-previous,
+  #root .app-shell .kf-entry--welcome .kf-entry__card.is-next {
+    width: calc(100% - 24px);
+    flex-basis: calc(100% - 24px);
+  }
+}
+
+.kf-entry--welcome .kf-entry__welcome-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 46px minmax(0, 524px) 44px clamp(50px, 6.8dvh, 60px);
+  justify-content: stretch;
+  align-content: center;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  height: 100dvh;
+  min-height: max(400px, 100dvh);
+  padding: calc(48px + var(--app-safe-top)) 0 calc(24px + var(--app-safe-bottom));
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__welcome-body > h1 {
+  margin-block: 0;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__guide-panel.is-active {
+  --guide-panel-width: min(calc(92vw - var(--app-safe-left) - var(--app-safe-right)), 400px);
+  align-self: stretch;
+  justify-self: center;
+  width: var(--guide-panel-width);
+  max-width: none;
+  height: auto;
+  padding-block: 10px;
+  padding-inline: 12px;
+  overflow: hidden;
+  gap: 4px;
+}
+
+.kf-entry--welcome .kf-entry__guide-scroll {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable both-edges;
+  overscroll-behavior-y: contain;
+}
+
+.kf-entry--welcome .kf-entry__guide-detail {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.kf-entry__menu-photo-guide {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  color: #4e3827;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+#root .kf-entry__menu-photo-guide:lang(ko) :is(p, figcaption) {
+  word-break: keep-all !important;
+}
+
+.kf-entry__menu-photo-guide :is(p, figure, h3) {
+  margin: 0;
+}
+
+.kf-entry__menu-guide-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid #d4aa76;
+  border-radius: 10px;
+  background: #ead8ba;
+}
+
+.kf-entry__menu-guide-tabs button {
+  min-height: 44px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #512d16;
+  font: inherit;
+  font-weight: 700;
+}
+
+.kf-entry__menu-guide-tabs button[aria-selected="true"] {
+  border-color: #ad865e;
+  background: #fff8ea;
+}
+
+.kf-entry__menu-guide-tabs button:focus-visible,
+.kf-entry__menu-guide-tab-panel:focus-visible {
+  outline: 2px solid #a44831;
+  outline-offset: -2px;
+}
+
+.kf-entry__menu-guide-tab-panel:not([hidden]) {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+
+.kf-entry__menu-guide-result {
+  display: grid;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid #d4aa76;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 54%);
+  text-align: center;
+}
+
+.kf-entry__menu-guide-result dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+}
+
+.kf-entry__menu-guide-result :is(dt, figcaption) {
+  color: #694a32;
+  font-size: 12px;
+}
+
+.kf-entry__menu-guide-result dd {
+  margin: 2px 0 0;
+  color: #512d16;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.kf-entry__menu-guide-result img {
+  display: block;
+  width: 100%;
+  height: 125px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.kf-entry__menu-guide-result-tip {
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.kf-entry__menu-photo-examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kf-entry__menu-photo-examples figure {
+  display: grid;
+  align-content: start;
+  justify-items: stretch;
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid #d4aa76;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 54%);
+  text-align: center;
+}
+
+.kf-entry__menu-photo-examples h3 {
+  color: #512d16;
+  font-size: 14px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.kf-entry__menu-photo-tile {
+  display: flex;
+  flex-direction: column;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff8ea;
+}
+
+.kf-entry__menu-photo-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.kf-entry__menu-photo-name {
+  padding: 2px 4px;
+  color: #512d16;
+  font-weight: 800;
+}
+
+.kf-entry__menu-photo-notes {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border-inline-start: 2px solid #ad865e;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 54%);
+}
+
+.kf-entry--welcome .kf-entry__guide-instruction {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: calc(2.8em + 16px);
+  margin: 0;
+  padding-block: 8px;
+  color: #694a32;
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.kf-entry--welcome .kf-entry__guide-list {
+  display: grid;
+  flex: none;
+  gap: 12px;
+  width: min(100%, calc(var(--guide-panel-width) * .87));
+  margin: auto;
+  padding: 4px 0 22px;
+  list-style: none;
+}
+
+.kf-entry--welcome :is(.kf-entry__guide-list button, .kf-entry__guide-back) {
+  box-sizing: border-box;
+  min-height: 44px;
+  color: #512d16;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: start;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.kf-entry--welcome .kf-entry__guide-list button {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 54px;
+  padding: 4px 10px;
+  border: 1px solid #d4aa76;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 54%);
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.kf-entry--welcome .kf-entry__guide-list svg {
+  width: 24px;
+  height: 24px;
+}
+
+.kf-entry--welcome .kf-entry__guide-list button > span:last-child {
+  font-size: 18px;
+  line-height: 1;
+  text-align: center;
+}
+
+.kf-entry--welcome .kf-entry__guide-back {
+  flex: none;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+}
+
+@keyframes kf-guide-fade-in {
+  from { opacity: .2; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kf-entry--welcome .has-guide-transition :is(.kf-entry__guide-back, .kf-entry__guide-detail, .kf-entry__guide-instruction, .kf-entry__guide-list),
+  .kf-entry__menu-photo-guide[data-tab-transition] .kf-entry__menu-guide-tab-panel:not([hidden]),
+  .kf-entry__store-guide[data-tab-transition] .kf-entry__store-guide-panel:not([hidden]) {
+    animation: kf-guide-fade-in 250ms ease-in-out;
+  }
+}
+
+.kf-entry__store-guide {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.38;
+  color: #512d16;
+  overflow-wrap: anywhere;
+}
+
+.kf-entry__store-guide :is(p, h3, h4, figure) { margin: 0; }
+#root .kf-entry__store-guide:lang(ko) :is(p, figcaption) { word-break: keep-all !important; }
+.kf-entry__store-guide-intro { text-align: center; text-wrap: pretty; }
+
+.kf-entry__store-guide-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  background: #ead8ba;
+  border: 1px solid #d4aa76;
+  border-radius: 9px;
+}
+
+.kf-entry__store-guide button { font: inherit; color: inherit; }
+.kf-entry__store-guide-tabs button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kf-entry__store-guide-tabs button[aria-selected="true"] { background: #fff8ea; border-color: #ad865e; }
+.kf-entry__store-guide :focus-visible { outline: 2px solid #a44831; outline-offset: -2px; }
+.kf-entry__store-guide-panel:not([hidden]) { display: grid; gap: 7px; min-width: 0; }
+.kf-entry__store-guide-hero {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  background: #fff8ea;
+  border: 1px solid #d4aa76;
+  border-radius: 9px;
+}
+
+.kf-entry__store-guide img { display: block; border-radius: 6px; }
+.kf-entry__store-guide-hero img { width: 88px; height: 64px; object-fit: cover; }
+.kf-entry__store-guide-hero figcaption,
+.kf-entry__store-guide-track figcaption { font-weight: 700; }
+
+.kf-entry__store-guide-track {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.kf-entry__store-guide-track figure {
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  padding: 7px;
+  background: #fff8ea;
+  border: 1px solid #d4aa76;
+  border-radius: 9px;
+  scroll-snap-align: start;
+}
+
+.kf-entry__store-guide :is(.kf-entry__store-guide-track, .kf-entry__store-guide-step) img {
+  width: 64px;
+  height: 56px;
+  object-fit: contain;
+  background: #f2e6d2;
+}
+
+.kf-entry__store-guide-controls { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.kf-entry__store-guide-controls button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ad865e;
+  border-radius: 7px;
+  background: #fff8ea;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.kf-entry__store-guide-controls button:disabled { opacity: .45; }
+.kf-entry__store-guide :is(.kf-entry__store-guide-step, .kf-entry__store-guide-action) {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 7px;
+  border: 1px solid #d4aa76;
+  border-radius: 9px;
+  background: #fff8ea;
+}
+
+.kf-entry__store-guide .kf-entry__store-guide-action { grid-template-columns: 30px minmax(0, 1fr); padding: 11px; }
+.kf-entry__store-guide-action svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kf-entry__store-guide h3 { font-size: 14px; }
+.kf-entry__store-guide-recipe-name { text-align: center; }
+.kf-entry__store-guide h4 { font-size: 13px; color: #694a32; }
+.kf-entry__store-guide small { display: block; font-size: 12px; color: #694a32; font-weight: 400; }
+
+.kf-entry--welcome :is(.kf-entry__guide-list button, .kf-entry__guide-back):active {
+  background: #f8e8cb;
+}
+
+.kf-entry--welcome :is(.kf-entry__guide-list button, .kf-entry__guide-back, .kf-entry__guide-scroll):focus-visible {
+  outline: 2px solid #a44831;
+  outline-offset: -2px;
+}
+
+.kf-entry--welcome .kf-entry__guide-toggle {
+  min-height: 44px;
+  width: min(94%, 350px);
+  justify-self: center;
+  justify-content: center;
+  margin-block: 0;
+  text-align: start;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__start {
+  justify-self: center;
+  margin-block: 0;
+}
+
+.kf-entry__login-message {
+  max-width: 90%;
+  margin: 0;
+  color: #70441f;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kf-entry--welcome .kf-entry__track { transition-duration: .01ms; }
+}
+
+@media (max-height: 720px) {
+  #root .app-shell:has(> .app-screen.kf-entry--login) > .app-screen.kf-entry--login {
+    inset: var(--app-safe-top) 0 var(--app-safe-bottom) !important;
+    padding: 0 !important;
+    overflow-y: auto !important;
+  }
+
+  #root .app-shell .kf-entry--login .kf-entry__login-body {
+    flex: 0 0 auto;
+  }
+
+  #root .app-shell .kf-entry--login .kf-entry__photo {
+    height: clamp(132px, 45dvh, 330px) !important;
+  }
+
+  #root .app-shell .kf-entry--login .kf-entry__controls {
+    padding-bottom: 4px;
+  }
+
+  #root .app-shell .kf-entry--login .kf-entry__login-language {
+    position: relative;
+    inset: auto;
+    align-self: flex-start;
+    flex: none;
+    margin: auto 6px 8px;
+  }
+}

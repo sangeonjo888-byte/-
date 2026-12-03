@@ -1,0 +1,772 @@
+/* 휴대폰은 화면 전체를 사용하고 데스크톱 미리보기는 최대 430px 폭으로 표시합니다. */
+:root { --app-frame-max: 430px; }
+@media (max-width: 480px) {
+  :root { --app-frame-max: 100vw; }
+}
+
+/* 스크롤 기능은 유지하고 트랙과 예약 여백만 숨깁니다. */
+html, body, #root, #root * {
+  scrollbar-width: none !important;
+  scrollbar-gutter: auto !important;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+#root::-webkit-scrollbar,
+#root *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* 후보 목록을 과도하게 아래로 밀지 않고 헤더 아래에서 자연스럽게 이어줍니다. */
+#root .app-shell.finder-shell > main.finder-main {
+  padding-block-start: 14px !important;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.app-shell .search-optional-note {
+  margin: 6px 0 10px;
+  color: #70533a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* 로고 위 태극 대신 두 o의 안쪽에 태극을 표시합니다. */
+#root .brand-title-text::before { display: none; }
+#root .brand-title-o {
+  position: relative;
+  display: inline-block;
+  font: inherit;
+  letter-spacing: inherit;
+}
+#root .brand-title-o::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: .34em;
+  height: .34em;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: url('../../assets/taegeuk.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+#root :is(.splash-brand, .login-topbar) .brand-title-mark { padding-block-start: 0; }
+
+/* 음식 찾기 상단의 구분선과 진한 아래쪽 음영을 제거합니다. */
+#root .app-shell.finder-shell > .app-header,
+#root .app-shell.finder-shell > .finder-main {
+  border-top: 0;
+  border-bottom: 0;
+  box-shadow: none;
+  outline: none;
+}
+#root .app-shell.finder-shell > .app-header::before,
+#root .app-shell.finder-shell > .app-header::after { display: none; }
+
+/* 빈 업로드 영역에만 이미지 레이어를 30%로 표시합니다. */
+#root .app-shell :is(.finder-upload, .home-search-card .upload-zone):not(.has-image) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #fbf4e7;
+  color: #432d20;
+  text-shadow: none;
+}
+#root .app-shell :is(.finder-upload, .home-search-card .upload-zone):not(.has-image)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('../../assets/upload-taegeuk-paper.jpg') center top / cover no-repeat;
+  opacity: .3;
+  pointer-events: none;
+}
+#root .app-shell :is(.finder-upload, .home-search-card .upload-zone):not(.has-image) :is(strong, small, .upload-symbol) {
+  color: #432d20;
+}
+
+/* 기능 화면 양쪽의 별도 기둥만 숨깁니다. 홈 배경 기둥은 유지합니다. */
+#root .app-shell:not(.is-home):not(.store-combo-page):has(> main)::after {
+  display: none;
+}
+#root .brand-title-o::after { display: none; }
+
+/* 공통 문패 글씨는 홈 화면과 같은 기준점에 둡니다. */
+#root .app-shell > .app-header .app-header-brand {
+  inset: calc(var(--app-main-header-height) * .66) auto auto 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(24.2px, calc(min(100vw, 430px) * .0792), 33px);
+  text-align: center;
+}
+
+/* 음식 후보 사진을 카드 중앙에 크게 표시합니다. */
+#root .finder-shell .match-card {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+#root .finder-shell .match-card > img {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: center;
+  width: min(100%, 240px);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+#root .finder-shell .match-card > .match-index {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+}
+#root .finder-shell .match-card > .match-food-name {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  justify-self: end;
+}
+
+/* 번역 문구와 원본 이미지가 상품 화면의 폭을 늘리지 않도록 제한합니다. */
+#root .store-combo-screen :is(.store-photo-step, .store-photo-step > *, .store-photo-frame, .store-combo-photo, .store-photo-actions, .challenge-card-main) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#root .store-combo-screen .store-photo-step {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+#root .store-combo-screen .store-combo-photo {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+#root .store-combo-screen .store-combo-photo img {
+  min-width: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+#root .store-combo-screen :is(p, li, summary, h1, h2, label, button, select) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  box-sizing: border-box;
+}
+#root .store-combo-screen .store-photo-step > .store-combo-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: start;
+}
+#root .store-combo-screen .store-photo-step > .store-combo-action img { flex: 0 0 42px; object-fit: contain; }
+#root .store-combo-screen .store-photo-actions .store-combo-action span { flex-wrap: wrap; text-align: center; }
+#root .store-combo-screen select { display: block; width: 100%; }
+
+/* 모든 기능의 문패 배경 하단을 본문 목재색에 자연스럽게 연결합니다. */
+#root .app-shell:not(.is-home) > .app-header {
+  height: var(--app-header-height);
+  min-height: var(--app-header-height);
+  flex: 0 0 var(--app-header-height);
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+#root .app-shell > .app-header .profile-button {
+  position: absolute;
+  top: 19.34px;
+  right: 7px;
+  width: 44px;
+  max-width: none;
+  height: 44px;
+}
+
+#root .app-shell > .app-header .header-language-menu {
+  top: 19.34px;
+  right: 58px;
+  left: auto;
+}
+
+#root .app-shell > .app-header::after {
+  display: none;
+}
+
+/* 홈 검색창을 펼쳐도 하단 기능 카드가 검색 영역과 겹치지 않도록
+   세로 흐름을 명확히 유지합니다. 검색 카드와 기능 그리드는 각자
+   콘텐츠 높이를 사용하고, 화면이 부족하면 홈 본문만 스크롤됩니다. */
+#root .app-shell.is-home > #homeScreen {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+#root .app-shell.is-home .home-cabinet {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 0;
+  height: auto;
+  overflow: visible;
+}
+
+#root .app-shell.is-home .home-search-card {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+}
+
+#root .app-shell.is-home .home-search-form {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+#root .app-shell.is-home .home-feature-grid {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+  margin-top: 10px;
+  clear: both;
+}
+
+/* 홈은 기능 모음이 아니라 바로 검색을 시작하는 음식 찾기 화면입니다. */
+html:has(#root .app-shell.is-home),
+body:has(#root .app-shell.is-home) {
+  background: transparent;
+}
+
+/* 홈 앱 프레임 바깥의 밝은 기본 캔버스도 한옥 목재 이미지로 채웁니다. */
+html:has(#root .app-shell.is-home) {
+  background: url("../../assets/home-hall/cabinet-wood.jpg") center / cover fixed no-repeat;
+}
+
+#root .app-shell.is-home > #homeScreen {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  background-image:
+    url("../../assets/home-hall/curtain-and-courtyard.jpg"),
+    url("../../assets/home-hall/cabinet-wood.jpg"),
+    url("../../assets/home-hall/maru.jpg");
+  background-position:
+    center top,
+    center var(--home-welcome-height),
+    center bottom;
+  background-repeat: no-repeat;
+  background-size:
+    100% var(--home-welcome-height),
+    100% calc(100% - var(--home-welcome-height) - var(--home-maru-height)),
+    100% var(--home-maru-height);
+}
+
+#root .app-shell.is-home .home-cabinet {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 0;
+  padding: 0 clamp(26px, 6.5vw, 30px) 8px;
+  background: transparent;
+  box-shadow: none;
+}
+
+#root .app-shell.is-home .home-search-card {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#root .app-shell.is-home .home-search-card::before {
+  content: "";
+  display: block;
+  border: var(--hanji-reference-edge) solid transparent;
+  border-image: var(--hanji-reference-image) var(--hanji-reference-slice) fill / var(--hanji-reference-edge) / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+#root .app-shell.is-home .home-search-form {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 100%;
+  padding: clamp(14px, 3.6vw, 26px) clamp(16px, 4.8vw, 30px) clamp(16px, 4.2vw, 28px);
+  transform: translateY(12px);
+}
+
+#root .app-shell.is-home .home-search-heading {
+  position: relative;
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding-inline: 0;
+}
+
+#root .app-shell.is-home .home-search-heading h1 {
+  margin: 0;
+  color: #40230f;
+  font: 700 clamp(14px, calc(5.6vw - 8px), 20px)/1.25 var(--font);
+  text-align: center;
+}
+
+/* Match the convenience page title's left start inside its hanji frame. */
+#root .app-shell.is-home .home-search-heading {
+  position: relative;
+  justify-content: flex-start;
+  padding-inline: 0;
+  transform: none;
+}
+
+#root .app-shell.is-home .home-search-heading h1 {
+  text-align: start;
+}
+
+#root .app-shell.is-home .home-search-heading > .home-menu-translate-button {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: 2;
+  display: block !important;
+  width: max-content;
+  max-width: min(92px, 27vw);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 3px 0;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #6a472a !important;
+  font-family: var(--font);
+  font-size: 12px !important;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: end;
+  white-space: normal !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+
+#root .app-shell.is-home .home-search-heading .home-search-help {
+  position: static;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid #bd3d2c;
+  border-radius: 50%;
+  background: #fff3e0;
+  color: #b52e20;
+  font: 700 11px/1 var(--font);
+}
+
+#root .app-shell.is-home .home-search-tooltip {
+  top: calc(100% + 6px);
+  right: 0;
+  left: auto;
+  width: min(270px, calc(100vw - 72px));
+  font-size: 13px;
+}
+
+#root .app-shell.is-home .home-search-help:active + .home-search-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+#root .app-shell.is-home .home-search-divider {
+  height: 1px;
+  flex: none;
+  margin: 7px 0 clamp(8px, 1.35vh, 14px);
+  background: #9c6334;
+}
+
+#root .app-shell.is-home .home-search-form .home-search-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 7px;
+  padding: 0;
+  color: #452813;
+  font-size: clamp(15px, 3.8vw, 18px);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* 긴 베트남어·인도네시아어 단계 제목은 숫자 옆에서 줄바꿈합니다. */
+#root .app-shell.is-home .home-search-form .home-search-optional-step > span:nth-child(2) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#root .app-shell.is-home .home-search-form .home-search-step > span:first-child {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #8f452d;
+  color: #fff4df;
+  font-size: inherit;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* 리뷰 제목과 개수도 좁은 화면에서 제목 폭을 밀어내지 않게 합니다. */
+#root .app-shell .review-my-heading-main {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+#root .app-shell .review-my-heading-main > h2 {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+#root .app-shell.is-home .home-search-form .home-search-camera {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+#root .app-shell.is-home .home-search-form .finder-upload {
+  height: 150px;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: 2.8 / 1;
+  padding: 14px;
+  border: 2px dashed #a56d3c;
+  border-radius: 18px;
+  background-color: #fff0d7;
+  font-size: clamp(14px, 3.6vw, 17px);
+}
+
+#root .app-shell.is-home .home-search-form .finder-upload .upload-symbol {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 2px;
+  color: #71401e;
+}
+
+#root .app-shell.is-home .home-search-form .finder-upload .upload-symbol svg {
+  width: 100%;
+  height: 100%;
+}
+
+#root .app-shell.is-home .home-search-form .finder-upload strong {
+  font-size: inherit;
+  font-weight: 700;
+}
+
+#root .app-shell.is-home .home-search-form .finder-upload small {
+  font-size: 14px;
+}
+
+#root .app-shell.is-home .home-search-form .upload-actions {
+  gap: 8px;
+  margin: 7px 0 8px;
+}
+
+#root .app-shell.is-home .home-search-form .finder-camera-actions .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 8px;
+  border: 1px solid #713c1b;
+  border-radius: 11px;
+  font-size: clamp(13px, 3.5vw, 17px);
+  background: #f4ead8;
+  color: #57351f;
+  box-shadow: none;
+}
+
+#root .app-shell.is-home .home-search-form .finder-camera-actions .button svg {
+  width: 20px;
+  height: 20px;
+}
+
+#root .app-shell.is-home .home-search-form .finder-camera-actions .home-photo-capture svg {
+  width: 15px;
+  height: 15px;
+}
+
+#root .app-shell.is-home .home-search-form .finder-camera-actions .home-photo-capture.button-red {
+  border-color: #783d2c;
+  background: #9b4c35;
+  color: #fff1dd;
+  box-shadow: 0 2px 3px #4b250b30;
+}
+
+#root .app-shell.is-home .home-search-form textarea {
+  min-height: 64px;
+  flex: none;
+  padding: 10px 12px;
+  border: 1px solid #8e5127;
+  border-radius: 12px;
+  background: #fff7e9;
+  font: 500 clamp(15px, 3.8vw, 18px)/1.5 var(--font);
+}
+
+#root .app-shell.is-home .home-search-form textarea::placeholder {
+  color: #896746;
+}
+
+#root .app-shell.is-home .home-search-form > .search-button {
+  display: flex;
+  width: min(64%, 220px) !important;
+  min-height: 44px !important;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px auto 0;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  color: #593018;
+  font-size: clamp(16px, 4vw, 18px);
+  font-weight: 700;
+  box-shadow: none;
+  transition: color 140ms ease, transform 140ms ease;
+}
+
+#root .app-shell.is-home .home-search-form > .search-button .search-button-label {
+  color: currentColor !important;
+}
+
+#root .app-shell.is-home .home-search-form > .search-button:is(:hover, :active) {
+  background: transparent !important;
+  color: #3d210f;
+}
+
+#root .app-shell.is-home .home-search-form > .search-button:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+#root .app-shell.is-home .home-search-form > .search-button .search-icon {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+  color: currentColor;
+}
+
+#root .app-shell.is-home .home-search-form > .search-button .search-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 360px) {
+  #root .app-shell.is-home .home-search-form {
+    padding-inline: 14px;
+  }
+
+  #root .app-shell.is-home .home-search-form .finder-upload {
+    height: 150px;
+  }
+
+  #root .app-shell.is-home .home-search-form .finder-camera-actions .button {
+    min-height: 44px;
+    font-size: 13px;
+  }
+}
+
+/* 밥류 제목의 기본 자간을 기준으로 앱 전 페이지 글자 간격을 통일합니다. */
+#root .app-shell,
+#root .app-shell * {
+  letter-spacing: normal !important;
+}
+
+/* 밥류 제목이 시작하는 프레임 안쪽 기준선에 각 페이지 헤더를 맞춥니다. */
+#root .app-shell :is(
+  .finder-card > .finder-page-heading,
+  .encyclopedia-list > .encyclopedia-kicker,
+  .encyclopedia-list > h1,
+  .challenge-overview-sheet > .challenge-intro,
+  .challenge-capture-panel > .challenge-intro,
+  .challenge-review-sheet > small,
+  .challenge-review-sheet > h1,
+  #mapScreen .map-panel > .map-page-heading,
+  #mapScreen .map-subpage > .map-heading,
+  .profile-page-sheet > .profile-welcome
+) {
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+  text-align: start;
+}
+
+/* Keep the existing shared title adjustment for pages outside the challenge overview. */
+#root .app-shell {
+  --page-heading-anchor-inset: 20px;
+}
+
+#root .app-shell :is(
+  .finder-card > .finder-page-heading,
+  .encyclopedia-list > .encyclopedia-kicker,
+  .encyclopedia-list > h1,
+  .profile-page-sheet > .profile-welcome,
+  .challenge-capture-panel > .challenge-intro,
+  .challenge-review-sheet > small,
+  .challenge-review-sheet > h1,
+  .store-photo-step > h1,
+  .account-edit-sheet > .account-edit-header,
+  #mapScreen .map-subpage > .map-heading
+) {
+  transform: translateY(calc(var(--page-heading-anchor-inset) - var(--hanji-frame-inset-block)));
+}
+
+#root .app-shell.finder-shell > main.finder-main-centered-stage > .finder-stage > .stage-title,
+#root .app-shell .finder-stage > .result-page > .result-page-label {
+  transform: translateY(4px);
+}
+
+/* 페이지 제목과 그 위·아래의 텍스트 및 구분선이 같은 줄에서 시작하게 합니다. */
+#root .app-shell :is(
+  .challenge-overview-sheet > h2,
+  .challenge-overview-sheet > .challenge-intro::after,
+  .challenge-capture-panel > .challenge-intro > div,
+  .store-page-heading > h1,
+  #mapScreen .map-page-heading > :is(h1, p),
+  .encyclopedia-list > :is(.encyclopedia-kicker, h1, .rice-heading),
+  .profile-welcome > div
+) {
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+  text-align: start;
+}
+
+/* Use the rice category heading's explicit zero tracking for these page titles. */
+#root .app-shell.encyclopedia-page .encyclopedia-list > h1,
+#root .app-shell.challenge-page .challenge-overview-sheet > .challenge-intro h1,
+#root .app-shell.store-combo-screen .store-overview > .store-page-heading h1 {
+  margin-block: 8px !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0 !important;
+}
+
+#root .app-shell.map-app-shell #mapScreen .map-page-heading h1,
+#root .app-shell.challenge-page .challenge-intro h1,
+#root .app-shell.store-combo-screen .store-page-heading h1 {
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+  text-indent: 0 !important;
+  text-align: start;
+}
+#root .app-shell :is(
+  .finder-back,
+  .profile-topbar > a:first-child,
+  .profile-topbar > button:first-child,
+  .challenge-guide-back:not(.challenge-result-home),
+  .auth-back
+) {
+  border-color: #b8aa98;
+  background-color: #55514d;
+  color: #f5e5c4;
+}
+
+#root .app-shell .floating-scroll-controls button {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  font-size: 22px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #f5e5c4;
+  box-shadow: none;
+}
+
+#root .app-shell .floating-scroll-controls {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#root .app-shell .floating-scroll-controls button:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 3px #f0d29a);
+}
+
+#root .app-shell :is(
+  .finder-back,
+  .profile-topbar > a:first-child,
+  .profile-topbar > button:first-child,
+  .challenge-guide-back:not(.challenge-result-home),
+  .auth-back
+):hover {
+  background-color: #69645e;
+}
+
+#root .app-shell .floating-scroll-controls button:hover {
+  background: transparent;
+  color: #f0d29a;
+}
+
+/* Final shared page-title pass: keep the heading text aligned and typed alike. */
+#root .app-shell.app-shell.app-shell:not(.is-home) > main > h1,
+#root .app-shell.app-shell.app-shell:not(.is-home) .section-heading h1,
+#root .app-shell.app-shell.app-shell:not(.is-home) .profile-welcome h1,
+#root .app-shell.app-shell.app-shell:not(.is-home) .stage-title h2,
+#root .app-shell.app-shell.app-shell:not(.is-home) .finder-page-heading h1,
+#root .app-shell.app-shell.app-shell:not(.is-home) .encyclopedia-list > h1,
+#root .app-shell.app-shell.app-shell:not(.is-home) .encyclopedia-hero-copy h1,
+#root .app-shell.app-shell.app-shell:not(.is-home) .challenge-intro h1,
+#root .app-shell.app-shell.app-shell:not(.is-home) .challenge-result-heading h1,
+#root .app-shell.app-shell.app-shell:not(.is-home) .store-page-heading h1,
+#root .app-shell.app-shell.app-shell:not(.is-home) .map-page-heading h1,
+#root .app-shell.app-shell.app-shell:not(.is-home) .map-heading h1,
+#root .app-shell.app-shell.app-shell:not(.is-home) .account-edit-header h1,
+#root .app-shell.app-shell.app-shell:not(.is-home) .login-prompt-stage h2,
+#root .app-shell.app-shell.app-shell:not(.is-home) .menu-translation-heading h1 {
+  box-sizing: border-box !important;
+  margin-block: 8px !important;
+  font-family: var(--font) !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0 !important;
+}

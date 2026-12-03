@@ -1,0 +1,620 @@
+.reviews-main {
+  padding-bottom: 20px;
+}
+
+.reviews-page-shell .review-browser-section {
+  overflow-anchor: none;
+}
+
+.reviews-page-shell :is(.finder-back, .profile-topbar > a:first-child, .profile-topbar > button:first-child) {
+  display: none !important;
+}
+
+.reviews-welcome {
+  margin-bottom: 16px;
+}
+
+.review-area-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.review-area-tabs button {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 9px;
+  border: 1px solid #a8875e;
+  border-radius: 9px;
+  background: #f4e8d2;
+  color: #65462b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.review-area-chevron {
+  position: absolute;
+  right: 12px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.review-area-tabs button.is-active {
+  background: #ead5b3;
+  color: #4b321e;
+}
+
+.review-combo-list,
+.review-food-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: var(--encyclopedia-list-card-height, clamp(132px, 38vw, 176px));
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.review-catalog-card {
+  box-sizing: border-box;
+  display: grid;
+  min-width: 0;
+  min-height: var(--encyclopedia-list-card-height, clamp(132px, 38vw, 176px));
+  max-height: var(--encyclopedia-list-card-height, clamp(132px, 38vw, 176px));
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: #ead7b9;
+  color: #321d0d;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.review-catalog-card img,
+.review-catalog-name-fallback {
+  display: flex;
+  width: 100%;
+  height: var(--encyclopedia-list-card-height, clamp(132px, 38vw, 176px));
+  min-height: var(--encyclopedia-list-card-height, clamp(132px, 38vw, 176px));
+  max-height: var(--encyclopedia-list-card-height, clamp(132px, 38vw, 176px));
+  align-items: center;
+  justify-content: center;
+  object-fit: cover;
+}
+
+.review-catalog-name-fallback {
+  box-sizing: border-box;
+  padding: 10px 12px;
+  color: #321d0d;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.review-catalog-card:active {
+  transform: scale(.985);
+}
+
+.review-combo-food-link {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: #b49a70;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.review-combo-food-link:disabled {
+  opacity: .65;
+  cursor: progress;
+}
+
+.review-combo-food-link:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid #87502f;
+  outline-offset: 3px;
+}
+
+.review-combo-browser > .store-combination-reviews {
+  margin-top: 12px;
+}
+
+.review-my-section {
+  margin-top: 14px;
+  padding: 12px 0 0;
+  border-top: 1px solid #a8875e;
+  color: #4b321e;
+}
+
+.my-review-source-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.my-review-source-tabs button {
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 8px;
+  border: 1px solid #a8875e;
+  border-radius: 9px;
+  background: #f4e8d2;
+  color: #65462b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.my-review-source-tabs button.is-active {
+  background: #ead5b3;
+  color: #4b321e;
+}
+
+.review-all-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #a8875e;
+}
+
+.review-all-heading {
+  margin: 0 0 10px;
+}
+
+.review-all-heading h2 {
+  margin: 0;
+  color: #4a2c19;
+  font-size: 17px;
+}
+
+.review-my-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #a8875e;
+}
+
+.review-my-heading-main {
+  display: flex;
+  min-width: max-content;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.review-my-heading h2 {
+  margin: 0;
+  color: #4a2c19;
+  font-size: 17px;
+}
+
+.review-my-heading-main > span {
+  color: #735a3e;
+  font-size: 12px;
+}
+
+.review-my-bulk-actions {
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.review-my-bulk-actions button {
+  min-height: 25px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: #65462b;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.review-my-bulk-actions button.is-danger { color: #9c4930; }
+.review-my-bulk-actions button:disabled { opacity: .45; cursor: default; }
+.review-my-bulk-actions button:focus-visible { outline: 2px solid #9c4930; outline-offset: 2px; }
+
+.review-my-empty {
+  padding: 13px 6px 3px;
+  text-align: center;
+}
+
+.review-my-empty p {
+  margin: 0 0 10px;
+  color: #6c5238;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.review-my-empty .review-login-text {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #9c4930;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.review-category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.review-category-card {
+  display: flex;
+  min-width: 0;
+  min-height: 92px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 5px;
+  border: 1px solid #a8875e;
+  color: #4e321e;
+  font: inherit;
+  cursor: pointer;
+}
+
+.review-category-card > span {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.review-category-card strong {
+  font-size: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.review-browser-section {
+  margin-top: 16px;
+  padding: 13px 12px;
+  border: 1px solid #c3a57a;
+  border-radius: 12px;
+  background: rgba(255, 250, 239, .76);
+  box-shadow: 0 3px 8px rgba(69, 42, 17, .16);
+}
+
+.review-browser-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #a8875e;
+}
+
+.review-browser-heading:has(.review-category-select) {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+}
+
+.review-browser-heading .review-category-select {
+  width: clamp(96px, 31vw, 142px);
+  justify-self: start;
+}
+
+.review-browser-heading h2 {
+  min-width: 0;
+  margin: 0;
+  color: #4a2c19;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.review-selected-food-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #b49a70;
+  text-underline-offset: 4px;
+}
+
+.review-selected-food-link:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid #87502f;
+  outline-offset: 3px;
+}
+
+.review-open-composer {
+  justify-self: start;
+  min-height: 36px;
+  padding: 6px 2px;
+  border: 0;
+  background: transparent;
+  color: #984e32;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.review-open-composer:active { color: #713a27; }
+.review-open-composer:focus-visible { outline: 2px solid #87502f; outline-offset: 2px; }
+
+.review-browser-heading > span {
+  color: #735a3e;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.review-food-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: fit-content;
+  margin: 12px auto 0;
+  color: #4d3928;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.review-food-pagination span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.review-food-pagination strong {
+  display: grid;
+  min-width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  place-items: center;
+  padding: 0 4px;
+  border: 1px solid #a8875e;
+  border-radius: 7px;
+  background: #f3e4c9;
+  font-size: 11px;
+}
+
+.review-inline-back {
+  padding: 5px 8px;
+  border: 1px solid #b38a5b;
+  border-radius: 8px;
+  background: #f7ecd7;
+  color: #70452a;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.review-food-list,
+.review-result-list {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+.review-result-card {
+  padding: 12px;
+  border: 1px solid #c2a278;
+  border-radius: 9px;
+  background: #fff8e9;
+  color: #4b321e;
+}
+
+.my-review-card {
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.my-review-card.is-selectable {
+  cursor: pointer;
+}
+
+.my-review-card.is-selectable:active {
+  transform: scale(.995);
+}
+
+.review-result-card > strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.review-author-line {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 7px;
+}
+
+.review-author-avatar {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  background: #f3e4c9;
+}
+
+.review-author-line > strong {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.my-review-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.my-review-food-link {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #4b321e;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: #b49a70;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.my-review-food-link:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid #87502f;
+  outline-offset: 3px;
+}
+
+.my-review-card-heading > strong {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.my-review-select-control {
+  display: grid;
+  min-width: 30px;
+  min-height: 30px;
+  place-items: center;
+  cursor: pointer;
+}
+
+.my-review-select-control input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #a65a37;
+  cursor: pointer;
+}
+
+.my-review-card.is-selected {
+  outline: 2px solid #b47537;
+  outline-offset: 1px;
+}
+
+.review-bulk-delete-dialog {
+  width: min(280px, calc(100vw - 32px));
+  margin: auto;
+  padding: 16px;
+  border: 1px solid #ad9167;
+  border-radius: 14px;
+  background: #fbefd8;
+  color: #3e2a19;
+  box-shadow: 0 12px 34px rgb(38 24 12 / 26%);
+}
+
+.review-bulk-delete-dialog[open] { display: grid; gap: 13px; }
+.review-bulk-delete-dialog::backdrop { background: rgb(31 21 12 / 48%); }
+.review-bulk-delete-dialog h2 {
+  margin: 0 0 1px;
+  color: #3e2a19;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.review-bulk-delete-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.review-bulk-delete-actions .button {
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.review-result-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.review-browser-state {
+  margin: 0;
+  padding: 22px 8px;
+  color: #6c5238;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.review-browser-state.is-error {
+  color: #9a442d;
+}
+
+.review-page-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-top: 12px;
+  color: #65462b;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 350px) {
+  .review-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .review-browser-heading {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .review-browser-heading > span,
+  .review-food-pagination {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

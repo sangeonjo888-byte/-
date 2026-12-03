@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111210" />
+  <title>음식 찾기 — K-Food Lens</title>
+
+  <link rel="stylesheet" href="../../CSS/공통/styles.css" />
+  <link rel="stylesheet" href="../../CSS/음식찾기/food-finder.css" />
+  <link rel="stylesheet" href="../../CSS/공통/page-consistency.css" />
+</head>
+
+<body>
+  <div class="app-shell finder-shell has-fixed-back">
+    <div class="status-bar">
+      <span id="localTime">--:--</span>
+    </div>
+
+    <header class="finder-topbar">
+      <button class="finder-back" id="pageBack" type="button" aria-label="이전 화면으로 돌아가기">←</button>
+      <span class="brand" aria-label="K-Food Lens">
+        K-Food Lens
+      </span>
+      <button class="profile-button finder-profile" id="profileButton" type="button" aria-label="내 프로필" hidden>
+        <span class="profile-avatar" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <main class="finder-main">
+      <section class="finder-card search-card panel" aria-labelledby="finderHeading">
+        <section class="section-heading finder-page-heading">
+          <span class="heading-icon" aria-hidden="true">⌕</span>
+          <div>
+            <h1>AI 음식 찾기</h1>
+            <p>사진과 음식 특징을 입력해 한국 음식을 찾아보세요.</p>
+          </div>
+        </section>
+
+        <div class="field-label" id="finderHeading">
+          <span>01</span> 음식 사진 추가하기
+        </div>
+
+        <button class="upload-zone finder-upload" id="uploadZone" type="button" aria-label="음식 사진 추가">
+          <span class="upload-symbol finder-upload-icon" aria-hidden="true">
+            ▧<b>＋</b>
+          </span>
+          <span><strong id="uploadLabel">사진을 올리거나 촬영해 보세요</strong></span>
+          <img id="photoPreview" alt="선택한 음식 사진 미리보기" hidden />
+        </button>
+
+        <input type="file" id="photoInput" accept="image/*" hidden />
+
+        <div class="finder-actions">
+          <button class="button button-outline" id="uploadButton" type="button">
+            <span aria-hidden="true">▧</span> 사진 업로드
+          </button>
+          <button class="button button-red" id="cameraButton" type="button">
+            <span aria-hidden="true">◉</span> 사진 촬영
+          </button>
+        </div>
+
+        <label class="field-label finder-description-label" for="foodDescription">
+          <span aria-hidden="true">✎</span> 02 음식 특징 설명하기
+        </label>
+        <label class="visually-hidden" for="foodDescription">음식 특징 설명</label>
+        <textarea id="foodDescription" rows="2" placeholder="음식의 모양, 재료, 맛, 기억나는 특징 등을 자유롭게 작성해 보세요."></textarea>
+
+        <button class="button button-red finder-submit" id="findFood" type="button">
+          <span aria-hidden="true">⌕</span> 음식 찾아보기
+        </button>
+        <p class="finder-result" id="searchResult" aria-live="polite"></p>
+      </section>
+
+      <section class="finder-stage finder-matches" id="matchesStage" hidden aria-labelledby="matchesHeading">
+        <div class="stage-title">
+          <span class="finder-step">02</span>
+          <div>
+            <span class="finder-eyebrow">AI FOOD SEARCH · STEP 2</span>
+            <h2 id="matchesHeading">이 음식들과 비슷한가요?</h2>
+          </div>
+        </div>
+        <p class="stage-description">
+          사진과 설명을 바탕으로 찾은 후보예요. 가장 비슷한 음식을 골라보세요.
+        </p>
+        <div class="candidate-input-summary">
+          <img id="candidatePhoto" alt="검색에 사용한 음식 사진" hidden />
+          <p id="candidateQuery"></p>
+        </div>
+        <div class="match-list" id="matchList"></div>
+        <button class="button button-outline stage-back" type="button" data-back-to-search>
+          검색 내용 수정하기
+        </button>
+      </section>
+
+      <section class="finder-stage finder-questions" id="questionStage" hidden aria-labelledby="questionHeading">
+        <div class="stage-title">
+          <span class="finder-step">03</span>
+          <div>
+            <span class="finder-eyebrow">AI FOOD SEARCH · STEP 3</span>
+            <h2 id="questionHeading">음식에 대해 조금만 더 알려주세요</h2>
+          </div>
+        </div>
+        <p class="stage-description">
+          선택한 후보를 더 정확히 찾기 위한 질문이에요. 모르는 내용은 ‘모르겠어요’를 골라도 괜찮아요.
+        </p>
+
+        <div class="question-list">
+          <fieldset class="question-card" data-question="broth">
+            <legend>
+              <small>QUESTION 01</small>
+              <strong>이 음식은 국물이 있는 형태였나요?</strong>
+            </legend>
+            <div class="answer-options">
+              <button type="button" data-answer="yes">예</button>
+              <button type="button" data-answer="no">아니요</button>
+              <button type="button" data-answer="unknown">모르겠어요</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="question-card" data-question="meat">
+            <legend>
+              <small>QUESTION 02</small>
+              <strong>주재료가 고기였나요?</strong>
+            </legend>
+            <div class="answer-options">
+              <button type="button" data-answer="yes">예</button>
+              <button type="button" data-answer="no">아니요</button>
+              <button type="button" data-answer="unknown">모르겠어요</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="question-card" data-question="spicy">
+            <legend>
+              <small>QUESTION 03</small>
+              <strong>매콤한 맛이 강한 음식이었나요?</strong>
+            </legend>
+            <div class="answer-options">
+              <button type="button" data-answer="yes">예</button>
+              <button type="button" data-answer="no">아니요</button>
+              <button type="button" data-answer="unknown">모르겠어요</button>
+            </div>
+          </fieldset>
+        </div>
+        <button class="button button-red question-submit" id="confirmFood" type="button" disabled>
+          답변 완료하고 음식 찾기
+        </button>
+        <button class="button button-outline stage-back" type="button" data-back-to-results>
+          이전 단계로 · 후보 다시 확인하기
+        </button>
+      </section>
+
+      <section class="finder-stage login-prompt-stage" id="loginPromptStage" hidden
+        aria-labelledby="loginPromptHeading">
+        <span class="finder-step">LOGIN</span>
+        <span class="finder-eyebrow">SAVE YOUR FOOD LOG</span>
+        <h2 id="loginPromptHeading">로그인을 하셔야<br />기록이 저장됩니다</h2>
+        <p>
+          비회원으로도 음식 찾기와 정보 확인은 계속 이용할 수 있어요. 로그인하면 ‘먹고 싶어요’, ‘먹어봤어요’, ‘찜하기’ 기록을 저장할 수 있습니다.
+        </p>
+        <button class="button button-red login-prompt-submit" id="goToLogin" type="button">
+          로그인하기
+        </button>
+        <button class="button button-outline login-prompt-back" id="backToFoodResult" type="button">
+          결과 화면으로 돌아가기
+        </button>
+      </section>
+
+      <section class="finder-stage finder-detail" id="detailStage" hidden aria-labelledby="detailName">
+        <div class="result-page" id="resultPageOne">
+          <button class="detail-back" type="button" data-back-to-questions>
+            ← 확인 질문으로 돌아가기
+          </button>
+          <div class="result-page-label">FOOD DETAIL · PAGE 01</div>
+          <h2 class="result-page-title">검색한 음식 정보</h2>
+
+          <section class="result-block found-food-block">
+            <h3>찾은 음식</h3>
+            <div class="found-food-card">
+              <figure class="found-food-photo">
+                <img id="detailImage" alt="" />
+              </figure>
+              <div class="found-food-copy">
+                <span class="finder-eyebrow">AI FOOD RESULT</span>
+                <h2 id="detailName"></h2>
+                <p class="detail-description" id="detailDescription"></p>
+              </div>
+            </div>
+          </section>
+
+          <div class="result-page-navigation">
+            <button type="button" data-result-page="1" disabled>←</button>
+            <button type="button" class="is-active" data-result-page="1">1</button>
+            <span>/</span>
+            <button type="button" data-result-page="2">2</button>
+            <button type="button" data-result-page="2">→</button>
+          </div>
+        </div>
+
+        <div class="result-page" id="resultPageTwo" hidden>
+          <button class="detail-back" type="button" id="showResultPageOne">
+            ← 이전 페이지
+          </button>
+          <div class="result-page-label">FOOD DETAIL · PAGE 02</div>
+          <h2 class="result-page-title"><span id="detailNamePageTwo"></span> 더 알아보기</h2>
+
+          <section class="result-block">
+            <h3>외형이 비슷한 음식</h3>
+            <p class="stage-description">검색한 음식과 비슷한 다른 음식도 확인해 보세요.</p>
+            <div class="related-food-list" id="relatedFoods"></div>
+          </section>
+
+          <section class="record-section" id="recordSection" hidden>
+            <h3>나의 음식 기록</h3>
+            <p>이 음식에 대한 나의 관심과 경험을 기록해 보세요.</p>
+            <div class="record-actions">
+              <button type="button" data-record="먹고 싶어요">♡ 먹고 싶어요</button>
+              <button type="button" data-record="먹어봤어요">⊙ 먹어봤어요</button>
+              <button type="button" data-record="찜하기">▣ 찜하기</button>
+            </div>
+          </section>
+
+          <form class="review-form" id="foodReviewForm">
+            <label for="foodReview">리뷰 작성</label>
+            <p>음식에 대한 느낌을 남겨주세요.</p>
+            <textarea id="foodReview" rows="4" maxlength="500" placeholder="맛, 식감, 다시 먹고 싶은지 등을 적어보세요."></textarea>
+            <div class="review-form-footer"><span id="reviewLength">0 / 500</span><button class="button button-red"
+                type="submit">리뷰 저장</button></div>
+          </form>
+
+          <button class="button button-red detail-search-again" type="button" data-back-to-search>
+            다른 음식 찾아보기
+          </button>
+
+          <div class="result-page-navigation">
+            <button type="button" data-result-page="1">←</button>
+            <button type="button" data-result-page="1">1</button>
+            <span>/</span>
+            <button type="button" class="is-active" data-result-page="2">2</button>
+            <button type="button" data-result-page="2" disabled>→</button>
+          </div>
+      </section>
+      <p class="finder-footnote">
+        <span>✦</span> 사진과 설명을 모두 입력하면 후보 3개를 보여드려요.
+      </p>
+    </main>
+
+    <nav class="bottom-nav finder-nav" aria-label="주요 메뉴">
+      <button class="active" type="button" aria-current="page">
+        <span>⌕</span>
+        <small>음식찾기</small>
+      </button>
+      <button type="button" data-nav-message="챌린지">
+        <span>♜</span>
+        <small>챌린지</small>
+      </button>
+      <a href="../로딩_시작_홈/index.html?return=home" aria-label="홈">
+        <span>⌂</span>
+        <small>홈</small>
+      </a>
+      <button type="button" data-nav-message="편의점">
+        <span>▣</span>
+        <small>편의점</small>
+      </button>
+      <button type="button" data-nav-message="지도">
+        <span>◫</span>
+        <small>지도</small>
+      </button>
+    </nav>
+
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+  <script src="../../JS/공통/sidebar.js"></script>
+  <script src="../../JS/공통/floating-scroll.js"></script>
+  <script src="../../JS/음식찾기/food-data.js"></script>
+  <script src="../../JS/음식찾기/food-finder.js"></script>
+</body>
+
+</html>

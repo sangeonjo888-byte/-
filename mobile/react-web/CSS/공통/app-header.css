@@ -1,0 +1,110 @@
+.app-shell.has-sticky-header {
+  overflow: clip;
+}
+
+.app-header {
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: #141512;
+}
+
+.app-header-actions {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.app-header .profile-button {
+  grid-column: 3;
+  justify-self: center;
+}
+
+#root .app-shell .profile-avatar.has-profile-icon::before,
+#root .app-shell .profile-avatar.has-profile-icon::after {
+  display: none;
+  content: none;
+}
+
+#root .app-shell .profile-avatar.has-profile-icon > .profile-icon-glyph {
+  position: absolute;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+}
+
+#root .app-shell .profile-avatar.has-profile-icon.profile-avatar--wood { color: #754726; }
+#root .app-shell .profile-avatar.has-profile-icon.profile-avatar--terracotta { color: #9e4932; }
+#root .app-shell .profile-avatar.has-profile-icon.profile-avatar--pine { color: #355b4c; }
+
+.app-header-brand {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.app-header-brand {
+  cursor: default;
+  text-decoration: none;
+}
+
+/* Shared K-Food Lens wordmark, framed with a small hanok roof-tile eave. */
+.brand-title-mark {
+  --taegeuk-size: clamp(16px, .68em, 22px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.6vw, 9px);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.brand-title-mark svg {
+  display: block;
+  flex: 0 0 auto;
+  width: clamp(21px, 6vw, 27px);
+  height: 14px;
+  overflow: visible;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: .65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.brand-title-mark svg .brand-title-roof-detail {
+  fill: none;
+  stroke-width: 1.25;
+}
+
+.brand-title-text {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.brand-title-text::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  width: var(--taegeuk-size);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  background: url("../../assets/taegeuk.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+
+:is(.splash-brand, .login-topbar) .brand-title-mark {
+  padding-block-start: calc(var(--taegeuk-size) + 2px);
+}
+
+.app-status-label {
+  color: #9f9581;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}

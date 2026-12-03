@@ -1,0 +1,27 @@
+.app-shell:not(.store-combo-page) > .app-header .app-header-brand {
+  --font: 'Noto Sans KR';
+  top: 70%;
+  max-width: 66%;
+  color: #ecd4a6;
+  font-family: 'Noto Sans KR' !important;
+  font-weight: var(--font-brand-weight);
+  font-size: var(--font-brand);
+  letter-spacing: .015em;
+  line-height: 1.08;
+  text-shadow: 0 -1px 1px #2b150b9c, 0 1px 0 #ffe6ba30;
+}
+
+.app-shell:not(.store-combo-page) > .app-header .brand-title-text {
+  font-family: 'Noto Sans KR' !important;
+}
+
+.app-shell:not(.store-combo-page) > .app-header .brand-title-text {
+  opacity: .96;
+}
+
+.app-shell:not(.store-combo-page) > .app-header .brand-title-text::before {
+  width: 20px;
+  bottom: calc(100% - 5px);
+  filter: saturate(.72) brightness(.94);
+  opacity: .9;
+}

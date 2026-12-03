@@ -1,0 +1,43 @@
+@import './flow.css';
+@import './results.css';
+@import './encyclopedia.css';
+.bilingual-food-description {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.bilingual-food-description p {
+  margin: 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.bilingual-food-description p + p {
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--hanji-border, rgba(112, 70, 35, 0.28));
+}
+
+.bilingual-food-description span {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--hanji-muted, #79583c);
+  font-size: 0.82em;
+  font-weight: 700;
+}
+
+.finder-shell .similar-food-list .related-food-card div.bilingual-food-description,
+.finder-shell .together-foods .related-food-card div.bilingual-food-description {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+  padding: 0;
+  flex-direction: initial;
+  justify-content: initial;
+}
+
+.finder-shell .similar-food-list .related-food-card .bilingual-food-description p,
+.finder-shell .together-foods .related-food-card .bilingual-food-description p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
