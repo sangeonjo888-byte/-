@@ -21,6 +21,8 @@ git clone https://github.com/sangeonjo888-byte/- Dishcovery
 Set-Location Dishcovery
 ~~~
 
+집에 이미 작업 복사본이 있다면 먼저 `git status`로 로컬 변경을 확인하고, 변경이 없을 때 `git pull --ff-only origin main`으로 최신 커밋을 가져옵니다.
+
 **백엔드 터미널**
 
 ~~~powershell
@@ -33,6 +35,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ~~~
 
 준비 상태는 [백엔드 readiness](http://127.0.0.1:8000/health/ready), API 계약은 [OpenAPI](http://127.0.0.1:8000/openapi.json)에서 확인합니다.
+준비 상태 응답의 `catalog.visible_foods`로 조회 가능한 음식 수를 확인할 수 있습니다. `ai_search`와 `ai_challenge`는 설정된 인코더를 나타내므로 모델 로딩은 실제 사진 검색과 챌린지 분석을 각각 요청하여 확인합니다.
 
 **프론트엔드 터미널**
 
@@ -58,6 +61,8 @@ npm run dev
 2. **이미지**는 팀에서 확인한 공개 사진을 STORAGE_DIR의 public 하위에 저장합니다. 개인 업로드 사진은 권한이 있는 환경에서만 별도 보안 경로로 복구합니다. 기존 승인·출처·해시 정보를 기준으로 연결합니다. 도감의 배경 제거 WebP는 DB 투명 이미지에서 만들어집니다. 레시피 가이드 이미지와 앱 디자인 리소스는 저장소에 포함합니다.
 3. **모델**은 backend 폴더의 가상환경 Python으로 -m app.download_model --encoder all 및 -m app.download_menu_models를 실행해 기본 이미지 모델과 OCR 모델을 준비합니다. 음식 영역 모델이 필요한 경우 -m app.download_food_subject_model을 실행합니다. 팀 전용 분류기와 프로토타입은 팀이 제공한 파일을 별도로 전달받아 환경변수의 경로를 해당 PC에 맞춥니다.
 4. **지도 방문 기록**은 브라우저의 계정별 로컬 저장소에 보관됩니다. 집 PC에서 자동 동기화되지 않습니다. 소유자가 확인된 기록만 승인된 개인 백업으로 다루며, 기존 공용 키의 기록은 그대로 둡니다.
+
+복구 후에는 먼저 음식 도감에서 사진을 열고, AI 음식 찾기에서 사진 단독·특징 문장 단독·사진과 문장 동시 입력을 각각 확인합니다. 이후 챌린지 기준 사진과 실제 Google 로그인·로그아웃을 확인합니다. 승인된 팀 원본 사진·전용 모델과 개발 DB 접속 설정은 팀이 사용하는 별도 전달 경로에서 받아야 합니다.
 
 백엔드 폴더에서 공개 카탈로그 파일을 점검하는 명령입니다. --check는 파일 다운로드 없이 등록값과 해시를 확인합니다.
 
