@@ -127,7 +127,7 @@ def resolve_user(db, claims):
 
 def result_page(ok, *, clear_cookie=False):
     headline = 'Google 확인 완료' if ok else 'Google 로그인을 완료하지 못했어요'
-    detail = 'Return to K-Food Lens to continue.' if ok else 'Return to K-Food Lens and try again.'
+    detail = 'Dishcovery 앱으로 돌아가면 로그인이 완료됩니다.' if ok else 'Dishcovery 앱으로 돌아가서 다시 시도해 주세요.'
     response = HTMLResponse(f'<!doctype html><html lang="ko"><meta charset="utf-8"><title>{headline}</title>'
                             f'<main><h1>{headline}</h1><p>{detail}</p></main></html>',
                             status_code=200 if ok else 400)
@@ -205,6 +205,51 @@ def complete(data: LoginProof, db: Session = Depends(get_session)):
         db.rollback()
         raise InputError(400, 'GOOGLE_LOGIN_EXPIRED', 'Google 로그인을 다시 시작해 주세요.')
     user = db.get(User, flow.user_id)
+    result = tokens(db, user)
+    db.add(Audit(user_id=user.user_id, event='google_login'))
+    db.commit()
+    return result
+
+class NativeLogin(BaseModel):
+    id_token: str = Field(min_length=1, max_length=8192)
+
+
+def native_profile(id_token):
+    if not settings.google_client_id:
+        raise InputError(503, 'GOOGLE_LOGIN_UNAVAILABLE', 'Google 로그인 설정을 확인해 주세요.')
+    with httpx.Client(timeout=10) as client:
+        response = client.get('https://www.googleapis.com/oauth2/v3/certs')
+        response.raise_for_status()
+    claims = jwt.decode(id_token, response.json(), claims_options={
+        'iss': {'essential': True, 'values': ['https://accounts.google.com', 'accounts.google.com']},
+        'aud': {'essential': True, 'value': settings.google_client_id},
+        'exp': {'essential': True}, 'iat': {'essential': True},
+        'sub': {'essential': True}, 'email': {'essential': True},
+    })
+    claims.validate(leeway=30)
+    return claims
+
+
+@router.post('/native')
+def native_login(data: NativeLogin, db: Session = Depends(get_session)):
+    # 단말에서 전달한 계정 정보는 신뢰하지 않고 Google 서명 토큰을 검증합니다.
+    try:
+        claims = native_profile(data.id_token)
+        user = resolve_user(db, claims)
+        db.flush()
+    except httpx.HTTPError:
+        db.rollback()
+        raise InputError(503, 'GOOGLE_LOGIN_UNAVAILABLE', 'Google 계정 확인 서버에 연결하지 못했어요.') from None
+    except (JoseError, ValueError, KeyError, TypeError):
+        db.rollback()
+        raise InputError(401, 'GOOGLE_TOKEN_INVALID', 'Google 계정 확인에 실패했어요. 다시 로그인해 주세요.') from None
+    except IntegrityError:
+        db.rollback()
+        # 동시에 같은 Google 계정이 가입했을 때 확정된 계정에 연결합니다.
+        linked = db.get(GoogleIdentity, claims['sub'])
+        user = db.get(User, linked.user_id) if linked else None
+        if user is None:
+            raise InputError(409, 'GOOGLE_ACCOUNT_CONFLICT', '기존 계정 정보를 확인해 주세요.') from None
     result = tokens(db, user)
     db.add(Audit(user_id=user.user_id, event='google_login'))
     db.commit()

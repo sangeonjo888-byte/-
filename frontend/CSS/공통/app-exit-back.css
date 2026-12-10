@@ -1,0 +1,27 @@
+#root .app-shell > .app-exit-back-trigger {
+  position: fixed;
+  inset-inline-start: max(14px, var(--app-safe-left, 0px));
+  inset-block-end: calc(var(--app-bottom-nav-space, 67px) + 8px);
+  z-index: 13;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--front-rule, #dccbbe);
+  border-radius: 50%;
+  background: var(--front-card, #fffcf7);
+  color: var(--front-accent, #8b2535);
+  box-shadow: 0 2px 6px #613e2c24;
+}
+
+#root .app-shell.common-design-layout > .app-exit-back-trigger {
+  inset-block-end: calc(var(--common-navigation-edge) + var(--common-navigation-height) + 8px);
+}
+
+.app-exit-back-trigger svg {
+  width: 21px;
+  height: 21px;
+}

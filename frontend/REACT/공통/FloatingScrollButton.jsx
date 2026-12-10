@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-function getPageScrollTargets(controls, scrollTarget) {
-  if (scrollTarget) return [scrollTarget];
+function getPageScrollTargets(controls) {
   const shell = controls?.closest('.app-shell');
   return [
     shell?.querySelector(':scope > main'),
@@ -10,13 +9,13 @@ function getPageScrollTargets(controls, scrollTarget) {
   ].filter(Boolean);
 }
 
-export default function FloatingScrollButton({ scrollTargetRef } = {}) {
+export default function FloatingScrollButton() {
   const controlsRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     function updateVisibility() {
-      setIsVisible(getPageScrollTargets(controlsRef.current, scrollTargetRef?.current).some(target => target.scrollTop > 0));
+      setIsVisible(getPageScrollTargets(controlsRef.current).some(target => target.scrollTop > 0));
     }
 
     window.addEventListener('scroll', updateVisibility, { capture: true, passive: true });
@@ -25,10 +24,10 @@ export default function FloatingScrollButton({ scrollTargetRef } = {}) {
     return () => {
       window.removeEventListener('scroll', updateVisibility, true);
     };
-  }, [scrollTargetRef]);
+  }, []);
 
   function scrollToTop() {
-    getPageScrollTargets(controlsRef.current, scrollTargetRef?.current).forEach(target => {
+    getPageScrollTargets(controlsRef.current).forEach(target => {
       if (target.scrollTop > 0) {
         target.scrollTo({ top: 0, behavior: 'smooth' });
       }

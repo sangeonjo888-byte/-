@@ -50,8 +50,8 @@
 }
 
 .app-shell:has(> .app-screen.kf-entry) {
-  height: 100dvh;
-  min-height: 100dvh;
+  height: var(--app-frame-height, 100dvh);
+  min-height: var(--app-frame-height, 100dvh);
   padding-bottom: 0 !important;
 }
 
@@ -1058,7 +1058,7 @@
 
 /* 로그인 선택 화면: 가이드와 같은 한지 배경, 축소한 랜덤 음식 사진, 하단 조작부 */
 #root .app-shell:has(> .app-screen.kf-entry--login) {
-  min-height: 100dvh;
+  min-height: var(--app-frame-height, 100dvh);
 }
 
 #root .app-shell:has(> .app-screen.kf-entry--login) > .app-screen.kf-entry--login {
@@ -1069,9 +1069,12 @@
   height: auto !important;
   flex: none !important;
   margin: 0 !important;
-  padding: var(--app-safe-top) 0 0 !important;
+  padding: max(12px, var(--app-safe-top)) 0 max(14px, var(--app-safe-bottom)) !important;
   transform: none !important;
   background: transparent !important;
+  justify-content: safe center;
+  gap: var(--app-section-gap);
+  overflow-y: auto !important;
 }
 
 .kf-entry--login::before {
@@ -1222,7 +1225,14 @@
 }
 
 #root .app-shell .kf-entry--login .kf-entry__top {
-  height: clamp(97px, 15.8dvh, 160px) !important;
+  height: auto !important;
+  padding-top: 0;
+  gap: 4px;
+}
+
+#root .app-shell .kf-entry--login .kf-entry__top > strong,
+#root .app-shell .kf-entry--login .kf-entry__taegeuk {
+  transform: none;
 }
 
 .kf-entry--login .kf-entry__login-body {
@@ -1364,6 +1374,7 @@
 
 .kf-entry--login .kf-entry__text-label {
   text-decoration: underline;
+  text-decoration-skip-ink: none;
   text-underline-offset: 4px;
 }
 
@@ -1623,84 +1634,71 @@
   #root .app-shell .kf-entry--login .kf-entry__photo img { animation: none; }
 }
 
-/* Match the reference photo frame and place both login actions directly below it. */
+/* 사진만 줄어들 수 있게 해 로그인과 언어 선택에 필요한 높이를 먼저 확보합니다. */
 #root .app-shell .kf-entry--login .kf-entry__login-body {
-  justify-content: center !important;
-  gap: 0 !important;
+  flex: 0 1 auto;
+  justify-content: flex-start !important;
+  gap: var(--app-section-gap) !important;
 }
 #root .app-shell .kf-entry--login .kf-entry__photo {
   box-sizing: border-box;
   width: 100% !important;
-  height: clamp(320px, 45dvh, 440px) !important;
-  min-height: 0 !important;
-  flex: 0 0 auto !important;
-  margin-bottom: clamp(8px, 1.4dvh, 14px) !important;
+  height: min(345px, calc(var(--app-frame-height) * .46)) !important;
+  min-height: min(110px, calc(var(--app-frame-height) * .22)) !important;
+  flex: 0 1 auto !important;
+  margin-bottom: 0 !important;
 }
 #root .app-shell .kf-entry--login .kf-entry__controls {
   width: 100%;
   margin-top: 0 !important;
+  padding-bottom: 0;
   align-items: center;
 }
+#root .app-shell .kf-entry--login .kf-entry__primary {
+  height: 50px;
+  min-height: 50px;
+}
+#root .app-shell .kf-entry--login .kf-entry__text-button {
+  min-height: 44px;
+  margin-top: 0 !important;
+}
 #root .app-shell .kf-entry--login .kf-entry__photo img {
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
 }
-@media (max-height: 700px) {
-  #root .app-shell .kf-entry--login .kf-entry__photo {
-    height: clamp(250px, 45dvh, 330px) !important;
-  }
-}
 
-/* 언어 선택은 로그인 선택 화면의 왼쪽 아래에 지구본만 보이도록 둡니다. */
+/* 건너뛰기 아래에서 현재 언어를 표시합니다. */
 #root .app-shell .kf-entry--login .kf-entry__login-language {
-  position: absolute;
+  position: relative;
   z-index: 3;
-  left: 6px;
-  bottom: max(10px, calc(var(--app-safe-bottom) + 8px));
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border: 1px solid rgb(104 48 8 / 48%);
-  border-radius: 50%;
-  background: rgb(255 247 233 / 88%);
+  align-self: center;
+  flex: 0 0 auto;
+  margin-top: 0;
   color: #683008;
-  cursor: pointer;
 }
 
-#root .app-shell .kf-entry--login .kf-entry__login-language svg {
-  width: 23px;
-  height: 23px;
+#root .app-shell .kf-entry--login .kf-entry__login-language > svg {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;
   pointer-events: none;
 }
 
-#root .app-shell .kf-entry--login .kf-entry__login-language-select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  z-index: 1;
-}
-
 #root .app-shell .kf-entry--login .kf-entry__login-language-trigger {
-  width: 100%;
-  height: 100%;
-  min-height: 100%;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  background: transparent !important;
+  min-height: 44px;
+  padding: 0 12px 0 38px;
+  border: 1px solid rgb(104 48 8 / 48%);
+  border-radius: 22px;
+  background: #fff7e9;
   box-shadow: none !important;
-  color: transparent !important;
-  cursor: pointer;
-}
-
-#root .app-shell .kf-entry--login .kf-entry__login-language-trigger .app-select__value {
-  font-size: 0;
+  color: #683008;
 }
 
 /* 기능 사용법을 한 장씩 넘겨 보는 피크 캐러셀 */
@@ -2037,8 +2035,8 @@
   max-width: 100%;
   margin: 2px 0 0;
   color: #694a32;
-  font-size: 16px;
-  line-height: 1.25;
+  font-size: clamp(12px, 3.2cqw, 14px);
+  line-height: 1.35;
   text-align: center;
   cursor: pointer;
 }
@@ -2049,16 +2047,15 @@
 
 .kf-entry__guide-language-back {
   position: absolute;
-  inset-block-start: calc(4px + var(--app-safe-top));
-  inset-inline-start: 12px;
+  inset-block-start: max(2px, env(safe-area-inset-top, 0px));
+  inset-inline-start: max(-16px, calc(env(safe-area-inset-left, 0px) - 20px));
   z-index: 2;
 }
 
 .kf-entry__guide-language-back > svg {
   position: absolute;
   z-index: 1;
-  inset-block-start: 11px;
-  inset-inline-start: 10px;
+  inset: 11px;
   width: 22px;
   height: 22px;
   fill: none;
@@ -2068,22 +2065,16 @@
 }
 
 #root .app-shell .kf-entry--welcome .kf-entry__guide-language-trigger {
-  width: min(194px, calc(100vw - 44px));
-  height: 44px;
+  width: 44px;
   min-height: 44px;
-  padding: 4px 10px 4px 40px;
+  padding: 0;
   border: 1px solid #ad865e;
-  border-radius: 22px;
+  border-radius: 50%;
   background: #fff7e9;
-  color: #683008;
-  font-size: 14px;
-  line-height: 1.2;
 }
 
 .kf-entry__guide-language-trigger .app-select__value {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-align: start;
+  display: none;
 }
 
 .kf-entry--welcome .kf-entry__guide-toggle input {
@@ -2098,10 +2089,14 @@
   overflow-wrap: anywhere;
 }
 
-/* 가이드의 목록과 상세 내용은 같은 카드 영역을 사용합니다. */
+.kf-entry--welcome.is-translated .kf-entry__guide-toggle {
+  font-size: clamp(11px, 3cqw, 13px);
+}
+
+/* 가이드 카드는 좌우로 넘기고, 전환은 트랙 이동만 사용합니다. */
 #root .app-shell:has(> .kf-entry--welcome) {
   height: auto !important;
-  min-height: 100dvh;
+  min-height: var(--app-frame-height, 100dvh);
   overflow-x: hidden;
   overflow-y: auto;
 }
@@ -2112,14 +2107,14 @@
   width: 100% !important;
   max-width: var(--app-frame-max, 430px) !important;
   height: auto !important;
-  min-height: 100dvh !important;
+  min-height: var(--app-frame-height, 100dvh) !important;
   flex: 1 0 auto !important;
   transform: none !important;
   overflow: visible !important;
 }
 
 .kf-entry--welcome .kf-entry__welcome-body {
-  min-height: 100dvh;
+  min-height: var(--app-frame-height, 100dvh);
   flex: 0 0 auto;
   justify-content: center;
   justify-content: safe center;
@@ -2254,29 +2249,83 @@
   }
 }
 
-.kf-entry--welcome .kf-entry__welcome-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 46px minmax(0, 524px) 44px clamp(50px, 6.8dvh, 60px);
-  justify-content: stretch;
-  align-content: center;
-  align-items: center;
-  gap: 12px;
-  box-sizing: border-box;
-  height: 100dvh;
-  min-height: max(400px, 100dvh);
-  padding: calc(48px + var(--app-safe-top)) 0 calc(24px + var(--app-safe-bottom));
+.kf-entry__login-message {
+  max-width: 90%;
+  margin: 0;
+  color: #70441f;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
 }
 
-#root .app-shell .kf-entry--welcome .kf-entry__welcome-body > h1 {
+@media (prefers-reduced-motion: reduce) {
+  .kf-entry--welcome .kf-entry__track { transition-duration: .01ms; }
+}
+
+/* 시작 화면의 기능 선택형 가이드 */
+.kf-entry--welcome.is-feature-guide .kf-entry__guide-toggle {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 2px 0 0;
+  color: #694a32;
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+.kf-entry--welcome.is-feature-guide {
+  position: relative;
+}
+
+.kf-entry--welcome.is-feature-guide .kf-entry__guide-toggle input {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin: 0;
+  accent-color: #9d4a31;
+}
+
+.kf-entry--welcome.is-feature-guide .kf-entry__guide-toggle span {
+  overflow-wrap: anywhere;
+}
+
+.kf-entry--welcome.is-feature-guide .kf-entry__welcome-body {
+  --guide-action-width: min(280px, 86%);
+  --guide-start-height: 52px;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  height: auto;
+  min-height: var(--app-frame-height, 100dvh);
+  padding-block: max(16px, var(--app-safe-top), var(--app-safe-bottom));
+}
+
+#root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__welcome-body > h1 {
   margin-block: 0;
 }
 
-#root .app-shell .kf-entry--welcome .kf-entry__guide-panel.is-active {
+.kf-entry--welcome.is-feature-guide .kf-entry__guide-frame {
   --guide-panel-width: min(calc(92vw - var(--app-safe-left) - var(--app-safe-right)), 400px);
-  align-self: stretch;
-  justify-self: center;
+  position: relative;
+  flex: 0 0 auto;
   width: var(--guide-panel-width);
+}
+
+#root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-panel.is-active {
+  width: 100%;
   max-width: none;
   height: auto;
   padding-block: 10px;
@@ -2285,7 +2334,34 @@
   gap: 4px;
 }
 
-.kf-entry--welcome .kf-entry__guide-scroll {
+#root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-feature-panel.is-active {
+  position: relative;
+  max-height: inherit;
+}
+
+#root .kf-entry--welcome.is-feature-guide .kf-entry__welcome-body.is-guide-detail {
+  --guide-detail-top: max(8px, var(--app-safe-top));
+  --guide-detail-bottom: max(10px, var(--app-safe-bottom));
+  --guide-detail-gap: var(--app-section-gap, 10px);
+  height: var(--app-frame-height, 100dvh);
+  min-height: 0;
+  justify-content: safe center;
+  gap: var(--guide-detail-gap);
+  padding: var(--guide-detail-top) var(--app-page-gutter, 16px) var(--guide-detail-bottom);
+}
+
+.kf-entry--welcome.is-feature-guide .is-guide-detail .kf-entry__guide-frame {
+  flex: 0 1 auto;
+  min-height: 0;
+  width: min(100%, 400px);
+  max-height: calc(var(--app-frame-height) - var(--guide-start-height) - var(--guide-detail-gap) - var(--guide-detail-top) - var(--guide-detail-bottom));
+}
+
+#root .app-shell .kf-entry--welcome.is-feature-guide .is-guide-detail .kf-entry__guide-index-panel[inert] {
+  display: none;
+}
+
+.kf-entry--welcome.is-feature-guide .kf-entry__guide-scroll {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -2296,10 +2372,202 @@
   overscroll-behavior-y: contain;
 }
 
-.kf-entry--welcome .kf-entry__guide-detail {
+.kf-entry--welcome.is-feature-guide .kf-entry__guide-detail {
   display: grid;
   justify-items: center;
   gap: 8px;
+}
+
+#root .app-shell .kf-entry--welcome.is-feature-guide:not(.is-translated) .kf-entry__guide-feature-panel .kf-entry__card-steps li {
+  word-break: keep-all !important;
+}
+
+.kf-entry__food-finder-topics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 10px;
+  width: 100%;
+  margin: 9px 0 0;
+  padding: 0 4px;
+  list-style: none;
+}
+
+.kf-entry__food-finder-topics li {
+  display: flex;
+  min-width: 0;
+}
+
+.kf-entry__food-finder-topics button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 124px;
+  padding: 7px 10px;
+  border: 1px solid #cfa670;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 54%);
+  color: #512d16;
+  font: inherit;
+  text-align: center;
+}
+
+.kf-entry__food-finder-topics button:not([aria-disabled="true"]) { cursor: pointer; }
+
+.kf-entry__food-finder-topics button > svg {
+  display: block;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #783b16;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kf-entry__food-finder-topic-arrow {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+  color: #89572e;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.kf-entry__food-finder-topic-copy {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+}
+
+.kf-entry__food-finder-topic-title,
+.kf-entry__food-finder-topic-description {
+  line-break: strict;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.kf-entry__food-finder-topic-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.kf-entry__food-finder-topic-description {
+  color: #694a32;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+@media (max-width: 359px) {
+  .kf-entry__food-finder-topics { gap: 8px; padding-inline: 2px; }
+  .kf-entry__food-finder-topics button { padding-inline: 8px; }
+}
+
+@media (max-height: 680px) {
+  .kf-entry--welcome.is-feature-guide .kf-entry__food-finder-detail {
+    grid-template-columns: 30px max-content;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .kf-entry__food-finder-detail > .kf-entry__card-icon { width: 28px; height: 28px; }
+  .kf-entry__food-finder-detail > .kf-entry__card-icon > svg { width: 21px; height: 21px; }
+
+  .kf-entry__food-finder-topics {
+    grid-column: 1 / -1;
+    width: calc(var(--guide-panel-width) - 30px);
+    justify-self: center;
+    margin-top: 4px;
+  }
+
+  .kf-entry__food-finder-topics button {
+    gap: 2px;
+    min-height: 91px;
+    padding: 1px 6px;
+  }
+
+  .kf-entry__food-finder-topics button > svg { width: 17px; height: 17px; }
+  .kf-entry__food-finder-topic-arrow { inset-block-start: 7px; inset-inline-end: 6px; font-size: 17px; }
+  .kf-entry__food-finder-topic-copy { gap: 1px; }
+  .kf-entry__food-finder-topic-title,
+  .kf-entry__food-finder-topic-description { line-height: 1.15; }
+}
+
+.kf-entry--welcome.is-feature-guide .kf-entry__food-search-detail { display: block; }
+
+.kf-entry__food-search-example {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 0 5px 4px;
+  color: #512d16;
+  line-break: strict;
+  overflow-wrap: break-word;
+}
+
+.kf-entry__food-search-example :is(h3, p) { margin: 0; }
+.kf-entry__food-search-example h3 { margin-bottom: 3px; font-size: 15px; line-height: 1.2; }
+.kf-entry__food-search-example p { color: #694a32; font-size: 13px; line-height: 1.35; }
+#root .kf-entry__food-search-example:lang(ko) :is(p, h2, h3) { word-break: keep-all !important; }
+
+.kf-entry__food-search-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+
+/* 조작 예시는 실제 기능을 실행하지 않는 정적인 화면 요소입니다. */
+.kf-entry__food-search-example .button { pointer-events: none; }
+
+#root .kf-entry__food-search-example .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 2px 6px;
+  border: 1px solid #90714b;
+  border-radius: 10px;
+  background: #f4ead8;
+  color: #463525;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  box-shadow: none;
+  white-space: normal;
+  overflow-wrap: break-word;
+  cursor: default;
+}
+
+#root .kf-entry__food-search-example .button-red { border-color: #783d2c; background: #9b4c35; color: #fff1dd; }
+.kf-entry__food-search-example .button svg { display: block; width: 15px; height: 15px; flex: 0 0 15px; }
+
+.kf-entry__food-search-example .kf-entry__food-search-input-example {
+  padding: 4px 7px;
+  margin: 5px 0 3px;
+  border: 1px solid #b4a187;
+  border-radius: 8px;
+  background: #fbf7ef;
+  color: #2f281f;
+}
+
+@media (max-height: 720px) {
+  .kf-entry__food-search-example { padding: 0 2px; }
+  .kf-entry__food-search-example h3 { margin-bottom: 2px; font-size: 13px; }
+  .kf-entry__food-search-example p { font-size: 12px; line-height: 1.23; }
+  #root .kf-entry__food-search-example .button { min-height: 26px; font-size: 12px; }
+  .kf-entry__food-search-example .button svg { width: 13px; height: 13px; flex-basis: 13px; }
+  .kf-entry__food-search-description,
+  .kf-entry__food-search-submit { padding-top: 4px; margin-top: 4px; }
+  .kf-entry__food-search-submit { gap: 5px; }
+  .kf-entry__food-search-example .kf-entry__food-search-input-example { margin: 3px 0 2px; padding: 3px 5px; }
 }
 
 .kf-entry__menu-photo-guide {
@@ -2458,7 +2726,26 @@
   background: rgb(255 255 255 / 54%);
 }
 
-.kf-entry--welcome .kf-entry__guide-instruction {
+.kf-entry__menu-guide-examples-panel:not([hidden]) {
+  align-content: start;
+}
+
+@media (max-height: 700px) {
+  .kf-entry--welcome.is-feature-guide .kf-entry__guide-detail:has(.kf-entry__menu-guide-examples-panel:not([hidden])),
+  .kf-entry__menu-photo-guide:has(.kf-entry__menu-guide-examples-panel:not([hidden])) {
+    gap: 6px;
+  }
+
+  .kf-entry__menu-guide-examples-panel:not([hidden]) {
+    gap: 7px;
+  }
+
+  .kf-entry__menu-guide-examples-panel :is(.kf-entry__menu-photo-notes, .kf-entry__menu-photo-examples figure) {
+    padding: 5px;
+  }
+}
+
+.kf-entry--welcome.is-feature-guide .kf-entry__guide-instruction {
   display: grid;
   flex: none;
   place-items: center;
@@ -2474,7 +2761,7 @@
   overflow-wrap: anywhere;
 }
 
-.kf-entry--welcome .kf-entry__guide-list {
+.kf-entry--welcome.is-feature-guide .kf-entry__guide-list {
   display: grid;
   flex: none;
   gap: 12px;
@@ -2484,7 +2771,7 @@
   list-style: none;
 }
 
-.kf-entry--welcome :is(.kf-entry__guide-list button, .kf-entry__guide-back) {
+.kf-entry--welcome.is-feature-guide :is(.kf-entry__guide-list button, .kf-entry__guide-back) {
   box-sizing: border-box;
   min-height: 44px;
   color: #512d16;
@@ -2497,7 +2784,7 @@
   cursor: pointer;
 }
 
-.kf-entry--welcome .kf-entry__guide-list button {
+.kf-entry--welcome.is-feature-guide .kf-entry__guide-list button {
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr) 18px;
   align-items: center;
@@ -2512,18 +2799,18 @@
   line-height: 1.25;
 }
 
-.kf-entry--welcome .kf-entry__guide-list svg {
+.kf-entry--welcome.is-feature-guide .kf-entry__guide-list svg {
   width: 24px;
   height: 24px;
 }
 
-.kf-entry--welcome .kf-entry__guide-list button > span:last-child {
+.kf-entry--welcome.is-feature-guide .kf-entry__guide-list button > span:last-child {
   font-size: 18px;
   line-height: 1;
   text-align: center;
 }
 
-.kf-entry--welcome .kf-entry__guide-back {
+.kf-entry--welcome.is-feature-guide .kf-entry__guide-back {
   flex: none;
   padding: 4px 6px;
   border: 0;
@@ -2536,7 +2823,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .kf-entry--welcome .has-guide-transition :is(.kf-entry__guide-back, .kf-entry__guide-detail, .kf-entry__guide-instruction, .kf-entry__guide-list),
+  .kf-entry--welcome.is-feature-guide .has-guide-transition :is(.kf-entry__guide-back, .kf-entry__guide-detail, .kf-entry__guide-instruction, .kf-entry__guide-list),
   .kf-entry__menu-photo-guide[data-tab-transition] .kf-entry__menu-guide-tab-panel:not([hidden]),
   .kf-entry__store-guide[data-tab-transition] .kf-entry__store-guide-panel:not([hidden]) {
     animation: kf-guide-fade-in 250ms ease-in-out;
@@ -2669,16 +2956,46 @@
 .kf-entry__store-guide h4 { font-size: 13px; color: #694a32; }
 .kf-entry__store-guide small { display: block; font-size: 12px; color: #694a32; font-weight: 400; }
 
-.kf-entry--welcome :is(.kf-entry__guide-list button, .kf-entry__guide-back):active {
+/* 작은 앱 프레임에서 본문과 이동 버튼에 필요한 공간을 먼저 확보합니다. */
+@container (max-width: 340px) {
+  #root .kf-entry--welcome.is-feature-guide .kf-entry__welcome-body.is-guide-detail {
+    --guide-detail-top: max(6px, var(--app-safe-top));
+    --guide-detail-bottom: max(8px, var(--app-safe-bottom));
+    --guide-detail-gap: 6px;
+    padding-inline: 8px;
+  }
+
+  #root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-feature-panel.is-active {
+    padding: 7px 8px;
+    gap: 2px;
+  }
+
+  .kf-entry--welcome.is-feature-guide .kf-entry__guide-feature-panel .kf-entry__guide-scroll {
+    scrollbar-gutter: auto;
+  }
+
+  .kf-entry--welcome.is-feature-guide .kf-entry__guide-detail,
+  .kf-entry__menu-photo-guide,
+  .kf-entry__store-guide,
+  .kf-entry__store-guide-panel:not([hidden]) {
+    gap: 5px;
+  }
+
+  .kf-entry__menu-photo-tile { height: 82px; }
+  .kf-entry__menu-photo-notes { gap: 4px; }
+  .kf-entry__store-guide :is(.kf-entry__store-guide-step, .kf-entry__store-guide-action) { padding: 5px 7px; }
+}
+
+.kf-entry--welcome.is-feature-guide :is(.kf-entry__guide-list button, .kf-entry__guide-back):active {
   background: #f8e8cb;
 }
 
-.kf-entry--welcome :is(.kf-entry__guide-list button, .kf-entry__guide-back, .kf-entry__guide-scroll):focus-visible {
+.kf-entry--welcome.is-feature-guide :is(.kf-entry__guide-list button, .kf-entry__guide-back, .kf-entry__guide-scroll):focus-visible {
   outline: 2px solid #a44831;
   outline-offset: -2px;
 }
 
-.kf-entry--welcome .kf-entry__guide-toggle {
+.kf-entry--welcome.is-feature-guide .kf-entry__guide-toggle {
   min-height: 44px;
   width: min(94%, 350px);
   justify-self: center;
@@ -2687,48 +3004,334 @@
   text-align: start;
 }
 
-#root .app-shell .kf-entry--welcome .kf-entry__start {
+#root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__start {
   justify-self: center;
   margin-block: 0;
 }
 
-.kf-entry__login-message {
-  max-width: 90%;
+#root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-feature-panel .kf-entry__guide-toggle {
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 32px;
   margin: 0;
-  color: #70441f;
-  font-size: 12px;
-  line-height: 1.4;
+  padding: 3px 0;
+  font-size: 14px;
+  text-align: start;
+}
+
+.kf-entry__guide-picker {
+  display: grid;
+  place-items: center;
+  min-height: var(--app-frame-height, 100dvh);
+  width: 100%;
+  padding: max(16px, var(--app-safe-top)) max(16px, var(--app-safe-right))
+    max(16px, var(--app-safe-bottom)) max(16px, var(--app-safe-left));
+}
+
+.kf-entry__guide-picker.is-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  min-height: 0;
+  place-items: safe center;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: inherit;
+}
+
+.kf-entry--welcome.is-feature-guide .kf-entry__welcome-body[inert] {
+  visibility: hidden;
+}
+
+.kf-entry__guide-picker-panel {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 350px);
+  margin: 0;
+  padding: 24px 16px 18px;
+  border: 1px solid #c48b53;
+  border-radius: 16px;
+  background: #fff8ead9;
+  box-shadow: 0 3px 10px #6830081d;
+}
+
+.kf-entry__guide-picker-panel header {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: #452918;
   text-align: center;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .kf-entry--welcome .kf-entry__track { transition-duration: .01ms; }
+.kf-entry__guide-picker-panel header svg {
+  width: 36px;
+  height: 36px;
+  color: #683c25;
 }
 
-@media (max-height: 720px) {
-  #root .app-shell:has(> .app-screen.kf-entry--login) > .app-screen.kf-entry--login {
-    inset: var(--app-safe-top) 0 var(--app-safe-bottom) !important;
-    padding: 0 !important;
-    overflow-y: auto !important;
-  }
+.kf-entry__guide-picker-panel h1 {
+  margin: 0;
+  font-size: clamp(21px, 6.15cqw, 25px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
 
-  #root .app-shell .kf-entry--login .kf-entry__login-body {
-    flex: 0 0 auto;
-  }
+.kf-entry__guide-language-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(55px, 1fr);
+  gap: 8px;
+}
 
-  #root .app-shell .kf-entry--login .kf-entry__photo {
-    height: clamp(132px, 45dvh, 330px) !important;
-  }
+.kf-entry__guide-language-option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 5px 14px;
+  border: 1px solid #d4aa76;
+  border-radius: 9px;
+  background: #fffdf6;
+  color: #321b0d;
+  font-size: clamp(14px, 4cqw, 16px);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
 
-  #root .app-shell .kf-entry--login .kf-entry__controls {
-    padding-bottom: 4px;
-  }
+.kf-entry__guide-language-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
 
-  #root .app-shell .kf-entry--login .kf-entry__login-language {
-    position: relative;
-    inset: auto;
-    align-self: flex-start;
-    flex: none;
-    margin: auto 6px 8px;
+.kf-entry__guide-language-option:has(input:checked) {
+  border-color: #75442b;
+  background: #885033;
+  color: #fff;
+}
+
+.kf-entry__guide-language-option:has(input:focus-visible) {
+  outline: 2px solid #6a391f;
+  outline-offset: 2px;
+}
+
+.kf-entry__guide-language-check {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 6px;
+  display: none;
+  font-size: 12px;
+}
+
+.kf-entry__guide-language-option input:checked ~ .kf-entry__guide-language-check {
+  display: block;
+}
+
+#root .kf-entry__guide-picker-panel .kf-entry__guide-continue {
+  justify-self: center;
+  width: min(100%, 230px);
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 1px solid #783d2c;
+  border-radius: 999px;
+  background: #9b4c35;
+  color: #fff8e9;
+  font: inherit;
+  font-weight: 700;
+}
+
+#root .kf-entry__guide-picker-panel .kf-entry__guide-language-cancel {
+  justify-self: center;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #683c25;
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+#root .kf-entry--welcome.has-guide-language .kf-entry__guide-language-change {
+  display: flex;
+  justify-self: center;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: min(280px, calc(100% - 24px));
+  height: 44px;
+  min-height: 44px;
+  padding: 3px 10px;
+  border: 1px solid #aa794f;
+  border-radius: 10px;
+  background: #fff8ea;
+  color: #683c25;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.kf-entry__guide-language-change svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.kf-entry__guide-language-change strong {
+  border-inline-start: 1px solid #d4aa76;
+  padding-inline-start: 7px;
+}
+
+@media (max-width: 350px) {
+  .kf-entry__guide-picker-panel { padding: 20px 12px 16px; gap: 13px; }
+  .kf-entry__guide-language-options { grid-auto-rows: minmax(52px, 1fr); }
+}
+
+@media (max-height: 640px) {
+  .kf-entry--welcome.has-guide-language .kf-entry__guide-toggle { min-height: 40px; }
+}
+
+#root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__welcome-body > h1 {
+  display: grid;
+  align-items: center;
+  min-height: 38px;
+  font-size: clamp(27px, 7.1cqw, 33px) !important;
+  line-height: 1.22;
+  letter-spacing: -.02em;
+}
+
+#root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-index-panel.is-active {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-self: center;
+  gap: 10px;
+  padding: 15px 16px 11px;
+}
+
+#root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-index-panel .kf-entry__guide-scroll {
+  flex: 0 0 auto;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+
+#root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-instruction {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  line-height: 1.35;
+  word-break: normal !important;
+  text-wrap: balance;
+}
+
+#root .app-shell .kf-entry--welcome.is-feature-guide:lang(ko) .kf-entry__guide-instruction {
+  word-break: keep-all !important;
+}
+
+#root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-list {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  gap: 8px;
+}
+
+#root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-list button {
+  min-height: 52px;
+}
+
+#root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-index-panel .kf-entry__guide-toggle {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  margin: 0;
+  padding: 7px 0 0;
+  border-top: 1px solid #d4aa76;
+}
+
+#root .app-shell .kf-entry--welcome.is-feature-guide :is(.kf-entry__start, .kf-entry__guide-language-change) {
+  width: var(--guide-action-width) !important;
+  max-width: none;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+#root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__start {
+  height: var(--guide-start-height);
+  min-height: var(--guide-start-height);
+}
+
+@media (max-width: 360px), (max-height: 640px) {
+  .kf-entry--welcome.is-feature-guide .kf-entry__welcome-body {
+    --guide-start-height: 48px;
+    gap: 5px;
+    padding-block: max(8px, var(--app-safe-top)) max(8px, var(--app-safe-bottom));
   }
+  #root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-index-panel.is-active {
+    padding: 7px 12px 6px;
+    gap: 5px;
+  }
+  #root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-index-panel .kf-entry__guide-scroll { gap: 6px; }
+  #root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-instruction {
+    min-height: 41px;
+    font-size: 15px;
+  }
+  #root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-list { gap: 4px; }
+  #root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-list button {
+    min-height: 44px;
+    padding-block: 1px;
+  }
+  #root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__guide-index-panel .kf-entry__guide-toggle {
+    min-height: 32px;
+    padding: 4px 0 0;
+    font-size: 14px;
+  }
+}
+.app-shell > .kf-entry--closed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.kf-entry--closed :is(h1, p) {
+  margin: 0;
+}
+
+.kf-entry--closed .kf-entry__primary {
+  width: min(240px, 100%);
+  margin-top: 8px;
+}
+
+/* 로그인 진행 문구는 고정 폭 안에서 줄바꿈해 긴 번역도 온전히 보여줍니다. */
+#root .app-shell .kf-entry--login .kf-entry__primary.is-pending {
+  box-sizing: border-box;
+  height: auto !important;
+  min-height: clamp(50px, 6.8dvh, 60px);
+  padding-block: 7px;
+  font-size: clamp(10px, 3vw, 12px) !important;
+  line-height: 1.15 !important;
+  white-space: normal;
+}
+
+#root .app-shell .kf-entry--login .kf-entry__primary.is-pending > span {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: normal;
+  text-align: center;
 }

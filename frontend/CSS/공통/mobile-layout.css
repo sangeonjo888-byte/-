@@ -181,11 +181,29 @@ body::-webkit-scrollbar,
 
 #root .app-shell > .app-header .profile-button {
   position: absolute;
-  top: 19.34px;
+  top: calc(var(--app-device-status-height, 0px) + 14px);
   right: 7px;
+  left: auto;
   width: 44px;
   max-width: none;
   height: 44px;
+}
+
+/* 공통 헤더에서 뒤로가기는 왼쪽, 프로필은 오른쪽 같은 높이에 고정합니다. */
+#root .app-shell:has(> .app-header) > .app-header .app-header-actions {
+  position: absolute;
+  top: calc(var(--app-device-status-height, 0px) + 14px);
+  right: auto;
+  left: 7px;
+}
+
+#root .app-shell:has(> .app-header) > .app-header > .app-back-button {
+  position: absolute;
+  z-index: 2;
+  top: auto;
+  right: auto;
+  bottom: 9px;
+  left: 16px;
 }
 
 #root .app-shell > .app-header .header-language-menu {
@@ -210,20 +228,20 @@ body::-webkit-scrollbar,
   display: flex;
   flex-direction: column;
   align-items: stretch;
+  flex: 1 1 0;
   min-height: 0;
-  height: auto;
   overflow: visible;
 }
 
 #root .app-shell.is-home .home-search-card {
-  flex: 0 0 auto;
-  height: auto;
+  flex: 1 1 0;
+  height: 100%;
   min-height: 0;
 }
 
 #root .app-shell.is-home .home-search-form {
-  height: auto;
-  min-height: 0;
+  height: 100%;
+  min-height: 100%;
   overflow: visible;
 }
 
@@ -246,23 +264,28 @@ html:has(#root .app-shell.is-home) {
   background: url("../../assets/home-hall/cabinet-wood.jpg") center / cover fixed no-repeat;
 }
 
-#root .app-shell.is-home > #homeScreen {
-  overflow-x: hidden;
-  overflow-y: hidden;
-  overscroll-behavior: none;
+#root .app-shell.is-home {
+  background-color: #84532d;
   background-image:
     url("../../assets/home-hall/curtain-and-courtyard.jpg"),
     url("../../assets/home-hall/cabinet-wood.jpg"),
     url("../../assets/home-hall/maru.jpg");
   background-position:
-    center -12px,
-    center var(--home-welcome-height),
-    center bottom;
+    center calc(var(--app-main-header-height) - 12px),
+    center calc(var(--app-main-header-height) + var(--home-welcome-height)),
+    center calc(100% - var(--app-bottom-nav-space));
   background-repeat: no-repeat;
   background-size:
     100% calc(var(--home-welcome-height) + 12px),
-    100% calc(100% - var(--home-welcome-height) - var(--home-maru-height)),
+    100% calc(100% - var(--app-main-header-height) - var(--home-welcome-height) - var(--home-maru-height) - var(--app-bottom-nav-space)),
     100% var(--home-maru-height);
+}
+
+#root .app-shell.is-home > #homeScreen {
+  overflow-x: hidden;
+  overflow-y: hidden;
+  overscroll-behavior: none;
+  background: transparent;
 }
 
 #root .app-shell.is-home .home-cabinet {
@@ -288,85 +311,131 @@ html:has(#root .app-shell.is-home) {
   box-shadow: none;
 }
 
+/* 도감 메인과 같은 본문 프레임 크기를 홈에도 적용합니다.
+   풍경은 프레임 안쪽에 그대로 보이고 검색 폼은 기존 위치를 유지합니다. */
+#root .app-shell.is-home .home-cabinet {
+  position: absolute;
+  inset: 14px 18px 8px;
+  display: flex;
+  min-height: 0;
+  padding: 0;
+  z-index: 1;
+}
+
+#root .app-shell.is-home .home-search-card {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+}
+
 #root .app-shell.is-home .home-search-card::before {
   content: "";
-  display: block;
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  box-sizing: border-box;
   border: var(--hanji-reference-edge) solid transparent;
-  border-image: var(--hanji-reference-image) var(--hanji-reference-slice) fill / var(--hanji-reference-edge) / 0 stretch;
+  border-image: var(--hanji-reference-image) var(--hanji-reference-slice) fill / var(--hanji-reference-edge) / 0 stretch !important;
   border-radius: 0;
   background: transparent;
   pointer-events: none;
 }
 
 #root .app-shell.is-home .home-search-form {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  min-height: 100%;
+  box-sizing: border-box;
+  height: auto;
+  min-height: 0;
   padding: clamp(14px, 3.6vw, 26px) clamp(16px, 4.8vw, 30px) clamp(16px, 4.2vw, 28px);
-  transform: translateY(12px);
-}
-
-#root .app-shell.is-home .home-search-heading {
-  position: relative;
-  display: flex;
-  min-height: 34px;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding-inline: 0;
-}
-
-#root .app-shell.is-home .home-search-heading h1 {
-  margin: 0;
-  color: #40230f;
-  font: 700 clamp(19px, calc(5.6vw - 3px), 25px)/1.25 var(--font);
-  text-align: center;
-}
-
-/* Match the convenience page title's left start inside its hanji frame. */
-#root .app-shell.is-home .home-search-heading {
-  position: relative;
-  justify-content: flex-start;
-  padding-inline: 0;
   transform: none;
 }
 
+#root .app-shell.is-home .home-search-heading {
+  position: relative;
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  padding-inline: 0;
+  padding-right: min(152px, 45vw);
+}
+
 #root .app-shell.is-home .home-search-heading h1 {
+  position: relative;
+  top: 9px;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 8px 0;
+  color: #40230f;
+  font: 700 24px/1.4 var(--font);
   text-align: start;
+}
+
+#root .app-shell.is-home .home-search-heading {
+  transform: none;
+  margin-bottom: clamp(28px, calc(15px + 2.2vh), 34px);
 }
 
 #root .app-shell.is-home .home-search-heading > .home-menu-translate-button {
   position: absolute;
-  top: 50%;
+  top: calc(50% + 27px);
   right: 0;
   z-index: 2;
-  display: block !important;
+  display: inline-flex !important;
   width: max-content;
-  max-width: min(92px, 27vw);
+  max-width: 100%;
   min-width: 0;
-  min-height: 0;
+  min-height: 27px;
+  align-items: center;
+  justify-content: center;
   margin: 0;
-  padding: 3px 0;
+  padding: 4px 7px;
   transform: translateY(-50%);
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  color: #6a472a !important;
+  border: 1px solid #63351f;
+  border-radius: 5px;
+  background: #784124;
+  color: #fff2d9 !important;
   font-family: var(--font);
-  font-size: 12px !important;
+  font-size: clamp(12px, 3.4vw, 13px) !important;
   font-weight: 700;
   line-height: 1.2;
-  text-align: end;
+  text-align: center;
   white-space: normal !important;
   visibility: visible !important;
   opacity: 1 !important;
   pointer-events: auto;
-  overflow-wrap: anywhere;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-decoration: none;
+  box-shadow: 0 2px 4px #32180940, inset 0 1px 0 #ffffff24;
+}
+
+#root .app-shell.is-home .home-search-heading > .home-menu-translate-button:active {
+  background: #784124;
+  filter: none;
+  transform: translateY(-50%) !important;
+  box-shadow: 0 2px 4px #32180940, inset 0 1px 0 #ffffff24;
+}
+
+#root .app-shell.is-home .home-search-heading > .home-menu-translate-button:hover {
+  background: #784124;
+  filter: none;
+  transform: translateY(-50%);
+  box-shadow: 0 2px 4px #32180940, inset 0 1px 0 #ffffff24;
+}
+
+#root .app-shell.is-home .home-search-heading > .home-menu-translate-button:focus-visible {
+  outline: 2px solid #3d2111;
+  outline-offset: 2px;
 }
 
 
@@ -406,13 +475,16 @@ html:has(#root .app-shell.is-home) {
 #root .app-shell.is-home .home-search-form .home-search-step {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
   gap: 8px;
-  margin: 0 0 7px;
+  margin: 0 0 10px;
   padding: 0;
   color: #452813;
-  font-size: clamp(15px, 3.8vw, 18px);
+  font-size: clamp(16px, 4vw, 18px);
   font-weight: 700;
   line-height: 1.35;
+  text-align: start;
 }
 
 /* 긴 베트남어·인도네시아어 단계 제목은 숫자 옆에서 줄바꿈합니다. */
@@ -452,7 +524,7 @@ html:has(#root .app-shell.is-home) {
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
-  margin: 0 0 6px;
+  margin: 0 0 9px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -460,7 +532,7 @@ html:has(#root .app-shell.is-home) {
 }
 
 #root .app-shell.is-home .home-search-form .finder-upload {
-  height: 150px;
+  height: 158px;
   min-height: 0;
   max-height: none;
   aspect-ratio: 2.8 / 1;
@@ -493,20 +565,29 @@ html:has(#root .app-shell.is-home) {
 }
 
 #root .app-shell.is-home .home-search-form .upload-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 360px);
+  align-items: stretch;
   gap: 7px;
-  margin: 6px 0 5px;
+  margin: 9px auto 12px;
 }
 
 #root .app-shell.is-home .home-search-form .finder-camera-actions .button {
   display: inline-flex;
+  width: 100%;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 5px 6px;
+  min-height: 48px;
+  padding: 8px 9px;
   border: 1px solid #713c1b;
   border-radius: 11px;
-  font-size: clamp(12px, 3.2vw, 15px);
+  font-size: clamp(14px, 3.7vw, 15px);
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
   background: #f4ead8;
   color: #57351f;
   box-shadow: none;
@@ -530,13 +611,14 @@ html:has(#root .app-shell.is-home) {
 }
 
 #root .app-shell.is-home .home-search-form textarea {
-  min-height: 64px;
+  min-height: 82px;
   flex: none;
   padding: 10px 12px;
   border: 1px solid #8e5127;
   border-radius: 12px;
   background: #fff7e9;
-  font: 500 clamp(15px, 3.8vw, 18px)/1.5 var(--font);
+  font: 500 clamp(16px, 4vw, 17px)/1.5 var(--font);
+  text-align: start;
 }
 
 #root .app-shell.is-home .home-search-form textarea::placeholder {
@@ -545,22 +627,26 @@ html:has(#root .app-shell.is-home) {
 
 #root .app-shell.is-home .home-search-form > .search-button {
   display: flex;
-  width: min(64%, 220px) !important;
+  width: fit-content !important;
+  max-width: 100%;
   min-height: 44px !important;
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin: 8px auto 0;
-  padding: 8px 16px;
+  gap: 5px;
+  margin: 9px auto 0;
+  padding: 8px 18px;
   border: 0;
   border-radius: 0;
-  background: transparent !important;
-  color: #593018;
-  font-size: clamp(16px, 4vw, 18px);
+  border: 1px solid #453a2a !important;
+  border-radius: 11px;
+  background: #5a4b36 !important;
+  color: #f2e7d2;
+  font-size: clamp(15px, 3.8vw, 16px);
+  line-height: 1.25;
   font-weight: 700;
-  box-shadow: none;
-  transition: color 140ms ease;
+  box-shadow: 0 2px 4px rgb(42 30 18 / 28%), inset 0 1px rgb(255 246 225 / 12%);
+  transition: background-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
 }
 
 #root .app-shell.is-home .home-search-form > .search-button .search-button-label {
@@ -568,15 +654,20 @@ html:has(#root .app-shell.is-home) {
 }
 
 #root .app-shell.is-home .home-search-form > .search-button:is(:hover, :active) {
-  background: transparent !important;
-  color: #3d210f;
+  background: #66553d !important;
+  color: #fff2dd;
+}
+
+#root .app-shell.is-home .home-search-form > .search-button:active {
+  box-shadow: 0 1px 2px rgb(42 30 18 / 24%);
+  transform: translateY(1px);
 }
 
 #root .app-shell.is-home .home-search-form > .search-button .search-icon {
   display: inline-flex;
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
   margin: 0;
   color: currentColor;
 }
@@ -597,8 +688,8 @@ html:has(#root .app-shell.is-home) {
   }
 
   #root .app-shell.is-home .home-search-form .finder-camera-actions .button {
-    min-height: 40px;
-    font-size: 12px;
+    min-height: 44px;
+    font-size: 13px;
   }
 }
 
@@ -612,7 +703,7 @@ html:has(#root .app-shell.is-home) {
 #root .app-shell :is(
   .finder-card > .finder-page-heading,
   .encyclopedia-list > .encyclopedia-kicker,
-  .encyclopedia-list > h1,
+  .encyclopedia-title-help,
   .challenge-overview-sheet > .challenge-intro,
   .challenge-capture-panel > .challenge-intro,
   .challenge-review-sheet > small,
@@ -634,7 +725,7 @@ html:has(#root .app-shell.is-home) {
 #root .app-shell :is(
   .finder-card > .finder-page-heading,
   .encyclopedia-list > .encyclopedia-kicker,
-  .encyclopedia-list > h1,
+  .encyclopedia-title-help,
   .profile-page-sheet > .profile-welcome,
   .challenge-capture-panel > .challenge-intro,
   .challenge-review-sheet > small,
@@ -646,7 +737,7 @@ html:has(#root .app-shell.is-home) {
   transform: translateY(calc(var(--page-heading-anchor-inset) - var(--hanji-frame-inset-block)));
 }
 
-#root .app-shell.finder-shell > main.finder-main-centered-stage > .finder-stage > .stage-title {
+#root .app-shell.finder-shell > main.finder-main-centered-stage > .finder-stage:not(.finder-matches--empty) > .stage-title {
   transform: translateY(4px);
 }
 
@@ -657,7 +748,7 @@ html:has(#root .app-shell.is-home) {
   .challenge-capture-panel > .challenge-intro > div,
   .store-page-heading > h1,
   #mapScreen .map-page-heading > :is(h1, p),
-  .encyclopedia-list > :is(.encyclopedia-kicker, h1, .rice-heading),
+  .encyclopedia-list > :is(.encyclopedia-kicker, .encyclopedia-title-help, .rice-heading),
   .profile-welcome > div
 ) {
   margin-inline: 0 !important;
@@ -679,8 +770,16 @@ html:has(#root .app-shell.is-home) {
   inset-inline-start: calc(clamp(13px, 3.8vw, 18px) + clamp(6px, 2vw, 9px) - var(--hanji-frame-inset-inline));
 }
 
+/* 도감 메인 제목만 지도 제목과 같은 한지 프레임 시작선에 맞춥니다. */
+#root .app-shell.encyclopedia-page .encyclopedia-home-card > .encyclopedia-title-help {
+  box-sizing: border-box;
+  position: relative;
+  inset-inline-start: calc(clamp(13px, 3.8vw, 18px) + clamp(6px, 2vw, 9px) - 6px - var(--hanji-frame-inset-inline));
+  padding-inline-start: 4px;
+}
+
 /* Use the rice category heading's explicit zero tracking for these page titles. */
-#root .app-shell.encyclopedia-page .encyclopedia-list > h1,
+#root .app-shell.encyclopedia-page .encyclopedia-title-help > h1,
 #root .app-shell.challenge-page .challenge-overview-sheet > .challenge-intro h1,
 #root .app-shell.store-combo-screen .store-overview > .store-page-heading h1 {
   margin-block: 8px !important;
@@ -767,7 +866,7 @@ html:has(#root .app-shell.is-home) {
 #root .app-shell.app-shell.app-shell:not(.is-home) .profile-welcome h1,
 #root .app-shell.app-shell.app-shell:not(.is-home) .stage-title h2,
 #root .app-shell.app-shell.app-shell:not(.is-home) .finder-page-heading h1,
-#root .app-shell.app-shell.app-shell:not(.is-home) .encyclopedia-list > h1,
+#root .app-shell.app-shell.app-shell:not(.is-home) .encyclopedia-title-help > h1,
 #root .app-shell.app-shell.app-shell:not(.is-home) .encyclopedia-hero-copy h1,
 #root .app-shell.app-shell.app-shell:not(.is-home) .challenge-intro h1,
 #root .app-shell.app-shell.app-shell:not(.is-home) .challenge-result-heading h1,

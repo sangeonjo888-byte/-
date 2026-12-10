@@ -1,11 +1,15 @@
-import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { api, hasSession } from '../../JS/공통/backendApi.js';
+import CommonDesignLayout from '../공통/CommonDesignLayout.jsx';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { api, getSessionVersion, hasSession, storeSession, subscribeSession } from '../../JS/공통/backendApi.js';
 import { translate, useLanguage } from '../공통/i18n/language.js';
 import ProfileSidebar from '../공통/ProfileSidebar.jsx';
 import BottomNavigation from '../공통/BottomNavigation.jsx';
+import AppHeader from '../공통/AppHeader.jsx';
 import { ProfileIconGlyph, PROFILE_ICON_COLORS, PROFILE_ICON_OPTIONS, saveProfileIcon, useProfileIcon } from '../공통/ProfileIcon.jsx';
 import '../../CSS/프로필/profile-edit.css';
+import ReviewTrashPanel from './ReviewTrashPanel.jsx';
+import '../../CSS/프로필/review-trash.css';
 
 const nicknameKey = 'kfoodNickname';
 
@@ -15,7 +19,6 @@ function LockIcon() {
 
 export default function ProfileEditPage() {
   const navigate = useNavigate();
-  const location = useLocation();
   const language = useLanguage();
   const [nickname, setNickname] = useState('');
   const [email, setEmail] = useState('');
@@ -23,12 +26,20 @@ export default function ProfileEditPage() {
   const [iconPickerOpen, setIconPickerOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
+  const withdrawDialog = useRef(null);
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [withdrawError, setWithdrawError] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const sessionVersion = useSyncExternalStore(subscribeSession, getSessionVersion);
+  const [trashSession, setTrashSession] = useState(null);
   const t = value => translate(value, language);
 
   function goBackToPreviousPage() {
-    if (location.key !== 'default' && Number(window.history.state?.idx) > 0) navigate(-1);
-    else navigate('/profile', { replace: true });
+    if (Number(window.history.state?.idx) > 0) {
+      navigate(-1);
+      return;
+    }
+    navigate('/profile', { replace: true });
   }
 
   useEffect(() => {
@@ -37,7 +48,7 @@ export default function ProfileEditPage() {
     return () => {
       if (window.kfoodHandlePageBack === handlePageBack) delete window.kfoodHandlePageBack;
     };
-  }, [location.key, navigate]);
+  }, [navigate]);
 
   useEffect(() => {
     if (sessionStorage.getItem('kfoodLoggedIn') !== 'true') {
@@ -88,11 +99,29 @@ export default function ProfileEditPage() {
     }
   }
 
+  async function withdrawAccount() {
+    if (!email || withdrawing) return;
+    const version = getSessionVersion();
+    setWithdrawing(true);
+    setWithdrawError('');
+    try {
+      await api('/auth/me/withdraw', { method: 'POST', auth: true, json: { email } });
+      if (version !== getSessionVersion()) return;
+      withdrawDialog.current?.close();
+      storeSession(null);
+      navigate('/', { replace: true });
+    } catch (error) {
+      if (version === getSessionVersion()) setWithdrawError(error.message || '회원 탈퇴를 처리하지 못했어요.');
+    } finally {
+      setWithdrawing(false);
+    }
+  }
+
   return (
-    <div className="app-shell account-edit-shell">
-      <section className="account-edit-sheet hanji-card">
+    <CommonDesignLayout className="app-shell account-edit-shell">
+      <AppHeader onBack={goBackToPreviousPage} />
+      <section className="account-edit-sheet hanji-card common-design-content">
         <header className="account-edit-header">
-          <span aria-hidden="true" />
           <h1>{t('회원정보 수정')}</h1>
           <span aria-hidden="true" />
         </header>
@@ -140,17 +169,39 @@ export default function ProfileEditPage() {
             </button>
           </form>
           <div className="account-edit-actions">
-            <button className="account-edit-withdraw" type="button" onClick={() => setMessage(t('회원 탈퇴 기능은 아직 연결되지 않았어요.'))}>
+            <button className="account-edit-withdraw" type="button" onClick={() => { setWithdrawError(''); withdrawDialog.current?.showModal(); }}>
               {t('회원탈퇴')}
             </button>
           </div>
 
+          {hasSession() && (
+            <button className="button button-outline review-trash-entry" type="button"
+              aria-expanded={trashSession === sessionVersion}
+              aria-controls={trashSession === sessionVersion ? 'review-trash-panel' : undefined}
+              onClick={() => setTrashSession(trashSession === sessionVersion ? null : sessionVersion)}>{t('휴지통')}</button>
+          )}
+          {trashSession === sessionVersion && hasSession() && (
+            <ReviewTrashPanel language={language} />
+          )}
         </main>
       </section>
       <BottomNavigation />
       <ProfileSidebar onOpen={() => setSidebarOpen(true)} isOpen={sidebarOpen} isLoggedIn={sessionStorage.getItem('kfoodLoggedIn') === 'true'}
         onClose={() => setSidebarOpen(false)} onMessage={setMessage} />
+        <dialog ref={withdrawDialog} className="account-withdraw-dialog" aria-labelledby="accountWithdrawTitle"
+          aria-describedby="accountWithdrawDescription" onCancel={event => { if (withdrawing) event.preventDefault(); }}>
+          <h2 id="accountWithdrawTitle">{t('회원탈퇴')}</h2>
+          <p id="accountWithdrawDescription">{t('탈퇴하면 계정과 연결된 리뷰, 관심 목록, 방문 기록 등이 삭제되며 복구할 수 없습니다. 계속할까요?')}</p>
+          <p className="account-withdraw-email">{email}</p>
+          {withdrawError && <p className="account-withdraw-error" role="alert">{t(withdrawError)}</p>}
+          <div className="account-withdraw-buttons">
+            <button autoFocus type="button" onClick={() => withdrawDialog.current?.close()} disabled={withdrawing}>{t('취소')}</button>
+            <button className="is-danger" type="button" onClick={withdrawAccount} disabled={withdrawing || !email}>
+              {withdrawing ? t('탈퇴 처리 중…') : t('탈퇴하기')}
+            </button>
+          </div>
+        </dialog>
       {message && <div className="account-edit-toast" role="status">{message}</div>}
-    </div>
+    </CommonDesignLayout>
   );
 }

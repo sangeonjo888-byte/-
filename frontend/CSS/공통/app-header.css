@@ -18,6 +18,37 @@
   gap: 4px;
 }
 
+.app-back-button {
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #68321f;
+  cursor: pointer;
+}
+
+.app-header .app-back-button {
+  border: 1px solid #e4bd84;
+  border-radius: 50%;
+  background: #352015;
+  color: #fff5df;
+}
+
+.app-back-button svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.app-back-button:focus-visible {
+  outline: 2px solid #fff5df;
+  outline-offset: 2px;
+}
+
 .app-header .profile-button {
   grid-column: 3;
   justify-self: center;
@@ -223,7 +254,7 @@
 
 #root .app-shell .account-drawer--reference > .account-drawer-edge-trigger {
   position: absolute;
-  inset: calc(var(--app-safe-top) + 70px) 100% auto auto;
+  inset: calc(var(--app-safe-top) + 77px) calc(100% + 1px) auto auto;
   pointer-events: auto;
 }
 

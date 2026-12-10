@@ -1,0 +1,388 @@
+/* 도감의 카드 구성을 참고한 가이드와 밝은 메뉴 화면에서 공통으로 사용하는 색상입니다. */
+#root .app-shell:is(.is-home, .is-light-menu, :has(> .kf-entry.is-feature-guide)) {
+  --front-page: #faf5e9;
+  --front-card: #fffaf0;
+  --front-inset: #f3e7d2;
+  --front-rule: #dac8aa;
+  --front-ink: #3e291e;
+  --front-muted: #735b48;
+  --front-accent: #914631;
+  --front-accent-deep: #743622;
+  --front-active: #f0dbcd;
+  background: var(--front-page) !important;
+  color: var(--front-ink);
+}
+
+#root .app-shell:has(> .kf-entry.is-feature-guide)::before {
+  content: none !important;
+}
+
+#root .app-shell .kf-entry.is-feature-guide :is(.kf-entry__guide-panel, .kf-entry__guide-picker-panel) {
+  border: 1px solid var(--front-rule);
+  border-radius: 18px;
+  background: var(--front-card) !important;
+  color: var(--front-ink);
+  box-shadow: 0 4px 14px #5832170a;
+}
+
+#root .app-shell .kf-entry.is-feature-guide .kf-entry__guide-panel::before,
+#root .app-shell .kf-entry.is-feature-guide .kf-entry__guide-panel::after {
+  content: none;
+}
+
+/* 목록은 상단 제목과 하단 조작부 사이에 맞추고, 상세 단계는 기존 배치를 사용합니다. */
+#root .app-shell .kf-entry.is-feature-guide .kf-entry__welcome-body:not(.is-guide-detail) {
+  --guide-action-width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  align-items: stretch;
+  gap: clamp(12px, calc(var(--app-frame-height) * .022), 18px);
+  height: var(--app-frame-height);
+  min-height: 0;
+  padding: max(calc(var(--app-safe-top) + 12px), calc(var(--app-frame-height) * .092))
+    0
+    max(calc(var(--app-safe-bottom) + 8px), calc(var(--app-frame-height) * .07));
+}
+
+#root .app-shell .kf-entry.is-feature-guide .kf-entry__welcome-body:not(.is-guide-detail) .kf-entry__guide-frame {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+}
+
+#root .app-shell .kf-entry.is-feature-guide .kf-entry__guide-index-panel.is-active {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: stretch;
+  align-self: stretch;
+  min-height: 0;
+  padding: 14px;
+  gap: 10px;
+}
+
+#root .app-shell .kf-entry.is-feature-guide .kf-entry__guide-index-panel .kf-entry__guide-scroll {
+  display: grid;
+  grid-template-rows: auto minmax(min-content, 1fr);
+  justify-self: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+#root .app-shell .kf-entry.is-feature-guide .kf-entry__guide-index-panel .kf-entry__guide-instruction {
+  min-height: 0;
+  justify-items: center;
+  text-align: center;
+  color: var(--front-muted);
+}
+
+#root .app-shell .kf-entry.is-feature-guide .kf-entry__guide-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(min-content, 1fr);
+  justify-self: stretch;
+  width: 100%;
+  min-width: 0;
+  margin-inline: 0;
+  gap: clamp(8px, 2.6cqw, 12px);
+}
+
+#root .app-shell .kf-entry.is-feature-guide .kf-entry__guide-list button {
+  grid-template-columns: minmax(0, 1fr) 12px;
+  grid-template-rows: 26px auto;
+  gap: 4px 6px;
+  min-height: 64px;
+  height: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--front-rule);
+  border-radius: 11px;
+  background: var(--front-inset);
+  color: var(--front-ink);
+  font-size: 14px;
+}
+
+#root .app-shell .kf-entry.is-feature-guide .kf-entry__guide-list button > svg {
+  grid-column: 1 / -1;
+  color: var(--front-accent-deep);
+}
+
+#root .app-shell .kf-entry.is-feature-guide .kf-entry__guide-list button:is(:hover, :active) {
+  border-color: var(--front-accent);
+  background: var(--front-active);
+}
+
+#root .app-shell .kf-entry.is-feature-guide :is(.kf-match-tabs, .kf-entry__menu-guide-tabs, .kf-entry__store-guide-tabs) {
+  border-color: var(--front-rule);
+  background: var(--front-inset);
+}
+
+#root .app-shell .kf-entry.is-feature-guide :is(.kf-match-tabs, .kf-entry__menu-guide-tabs, .kf-entry__store-guide-tabs) button[aria-selected="true"] {
+  border-color: var(--front-rule);
+  background: var(--front-card);
+  color: var(--front-accent-deep);
+}
+
+#root .app-shell .kf-entry.is-feature-guide :is(.kf-entry__card-icon, .kf-entry__card-steps li) {
+  border-color: var(--front-rule);
+  background: var(--front-inset);
+}
+
+#root .app-shell .kf-entry.is-feature-guide :is(.kf-entry__start, .kf-entry__guide-continue, .kf-tutorial-footer button:last-child:not(:disabled)) {
+  border: 1px solid var(--front-accent-deep);
+  border-radius: 11px;
+  background: var(--front-accent) !important;
+  color: var(--front-card) !important;
+  box-shadow: none;
+}
+
+#root .app-shell .kf-entry.is-feature-guide .kf-entry__guide-language-change {
+  border-color: var(--front-rule);
+  border-radius: 11px;
+  background: var(--front-card);
+  box-shadow: none;
+}
+
+#root .app-shell:is(.is-home, .is-light-menu):has(> .app-header) {
+  --home-secondary-ink: #594133;
+  --home-control-rule: #987b61;
+  --app-main-header-height: calc(var(--app-safe-top) + 57px);
+  --app-wordmark-center: calc(var(--app-safe-top) + 28px);
+  --app-device-status-height: var(--app-safe-top);
+}
+
+#root .app-shell:is(.is-home, .is-light-menu):has(> .app-header) > .app-header.topbar {
+  border-bottom: 1px solid var(--front-rule);
+  background: var(--front-card) !important;
+}
+
+#root .app-shell:is(.is-home, .is-light-menu) > .app-header :is(.app-header-art, .app-device-safe-area, .brand-title-roof-detail) {
+  display: none;
+}
+
+#root .app-shell:is(.is-home, .is-light-menu):has(> .app-header) > .app-header .app-header-brand {
+  inset: var(--app-wordmark-center) auto auto var(--app-page-gutter);
+  width: auto;
+  transform: translateY(-50%);
+  font-size: 24px;
+  text-align: start;
+}
+
+#root .app-shell:is(.is-home, .is-light-menu) > .app-header .brand-title-text {
+  color: var(--front-ink) !important;
+  text-shadow: none !important;
+}
+
+#root .app-shell:is(.is-home, .is-light-menu) > .account-drawer--reference .account-drawer-edge-trigger {
+  top: calc(var(--app-safe-top) + 6px);
+  width: 44px;
+  height: 44px;
+  border-radius: 11px 0 0 11px;
+  background: var(--front-inset);
+  color: var(--front-accent-deep);
+}
+
+#root .app-shell:is(.is-home, .is-light-menu) .account-drawer-edge-trigger::before {
+  content: none;
+}
+
+#root .app-shell.is-home:has(> .app-header) > #homeScreen {
+  display: block;
+  box-sizing: border-box;
+  container-type: inline-size;
+  bottom: max(var(--app-bottom-nav-space), var(--home-keyboard-inset, 0px));
+  padding: clamp(16px, calc(var(--app-frame-height) * .045), 34px) var(--app-page-gutter) 14px;
+  background: var(--front-page);
+}
+
+.home-finder-layout {
+  display: grid;
+  gap: clamp(18px, calc(var(--app-frame-height) * .035), 26px);
+}
+
+#root .app-shell.is-home .home-finder {
+  display: grid;
+  align-content: space-between;
+  gap: 16px;
+  min-block-size: clamp(0px, calc(var(--app-frame-height) * .58), 442px);
+  padding: 15px;
+  border: 1px solid var(--front-rule);
+  border-radius: 18px;
+  background: var(--front-card);
+  box-shadow: 0 4px 16px #5832170a;
+}
+
+.home-finder-heading {
+  display: grid;
+  gap: 6px;
+}
+
+#root .app-shell.is-home .home-finder-heading h1 {
+  margin: 0;
+  color: var(--front-ink);
+  font-size: clamp(25px, 8cqw, 34px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.04em;
+}
+
+.home-finder-heading p {
+  margin: 0;
+  color: var(--home-secondary-ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.home-finder-photo {
+  --home-photo-row-height: 52px;
+  min-block-size: var(--home-photo-row-height);
+}
+
+.home-finder-photo-actions,
+.home-finder-photo-selection {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-block-size: var(--home-photo-row-height, 46px);
+}
+
+.home-finder-photo-selection {
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  padding-inline: 4px;
+  border: 1px solid var(--front-rule);
+  border-radius: 10px;
+}
+
+.home-finder-photo-selection img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 7px;
+}
+
+#root .app-shell.is-home :is(.home-finder-layout, .home-photo-source) .button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 7px 9px;
+  border: 1px solid var(--home-control-rule);
+  border-radius: 9px;
+  background: var(--front-card) !important;
+  color: var(--front-ink) !important;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+#root .app-shell.is-home .home-finder-layout .home-finder-translate {
+  justify-content: space-between;
+  min-height: 48px;
+  padding-inline: 13px;
+  color: var(--front-accent-deep) !important;
+  font-size: 14px;
+}
+
+.home-finder-translate span { font-size: 22px; }
+
+#root .app-shell.is-home .home-finder .home-finder-submit {
+  min-height: 46px;
+  border-color: var(--front-accent-deep);
+  background: var(--front-accent) !important;
+  color: var(--front-card) !important;
+  font-size: 15px;
+}
+
+#root .app-shell.is-home .home-finder .home-finder-submit:disabled {
+  border-color: var(--home-control-rule);
+  background: var(--front-inset) !important;
+  color: var(--home-secondary-ink) !important;
+}
+
+:is(.home-finder, .home-photo-source) .button svg { width: 18px; height: 18px; flex: none; }
+
+.home-finder-description {
+  display: grid;
+  gap: 6px;
+  color: var(--front-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+#root .app-shell.is-home .home-finder textarea {
+  box-sizing: border-box;
+  min-height: clamp(74px, calc(var(--app-frame-height) * .18 - 28px), 110px);
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--home-control-rule);
+  border-radius: 10px;
+  background: #fffdf7;
+  color: var(--front-ink);
+  font: 400 15px/1.45 var(--font);
+  resize: none;
+}
+
+#root .app-shell.is-home .home-finder textarea::placeholder {
+  color: var(--home-secondary-ink);
+  opacity: 1;
+}
+.home-finder-error { margin: 0; color: var(--front-accent-deep); font-size: 13px; }
+
+.home-photo-source {
+  width: min(90vw, 320px);
+  padding: 16px;
+  border: 1px solid var(--front-rule);
+  border-radius: 14px;
+  background: var(--front-card);
+  color: var(--front-ink);
+}
+
+.home-photo-source[open] { display: grid; gap: 12px; }
+.home-photo-source::backdrop { background: rgb(53 31 20 / 38%); }
+.home-photo-source h2 { margin: 0; font-size: 18px; }
+
+#root .app-shell:is(.is-home, .is-light-menu) > .bottom-nav {
+  border: 0;
+  border-top: 1px solid var(--front-rule);
+  border-radius: 0;
+  background: var(--front-card) !important;
+  box-shadow: none;
+}
+
+#root .app-shell:is(.is-home, .is-light-menu) > .bottom-nav button {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--home-secondary-ink);
+}
+
+#root .app-shell:is(.is-home, .is-light-menu) > .bottom-nav button.active {
+  border-color: var(--front-rule);
+  background: var(--front-active);
+  color: var(--front-accent-deep);
+}
+
+#root .app-shell:is(.is-home, .is-light-menu) > .bottom-nav small {
+  color: inherit;
+  font-size: 12px !important;
+  font-weight: 650;
+}
+
+#root .app-shell.is-home :is(.home-finder-layout, .home-photo-source) :is(button, textarea):focus-visible {
+  outline: 2px solid var(--front-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 340px), (max-height: 605px) {
+  #root .app-shell.is-home:has(> .app-header) > #homeScreen { padding-bottom: 7px; }
+}
+
+@container (max-width: 340px) {
+  #root .app-shell.is-home .home-finder { gap: 12px; padding: 12px; }
+}

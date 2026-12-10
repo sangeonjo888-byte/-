@@ -1,3 +1,4 @@
+import CommonDesignLayout from '../공통/CommonDesignLayout.jsx';
 import { translate, useLanguage } from '../공통/i18n/language.js';
 import { HanjiCard } from '../공통/HanjiControls.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -246,24 +247,15 @@ export default function ProfilePage() {
   }
 
   function goBackToPreviousPage() {
-    if (location.key !== 'default' && Number(window.history.state?.idx) > 0) {
-      navigate(-1);
-      return;
-    }
-
-    navigate('/?return=home', { replace: true });
-  }
-
-  function confirmInterestLogin() {
-    setLoginDialogOpen(false);
-    sessionStorage.setItem('kfoodReturnToProfile', 'true');
-    navigate('/?screen=login', { state: { returnTo: location.pathname + location.search } });
+    navigate(isLoggedIn ? '/profile' : '/?return=home', { replace: true });
   }
 
   if (!isLoggedIn) {
-    return <div className="app-shell profile-shell profile-login-gate">
-      <LoginConfirmDialog open={loginDialogOpen} onConfirm={confirmInterestLogin} onCancel={goBackToPreviousPage} />
-    </div>;
+    return <CommonDesignLayout className="app-shell profile-shell profile-login-gate">
+      <AppHeader />
+      <BottomNavigation />
+      <LoginConfirmDialog open={loginDialogOpen} onAuthenticated={() => setLoginDialogOpen(false)} onCancel={goBackToPreviousPage} />
+    </CommonDesignLayout>;
   }
 
   const recordListPanel = listFilter ? (
@@ -324,7 +316,7 @@ export default function ProfilePage() {
   ) : null;
 
   return (
-    <div className="app-shell profile-shell">
+    <CommonDesignLayout className="app-shell profile-shell">
       <AppHeader onBack={goBackToPreviousPage} />
 
       <main className="profile-main">
@@ -343,7 +335,6 @@ export default function ProfilePage() {
               </h1>
             </div>
           </header>
-
           {activeFilter === 'all' && (
             <section className="profile-summary profile-summary-list" aria-label={translate('음식 기록 분류', language)}>
               {[...filters.filter(([value]) => value === 'wanted' || value === 'eaten'), ['combinations', '저장한 꿀조합']].map(([value, label]) => (
@@ -409,9 +400,9 @@ export default function ProfilePage() {
           </div>
         ) : null}
       </dialog>
-      <LoginConfirmDialog open={loginDialogOpen} onConfirm={confirmInterestLogin}
+      <LoginConfirmDialog open={loginDialogOpen} onAuthenticated={() => setLoginDialogOpen(false)}
         onCancel={() => { setLoginDialogOpen(false); goBackToPreviousPage(); }} />
-    </div>
+    </CommonDesignLayout>
   );
 }
 

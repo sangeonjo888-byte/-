@@ -1,3 +1,12 @@
+.header-language-menu > summary {
+  list-style: none;
+}
+.header-language-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.header-language-menu > summary::marker {
+  content: "";
+}
 .account-drawer-globe .header-language-menu summary {
   list-style: none;
   display: grid;

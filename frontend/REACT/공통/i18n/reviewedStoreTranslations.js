@@ -11,6 +11,12 @@
  */
 
 export const convenienceStoreUiRows = [
+  ["최근 본 꿀조합", "Recently viewed combinations", "最近見た組み合わせ", "最近浏览的搭配", "最近瀏覽的搭配", "Món kết hợp đã xem", "เมนูจับคู่ที่ดูล่าสุด", "Kombinasi yang baru dilihat"],
+  ["최근 본 꿀조합 표시", "Show recently viewed combinations", "最近見た組み合わせを表示", "显示最近浏览的搭配", "顯示最近瀏覽的搭配", "Hiện món kết hợp đã xem", "แสดงเมนูจับคู่ที่ดูล่าสุด", "Tampilkan kombinasi yang baru dilihat"],
+  ["전체 꿀조합 보기", "Browse all combinations", "すべての組み合わせを見る", "查看全部搭配", "查看所有搭配", "Xem tất cả món kết hợp", "ดูเมนูจับคู่ทั้งหมด", "Lihat semua kombinasi"],
+  ["이전 조합 보기", "View previous combinations", "前の組み合わせを見る", "查看上一组搭配", "查看上一組搭配", "Xem món kết hợp trước", "ดูเมนูจับคู่ก่อนหน้า", "Lihat kombinasi sebelumnya"],
+  ["다음 조합 보기", "View next combinations", "次の組み合わせを見る", "查看下一组搭配", "查看下一組搭配", "Xem món kết hợp tiếp theo", "ดูเมนูจับคู่ถัดไป", "Lihat kombinasi berikutnya"],
+  ["사진 속 상품을 확인하지 못했어요. 갤러리에서 다른 사진을 올리거나 전체 꿀조합을 둘러보세요.", "We couldn't identify the product in your photo. Upload another photo from your gallery or browse all combinations.", "写真の商品を特定できませんでした。ギャラリーから別の写真を選ぶか、すべての組み合わせをご覧ください。", "无法识别照片中的商品。请从相册上传另一张照片，或浏览全部搭配。", "無法辨識照片中的商品。請從相簿上傳另一張照片，或瀏覽所有搭配。", "Không nhận diện được sản phẩm trong ảnh. Hãy tải ảnh khác từ thư viện hoặc xem tất cả món kết hợp.", "ไม่สามารถระบุสินค้าในภาพได้ อัปโหลดภาพอื่นจากแกลเลอรีหรือดูเมนูจับคู่ทั้งหมด", "Produk di foto tidak dapat dikenali. Unggah foto lain dari galeri atau lihat semua kombinasi."],
   ["상품으로 찾기", "Find a product", "商品から探す", "按商品查找", "按商品查找", "Tìm theo sản phẩm", "ค้นหาจากสินค้า", "Cari berdasarkan produk"],
   ["조합 정보", "Combination details", "組み合わせ情報", "组合信息", "組合資訊", "Thông tin kết hợp", "ข้อมูลการจับคู่", "Info kombinasi"],
   ["필요한 상품", "What you need", "必要な商品", "所需商品", "所需商品", "Sản phẩm cần có", "สินค้าที่ต้องใช้", "Produk yang diperlukan"],
@@ -50,6 +56,7 @@ export const convenienceStoreUiRows = [
   ["사진으로 상품을 찾고 관련 조합을 확인해요.", "Find a product from its photo and explore related combinations.", "写真から商品を探して、関連する組み合わせを確認します。", "通过照片查找商品并查看相关搭配。", "透過照片尋找商品並查看相關搭配。", "Tìm sản phẩm qua ảnh và xem các món kết hợp liên quan.", "ค้นหาสินค้าจากรูปและดูเมนูจับคู่ที่เกี่ยวข้อง", "Cari produk dari foto dan lihat kombinasi terkait."],
   ["오늘의 추천", "Today's picks", "今日のおすすめ", "今日推荐", "今日推薦", "Gợi ý hôm nay", "แนะนำวันนี้", "Rekomendasi hari ini"],
   ["전체 꿀조합", "All combinations", "すべての組み合わせ", "全部搭配", "所有搭配", "Tất cả món kết hợp", "เมนูจับคู่ทั้งหมด", "Semua kombinasi"],
+  ["총 {count}개", "{count} total", "全{count}件", "共{count}种", "共{count}種", "Tổng {count}", "รวม {count} รายการ", "Total {count}"],
   ["이 상품의 등록된 꿀조합이 없습니다.", "No combinations are available for this product.", "この商品の組み合わせはまだありません。", "暂无此商品的搭配食谱。", "暫無此商品的搭配食譜。", "Chưa có công thức kết hợp cho sản phẩm này.", "ยังไม่มีสูตรจับคู่สำหรับสินค้านี้", "Belum ada resep kombinasi untuk produk ini."],
 ];
 

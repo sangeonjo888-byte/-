@@ -19,23 +19,6 @@ let activeFilter = ['먹고 싶어요', '먹어봤어요', '찜하기'].includes
   : 'all';
 
 profileBack.addEventListener('click', () => {
-  let previousPage = null;
-
-  try {
-    previousPage = document.referrer ? new URL(document.referrer) : null;
-  } catch {
-    previousPage = null;
-  }
-
-  const isProjectPage = previousPage
-    && previousPage.origin === window.location.origin
-    && previousPage.pathname.includes('/HTML/');
-
-  if (isProjectPage) {
-    window.history.back();
-    return;
-  }
-
   window.location.href = '../로딩_시작_홈/index.html?return=home';
 });
 

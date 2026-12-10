@@ -357,28 +357,57 @@
   margin-top: 6px;
 }
 
-#root .app-shell.finder-shell :is(.result-page .record-section, .encyclopedia-detail .record-section) .food-record-action-area > .food-record-links > button {
-  width: auto;
-  min-height: 32px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  margin-inline: auto;
-  padding: 4px 0;
-  font-size: 13px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .record-actions button:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.record-actions button:focus-visible,
-#root .app-shell.finder-shell :is(.result-page .record-section, .encyclopedia-detail .record-section) .food-record-action-area > .food-record-links > button:focus-visible {
+.record-actions button:focus-visible {
   outline: 2px solid #f1c77d;
   outline-offset: 3px;
+}
+
+/* 음식 상세에서 기록 버튼과 관심 목록 버튼의 역할을 색으로 구분합니다. */
+#root .app-shell.encyclopedia-shell .encyclopedia-detail .food-review-entry .record-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100% !important;
+  min-height: 44px !important;
+  padding: 7px 8px !important;
+  border: 1px solid var(--detail-title-ink) !important;
+  border-radius: 8px !important;
+  background: #fff3dc !important;
+  color: var(--detail-title-ink) !important;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+#root .app-shell.encyclopedia-shell .encyclopedia-detail .food-review-entry .record-actions > button[aria-pressed="true"] {
+  background: var(--detail-title-ink) !important;
+  color: #fff3dc !important;
+}
+
+#root .app-shell.encyclopedia-shell .encyclopedia-detail .food-review-entry .record-actions > button:focus-visible {
+  outline: 2px solid var(--detail-title-ink);
+  outline-offset: 2px;
+}
+
+/* 저장된 기록은 두 음식 화면에서 같은 버튼 색으로 표시합니다. */
+#root .app-shell.finder-shell :is(.result-page, .encyclopedia-detail) .record-section .record-actions > button {
+  min-height: 44px;
+  border: 1px solid #71351f;
+  border-radius: 8px;
+  background: #fff3dc;
+  color: #71351f;
+  font-weight: 700;
+}
+
+#root .app-shell.finder-shell :is(.result-page, .encyclopedia-detail) .record-section .record-actions > button[aria-pressed="true"] {
+  border-color: #71351f !important;
+  background: #71351f !important;
+  color: #fff3dc !important;
 }
 
 .login-prompt-stage {
@@ -603,8 +632,14 @@
 
 .review-form label {
   color: var(--gold);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
+}
+
+@media (max-width: 390px) {
+  .review-form label {
+    font-size: 18px;
+  }
 }
 
 .review-form>p {
@@ -695,4 +730,48 @@
 
 .result-recipe li + li {
   margin-block-start: 4px;
+}
+
+/* 검색 결과 1페이지의 조리법과 비슷한 음식 목록을 한 카드 안에서 이어 표시합니다. */
+#root .app-shell.finder-shell .found-food-copy > .similar-food-section {
+  margin-block-start: 12px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--reading-rule);
+  color: var(--reading-text);
+}
+
+#root .app-shell.finder-shell .found-food-copy > .similar-food-section > h3 {
+  margin: 0 0 6px;
+  color: #71351f;
+  font-size: 1em;
+  line-height: 1.35;
+}
+
+#root .app-shell.finder-shell .found-food-copy > .similar-food-section > .stage-description {
+  margin: 0 0 10px;
+  color: var(--reading-secondary);
+}
+
+.finder-result-more-content {
+  display: grid;
+  border: 1px solid var(--reading-rule, #ad9167);
+  border-radius: 8px;
+  background: #f4ead8;
+}
+
+#root .finder-shell .finder-result-more-content > :is(.record-section, .food-reviews-inline) {
+  margin: 0;
+  padding: 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+}
+
+#root .finder-shell .finder-result-more-content > .record-section {
+  border-block-start: 0;
+}
+
+#root .finder-shell .finder-result-more-content > .food-reviews-inline {
+  border-top: 1px solid var(--reading-rule, #ad9167);
 }

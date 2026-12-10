@@ -1,16 +1,14 @@
 from pathlib import Path
 
 from collections import defaultdict
-from sqlalchemy import column, inspect, or_, select, table
+from sqlalchemy import or_, select
 from sqlalchemy.orm import aliased
 from .config import settings
 from .catalog_sources import catalog_source_addresses
 from .models import Food
 from .food_names import food_name_en
-from .entities import FoodPhoto, FoodIngredient, Ingredient, FoodRecipe, IngredientSubstitution
+from .entities import FoodPhoto, FoodPhotoCutout, FoodIngredient, Ingredient, FoodRecipe, IngredientSubstitution
 from .schemas import FoodOut
-
-catalog_cutouts = table('food_photo_cutouts', column('image_id'), column('source_sha256'), column('png'))
 
 def visible_foods():
     public = or_(Food.verified.is_(True), Food.is_demo.is_(True)) if settings.demo_data else Food.verified.is_(True) & Food.is_demo.is_(False)
@@ -30,10 +28,13 @@ def reference_photos():
     # 학습·검색을 위한 내부 참조는 화면 게시 권한과 분리하고 시험 사진은 제외합니다.
     return FoodPhoto.display_approved.is_(True) & FoodPhoto.split_type.in_(['reference','display'])
 
-def photo_info(photo):
+def photo_info(photo, *, cutout=False):
     review=photo.source_review or {}
     confirmed=review.get('publication_rights')=='confirmed' or review.get('publication_rights_confirmed') is True
-    changes = 'Displayed with cropping' if settings.catalog_source_media else 'JPEG re-encoding, metadata removed; displayed with cropping'
+    if cutout:
+        changes = 'Background removed; transparent PNG derived from the existing photo'
+    else:
+        changes = 'Displayed with cropping' if settings.catalog_source_media else 'JPEG re-encoding, metadata removed; displayed with cropping'
     return {'image_id':photo.image_id,'url':f'/media/food/{photo.storage_key}','author':photo.author,'license':photo.license,'license_url':photo.license_url,'source_url':photo.source_url,'changes':changes,'review_status':'source dataset review; publication rights unconfirmed' if photo.source_image_id else 'publication rights confirmed' if confirmed and photo.display_approved else 'single dish visually checked; source rights review pending' if photo.display_approved else 'not approved'}
 
 def photo_storage_path(storage_key):
@@ -42,47 +43,26 @@ def photo_storage_path(storage_key):
     return path if path.is_relative_to(folder) else None
 
 
-def catalog_cutout_urls(db, food_ids):
-    """도감 목록에만 기존 투명 사진 주소를 추가합니다."""
-    if not inspect(db.connection()).has_table(catalog_cutouts.name):
-        return {}
-    matches = db.execute(
-        select(FoodPhoto.food_id, FoodPhoto.storage_key)
-        .join(catalog_cutouts, catalog_cutouts.c.image_id == FoodPhoto.image_id)
-        .where(FoodPhoto.food_id.in_(food_ids), usable_photos(), catalog_cutouts.c.source_sha256 == FoodPhoto.sha256)
-        .order_by(FoodPhoto.image_id)
-    )
-    urls = {}
-    for food_id, key in matches:
-        urls.setdefault(food_id, f'/media/catalog-cutouts/{key}')
-    return urls
+def photo_cutout(db, photo):
+    return db.execute(select(FoodPhotoCutout.source_sha256, FoodPhotoCutout.png).where(
+        FoodPhotoCutout.image_id == photo.image_id,
+    )).one_or_none()
 
 
-def catalog_cutout_bytes(db, storage_key):
-    if not inspect(db.connection()).has_table(catalog_cutouts.name):
-        return None
-    return db.scalar(
-        select(catalog_cutouts.c.png)
-        .select_from(FoodPhoto)
-        .join(Food)
-        .join(catalog_cutouts, catalog_cutouts.c.image_id == FoodPhoto.image_id)
-        .where(FoodPhoto.storage_key == storage_key, usable_photos(), visible_foods(),
-               catalog_cutouts.c.source_sha256 == FoodPhoto.sha256)
-    )
-
-
-def food_infos(db, foods, *, include_catalog_cutouts=False):
-    """페이지의 관련 자료를 일괄 조회하여 음식 수만큼 SQL이 늘어나는 것을 막습니다."""
-    foods = list(foods)
-    if not foods:
-        return []
-    ids = [food.food_id for food in foods]
-    cutout_urls = catalog_cutout_urls(db, ids) if include_catalog_cutouts else {}
-    photos, ingredients, substitutions, related = (defaultdict(list) for _ in range(4))
-    candidates = list(db.scalars(select(FoodPhoto).where(FoodPhoto.food_id.in_(ids), usable_photos()).order_by(FoodPhoto.image_id)))
-    source_urls = catalog_source_addresses(db, candidates) if settings.catalog_source_media else None
+def display_photo_infos(db, candidates):
+    """실제로 표시할 수 있는 첫 사진을 음식별로 선택합니다."""
+    candidates = list(candidates)
+    photos = {}
+    cutouts = dict(db.execute(select(FoodPhotoCutout.image_id, FoodPhotoCutout.source_sha256).where(
+        FoodPhotoCutout.image_id.in_(photo.image_id for photo in candidates),
+    )).all()) if candidates else {}
+    source_urls = catalog_source_addresses(db, [photo for photo in candidates if photo.image_id not in cutouts]) if settings.catalog_source_media else None
     for photo in candidates:
-        if photos[photo.food_id]:
+        if photo.food_id in photos:
+            continue
+        if photo.image_id in cutouts:
+            if cutouts[photo.image_id] == photo.sha256:
+                photos[photo.food_id] = [photo_info(photo, cutout=True)]
             continue
         if source_urls is not None:
             available = photo.image_id in source_urls
@@ -90,7 +70,27 @@ def food_infos(db, foods, *, include_catalog_cutouts=False):
             path = photo_storage_path(photo.storage_key)
             available = path is not None and path.is_file()
         if available:
-            photos[photo.food_id].append(photo_info(photo))
+            photos[photo.food_id] = [photo_info(photo)]
+    return photos
+
+
+def food_display_photos(db, food_ids):
+    if not food_ids:
+        return {}
+    candidates = db.scalars(select(FoodPhoto).where(
+        FoodPhoto.food_id.in_(food_ids), usable_photos(),
+    ).order_by(FoodPhoto.image_id))
+    return display_photo_infos(db, candidates)
+
+
+def food_infos(db, foods):
+    """페이지의 관련 자료를 일괄 조회하여 음식 수만큼 SQL이 늘어나는 것을 막습니다."""
+    foods = list(foods)
+    if not foods:
+        return []
+    ids = [food.food_id for food in foods]
+    photos = food_display_photos(db, ids)
+    ingredients, substitutions, related = (defaultdict(list) for _ in range(3))
     for food_id, ingredient in db.execute(select(FoodIngredient.food_id, Ingredient).join(Ingredient).where(FoodIngredient.food_id.in_(ids)).order_by(FoodIngredient.food_id, Ingredient.ingredient_id)):
         ingredients[food_id].append({'ingredient_id':ingredient.ingredient_id,'name_ko':ingredient.name_ko,'name_en':ingredient.name_en})
     for food in db.scalars(select(Food).where(Food.category.in_({f.category for f in foods}), visible_foods()).order_by(Food.food_id)):
@@ -111,9 +111,7 @@ def food_infos(db, foods, *, include_catalog_cutouts=False):
     for food in foods:
         item=FoodOut.model_validate(food).model_dump()
         item['name_en']=food_name_en(food)
-        item['photos']=photos[food.food_id]
-        if food.food_id in cutout_urls:
-            item['catalog_cutout_url'] = cutout_urls[food.food_id]
+        item['photos']=photos.get(food.food_id, [])
         item['ingredients']=ingredients[food.food_id]
         item['related_foods']=[value for value in related[food.category] if value['food_id'] != food.food_id][:3]
         recipe=recipes.get(food.food_id)

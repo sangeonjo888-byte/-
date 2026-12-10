@@ -1,6 +1,6 @@
 .food-review-dialog {
   width: min(400px, calc(100% - 28px));
-  max-height: calc(100dvh - 32px);
+  max-height: calc(var(--app-frame-height, 100dvh) - 32px);
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -54,7 +54,6 @@
 .food-review-author { display: flex; align-items: center; gap: 9px; min-width: 0; margin-bottom: 5px; }
 .food-review-author-avatar { width: 32px; height: 32px; flex: 0 0 32px; background: #f3e4c9; }
 .food-review-author-info { display: grid; min-width: 0; gap: 3px; }
-.food-review-author-info > strong { overflow-wrap: anywhere; }
 .food-review-delete-confirm {
   width: min(248px, calc(100vw - 40px));
   margin: auto;
@@ -86,7 +85,7 @@
 .food-review-dialog[open] {
   display: flex;
   flex-direction: column;
-  height: min(700px, calc(100dvh - clamp(40px, 12dvh, 96px)));
+  height: min(700px, calc(var(--app-frame-height, 100dvh) - clamp(40px, 12dvh, 96px)));
   overflow-y: auto;
   scrollbar-gutter: stable both-edges;
 }
@@ -124,8 +123,19 @@
 .food-reviews-inline-heading { display: flex; align-items: baseline; justify-content: flex-start; gap: 8px; }
 .food-reviews-inline-heading h3 { margin: 0; }
 .food-reviews-inline-heading > span { color: #805a37; font-size: 13px; }
-.food-reviews-inline .food-review-list { display: grid; gap: 0; min-height: 0; }
-.food-reviews-inline .food-review-list article { border-top: 1px solid rgb(137 87 44 / 20%); }
+.food-reviews-inline .food-review-list { display: grid; gap: 8px; min-height: 0; }
+.food-reviews-inline .food-review-list article {
+  min-height: 68px;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid rgb(137 87 44 / 22%);
+  border-radius: 10px;
+  background: #fbefd8;
+}
+.food-reviews-inline .food-review-row { align-items: start; gap: 10px; }
+.food-reviews-inline .food-review-author { gap: 8px; margin-bottom: 0; }
+.food-reviews-inline .food-review-author-info { gap: 2px; }
+.food-reviews-inline .food-review-row-actions { padding-top: 2px; }
 .food-reviews-inline .food-review-copy { min-width: 0; }
 .food-reviews-inline .food-review-copy p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .food-review-pagination { display: flex; align-items: center; justify-content: center; }
@@ -137,16 +147,47 @@
   border: 0;
   background: transparent;
 }
-.food-reviews-inline .food-review-form > label {
+.food-reviews-inline .food-review-form > :is(label, .food-review-guest-title) {
   color: var(--text);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
 }
+
+@media (max-width: 390px) {
+  .food-reviews-inline .food-review-form > :is(label, .food-review-guest-title) {
+    font-size: 18px;
+  }
+}
+#root .app-shell.encyclopedia-shell .food-review-guest-title {
+  margin: 0;
+  color: var(--reading-text, #321d0d);
+}
+
 .food-reviews-inline .food-review-login-note {
-  margin: 0 4px 1px;
+  margin: 0;
   color: #705a43;
   font-size: 14px;
   line-height: 1.5;
+}
+
+.food-reviews-inline .food-review-login-prompt {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-shell :is(.food-review-form, .store-combination-review-body) .review-login-button {
+  align-self: flex-start;
+  width: fit-content;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid #9c7650;
+  border-radius: 7px;
+  background: #f8ead2;
+  color: #50351e;
+  font: inherit;
+  cursor: pointer;
 }
 .food-reviews-inline .food-review-option-note {
   margin: -4px 0 0;
@@ -206,6 +247,106 @@
   color: #9c4930;
   box-shadow: none;
 }
+.food-reviews-inline.food-review-composer-page {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.food-review-composer-page .food-review-form textarea {
+  font-size: 16px;
+}
+
+.food-review-composer-trigger,
+.food-review-composer-close {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--front-rule, #ad9167);
+  border-radius: 8px;
+  background: var(--front-card, #fffcf7);
+  color: var(--front-accent, #8b2535);
+  font: inherit;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.food-review-composer-trigger {
+  justify-self: start;
+}
+
+.food-review-composer-drawer {
+  position: fixed;
+  inset: env(safe-area-inset-top, 0px) max(env(safe-area-inset-right, 0px), calc((100vw - var(--app-frame-width, 430px)) / 2))
+    env(safe-area-inset-bottom, 0px) auto;
+  box-sizing: border-box;
+  width: min(var(--app-frame-width, 430px), calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--front-rule, #dccbbe);
+  background: var(--front-card, #fffcf7);
+  color: var(--front-ink, #493528);
+  transform: translateX(100%);
+  transition: transform 250ms ease-in-out, display 250ms allow-discrete, overlay 250ms allow-discrete;
+}
+
+.food-review-composer-drawer[open] {
+  transform: translateX(0);
+}
+
+@starting-style {
+  .food-review-composer-drawer[open] {
+    transform: translateX(100%);
+  }
+}
+
+.food-review-composer-drawer::backdrop {
+  background: rgb(32 18 13 / 40%);
+}
+
+.food-review-composer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.food-review-composer-header strong {
+  overflow-wrap: anywhere;
+}
+
+.food-review-composer-close {
+  flex: none;
+  width: 44px;
+  font-size: 20px;
+}
+
+.food-review-composer-drawer .food-review-form textarea {
+  font-size: 16px;
+}
+
+#root .app-shell .food-reviews-inline .food-review-composer-drawer .food-review-form-actions button.button-red {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--front-accent, #8b2535);
+  color: #fff8f2;
+  text-decoration: none;
+}
+
+.food-review-composer-error {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .food-review-composer-drawer { transition: none; }
+}
+
 .food-reviews-inline .food-review-form.is-editing .food-review-form-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -237,7 +378,7 @@
 .food-review-row-actions button:disabled { color: #806d57; text-decoration: none; cursor: default; }
 .food-review-report-dialog {
   width: min(340px, calc(100vw - 32px));
-  max-height: calc(100dvh - 36px);
+  max-height: calc(var(--app-frame-height, 100dvh) - 36px);
   margin: auto;
   padding: 18px;
   border: 1px solid #a8875e;
@@ -279,3 +420,38 @@
   cursor: pointer;
 }
 .food-review-report-submit:disabled { opacity: .55; cursor: default; }
+.review-photo-options {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}
+
+.review-photo-options > label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.review-photo-options input {
+  flex: none;
+}
+
+.food-review-row .food-review-attached-photo {
+  display: block;
+  width: min(100%, 240px);
+  max-height: 210px;
+  object-fit: contain;
+  border-radius: 8px;
+  margin-block-start: 8px;
+}
+
+#root .app-shell .food-review-row-actions button:disabled {
+  opacity: .7;
+  cursor: default;
+}
+.food-review-report-reason { width: 100%; }
+.food-review-report-reason-trigger { width: 100%; min-height: 42px; }

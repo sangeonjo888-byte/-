@@ -1,14 +1,12 @@
 import logging
 import unicodedata
-from io import BytesIO
-from typing import Annotated, Literal
+from typing import Annotated
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, File, Form, Query, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, FileResponse, RedirectResponse
-from PIL import Image
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -18,16 +16,16 @@ from .config import settings
 from .db import get_session
 from .images import InputError, MAX_BYTES, sanitize_image
 from .models import Food
-from .schemas import ErrorOut, FoodOut, FoodPage
-from .catalog import catalog_cutout_bytes, visible_foods, food_info, food_infos, photo_storage_path, usable_photos
+from .schemas import ErrorOut, FoodCategory, FoodOut, FoodPage
+from .catalog import visible_foods, food_info, food_infos, photo_cutout, photo_storage_path, usable_photos
 from .catalog_sources import catalog_source_addresses
 from .entities import FoodPhoto
-from . import auth, experience, google_login, search, menu, localization, community, convenience_preview, combination_reviews
+from . import auth, experience, google_login, search, menu, localization, community, convenience_preview, combination_reviews, review_moderation, review_trash, travel_journal
 from .guard import RequestGuard
 
 app = FastAPI(title='K-Food Lens API', version='0.2.0', description='K-Food Lens Android API: 계정, CLIP 검색, 도감, 챌린지, 여행 기록. 콘텐츠와 정확도는 검수 단계입니다.')
 app.add_middleware(RequestGuard)
-app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=['GET', 'POST', 'PUT', 'DELETE'], allow_headers=['Content-Type', 'Authorization', 'X-Search-Token'], expose_headers=['X-Request-ID'])
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=['GET', 'POST', 'PUT', 'DELETE'], allow_headers=['Content-Type', 'Authorization', 'X-Search-Token', 'ngrok-skip-browser-warning'], expose_headers=['X-Request-ID'])
 logger = logging.getLogger('kfood')
 
 
@@ -50,7 +48,7 @@ async def request_context(request: Request, call_next):
     # 12MB 이하로 제한하는 설정을 적용해야 합니다.
     response = await call_next(request)
     response.headers['X-Request-ID'] = request.state.request_id
-    if request.url.path.startswith(('/api/auth', '/api/menu')):
+    if request.url.path.startswith(('/api/auth', '/api/menu', '/api/moderation')):
         response.headers['Cache-Control'] = 'no-store'
     return response
 
@@ -100,7 +98,7 @@ def ready(session: Annotated[Session, Depends(get_session)]):
 
 
 @app.get('/api/foods', tags=['foods'])
-def list_foods(session: Annotated[Session, Depends(get_session)], response: Response, q: str = Query('', max_length=100), category: Literal['rice', 'noodles', 'stew', 'street', 'grill', 'other'] | None = None, page: int = Query(1, ge=1), size: int = Query(20, ge=1, le=100), randomize: bool = False, include_catalog_cutouts: bool = False):
+def list_foods(session: Annotated[Session, Depends(get_session)], response: Response, q: str = Query('', max_length=100), category: FoodCategory | None = None, page: int = Query(1, ge=1), size: int = Query(20, ge=1, le=100), randomize: bool = False):
     conditions = [visible_foods()]
     query = unicodedata.normalize('NFC', q.strip()).casefold()
     if query:
@@ -117,7 +115,7 @@ def list_foods(session: Annotated[Session, Depends(get_session)], response: Resp
     total = session.scalar(select(func.count()).select_from(Food).where(*conditions))
     ordering = [func.random()] if randomize else [Food.created_at, Food.food_id]
     rows = session.scalars(select(Food).where(*conditions).order_by(*ordering).offset((page - 1) * size).limit(size)).all()
-    return {'items': food_infos(session, rows, include_catalog_cutouts=include_catalog_cutouts), 'total': total, 'page': page, 'size': size}
+    return {'items': food_infos(session, rows), 'total': total, 'page': page, 'size': size}
 
 
 @app.get('/api/foods/{food_id}', responses={404: {'model': ErrorOut}}, tags=['foods'])
@@ -134,6 +132,7 @@ app.include_router(google_login.router)
 app.add_api_route('/auth/google/callback', google_login.callback, methods=['GET'], include_in_schema=False)
 app.include_router(search.router)
 app.include_router(experience.router)
+app.include_router(travel_journal.router)
 app.include_router(menu.router)
 app.include_router(localization.router)
 
@@ -143,6 +142,12 @@ def public_photo(storage_key:str,session:Annotated[Session,Depends(get_session)]
     photo=session.scalar(select(FoodPhoto).join(Food).where(FoodPhoto.storage_key==storage_key,usable_photos(),visible_foods()))
     if photo is None:
         raise InputError(404,'PHOTO_NOT_FOUND','공개된 사진을 찾을 수 없습니다.')
+    cutout = photo_cutout(session, photo)
+    if cutout is not None:
+        source_sha256, png = cutout
+        if source_sha256 != photo.sha256:
+            raise InputError(404,'PHOTO_NOT_FOUND','공개된 사진을 찾을 수 없습니다.')
+        return Response(png, media_type='image/png', headers={'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'})
     if settings.catalog_source_media:
         source_url = catalog_source_addresses(session, [photo]).get(photo.image_id)
         if source_url is None:
@@ -153,30 +158,42 @@ def public_photo(storage_key:str,session:Annotated[Session,Depends(get_session)]
         raise InputError(404,'PHOTO_NOT_FOUND','공개된 사진을 찾을 수 없습니다.')
     return FileResponse(path,media_type='image/jpeg',headers={'Cache-Control':'no-store'})
 
-@app.get('/media/catalog-cutouts/{storage_key}', tags=['foods'])
-def public_catalog_cutout(storage_key: str, session: Annotated[Session, Depends(get_session)]):
-    png = catalog_cutout_bytes(session, storage_key)
-    if png is not None:
-        try:
-            with Image.open(BytesIO(png)) as image:
-                image = image.convert('RGBA')
-                image.thumbnail((384, 384), Image.Resampling.LANCZOS)
-                output = BytesIO()
-                image.save(output, format='WEBP', quality=85)
-            return Response(output.getvalue(), media_type='image/webp', headers={'Cache-Control': 'private, max-age=300'})
-        except (OSError, ValueError, Image.DecompressionBombError):
-            logger.warning('도감 투명 사진을 읽을 수 없습니다.')
-    raise InputError(404, 'PHOTO_NOT_FOUND', '공개된 사진을 찾을 수 없습니다.')
-
-
 app.include_router(community.router)
 app.include_router(combination_reviews.router)
+app.include_router(review_moderation.router)
+app.include_router(review_trash.router)
+
+@app.get('/media/convenience/combinations/{source_id}/{filename}', tags=['foods'])
+def convenience_combination_photo(source_id: int, filename: str, session: Annotated[Session, Depends(get_session)]):
+    original = convenience_preview.combination_original(session, source_id, filename)
+    if original is None:
+        raise InputError(404, 'PHOTO_NOT_FOUND', '공개된 사진을 찾을 수 없습니다.')
+    raw, media_type = original
+    return Response(raw, media_type=media_type, headers={
+        'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+    })
+
+
+@app.get('/media/convenience/recipe-products/{source_id}/{filename}', tags=['foods'])
+def recipe_product_photo(source_id: int, filename: str, session: Annotated[Session, Depends(get_session)]):
+    png = convenience_preview.recipe_product_cutout(session, source_id, filename)
+    if png is None:
+        raise InputError(404, 'PHOTO_NOT_FOUND', '공개된 사진을 찾을 수 없습니다.')
+    return Response(png, media_type='image/png', headers={
+        'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+    })
+
 
 @app.get('/media/convenience/{filename}',tags=['foods'])
 def convenience_photo(filename:str,session:Annotated[Session,Depends(get_session)]):
     if not convenience_preview.permitted_media(session,filename):
         raise InputError(404,'PHOTO_NOT_FOUND','공개된 사진을 찾을 수 없습니다.')
-    root=(convenience_preview.ROOT/'media').resolve();path=(root/filename).resolve()
-    if not path.is_relative_to(root) or not path.is_file():
-        raise InputError(404,'PHOTO_NOT_FOUND','공개된 사진을 찾을 수 없습니다.')
-    return FileResponse(path,headers={'Cache-Control':'no-store'})
+    path = convenience_preview.local_media(filename)
+    if path is not None:
+        return FileResponse(path, headers={'Cache-Control': 'no-store'})
+    png = convenience_preview.missing_product_photo(session, filename)
+    if png is not None:
+        return Response(png, media_type='image/png', headers={
+            'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+        })
+    raise InputError(404, 'PHOTO_NOT_FOUND', '공개된 사진을 찾을 수 없습니다.')

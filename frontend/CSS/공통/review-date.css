@@ -1,0 +1,22 @@
+.review-author-name-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.review-author-name-date > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.review-posted-date {
+  flex: none;
+  max-width: 100%;
+  color: var(--front-muted, #6c5040);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}

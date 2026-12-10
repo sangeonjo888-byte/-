@@ -85,20 +85,12 @@
   width: min(74%, 290px);
   color: var(--entry-ink);
 }
-.entry-language::after, .entry-chevron {
+.entry-chevron {
   display: block;
   width: 9px;
   height: 9px;
   border: solid currentColor;
   border-width: 0 2px 2px 0;
-}
-.entry-language::after {
-  content: "";
-  position: absolute;
-  top: calc(50% - 6px);
-  right: 19px;
-  transform: rotate(45deg);
-  pointer-events: none;
 }
 .entry-chevron { transform: rotate(-45deg); flex: none; }
 .entry-globe {

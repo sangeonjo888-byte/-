@@ -943,11 +943,6 @@
   margin-top: 8px;
 }
 
-#root .app-shell.finder-shell .record-section .food-record-action-area > .food-record-links > button {
-  width: 100%;
-  justify-self: stretch;
-}
-
 #root .app-shell :is(.record-section, .food-review-entry):has(> .record-actions, > .food-record-links) {
   padding-bottom: 12px;
 }
@@ -990,7 +985,7 @@
   .my-records,
   .profile-records,
   .summary-card,
-  .record-section,
+  .record-section:not(:where(.encyclopedia-detail > .food-review-entry)),
   .review-form,
   .challenge-review,
   .food-record-card,
@@ -1000,6 +995,87 @@
   --hanji-card-surface: #f4ead8;
   background-color: #f4ead8 !important;
   background-image: none !important;
+}
+
+/* 음식 상세의 조리법과 기록·리뷰 카드에 같은 배경색과 테두리색을 적용합니다. */
+#root .app-shell.encyclopedia-shell .encyclopedia-detail :is(.encyclopedia-hero-copy, .food-review-entry) {
+  background-color: var(--reading-inset);
+  background-image: none;
+  border-color: var(--reading-rule);
+}
+
+/* 음식 소개와 리뷰의 바깥 테두리를 이어 붙이고 안쪽 구분선으로 나눕니다. */
+#root .app-shell.encyclopedia-shell .encyclopedia-detail > .encyclopedia-hero:has(+ .food-review-entry) {
+  margin-block-end: 0;
+
+  & > .encyclopedia-hero-copy {
+    border-block-end-width: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+
+#root .app-shell.encyclopedia-shell .encyclopedia-detail > .encyclopedia-hero + .food-review-entry {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  padding-inline: 12px;
+  border-block-start-width: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+
+  & > h3 {
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--reading-rule);
+  }
+
+  &:not(:has(> .record-actions)) > .food-reviews-inline {
+    margin-block-start: 0;
+    border-block-start-color: var(--reading-rule);
+  }
+}
+
+/* 리뷰 입력칸은 카드보다 밝은 색으로 구분합니다. */
+#root .app-shell.encyclopedia-shell .encyclopedia-detail .food-review-entry {
+  color: var(--reading-text);
+
+  & > h3,
+  & .food-review-form > label,
+  & .food-review-form-actions > span {
+    color: var(--reading-text);
+  }
+
+  & > p,
+  & .food-review-login-note,
+  & .review-rating-input output,
+  & .food-review-form textarea::placeholder {
+    color: var(--reading-secondary);
+  }
+
+  & > .food-reviews-inline {
+    --text: var(--reading-text);
+    border-top-color: var(--reading-rule);
+  }
+
+  & .food-review-form textarea {
+    border-color: var(--reading-rule);
+    background-color: #f4ead8;
+  }
+
+  & .food-review-form-actions .button-red {
+    color: var(--detail-title-ink);
+  }
+
+  & .review-rating-choices button > span {
+    color: var(--reading-accent);
+  }
+
+  & .review-rating-choices button:is(.is-filled, :hover) > span {
+    color: var(--detail-title-ink);
+  }
+
+  & :is(.food-review-form-actions .button-red, .food-review-form textarea):focus-visible {
+    outline-color: var(--detail-title-ink);
+  }
 }
 
 /* 모든 공통 한지 프레임은 내용 높이에 맞춰 늘고, 모서리 장식이 잘리지 않게 합니다. */
@@ -1038,15 +1114,17 @@
 }
 
 #root .app-shell.is-home .home-search-form > .search-button {
-  display: block;
+  display: flex !important;
   box-sizing: border-box;
-  width: min(53%, 180px) !important;
-  height: 38px;
-  min-height: 38px !important;
-  padding: 6px 12px;
+  width: fit-content !important;
+  max-width: 100%;
+  height: auto;
+  min-height: 32px !important;
+  padding: 4px 10px;
   margin: 5px auto 0;
   font-size: 14px;
+  line-height: 1.25;
   position: relative;
-  top: -12px;
+  top: 0;
 }
 

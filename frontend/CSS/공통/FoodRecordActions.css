@@ -1,32 +1,35 @@
-.food-record-links { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
-.food-record-links > button:first-child:last-of-type { grid-column: 1 / -1; }
-.food-record-links > button { width: 100%; min-height: 44px; background: #f6e8ca; color: #50351e; border: 1px solid #a3875e; border-radius: 8px; font: inherit; cursor: pointer; }
-.food-record-action-area > .food-record-links { display: flex; justify-content: center; margin-top: 0; }
-.food-record-action-area > .food-record-links > button {
-  width: auto;
-  min-height: 0;
-  padding: 4px 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.food-record-action-area > .food-record-links {
+  display: flex;
+  justify-content: center;
 }
 
-#root .app-shell .food-record-action-area > .food-record-links > .food-record-list-link {
-  width: auto !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding: 4px 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
+/* 번역 문구 길이에 맞추되, 좁은 화면에서는 줄바꿈으로 버튼 안에 표시합니다. */
+.food-record-action-area > .food-record-links > .food-record-list-link {
+  box-sizing: border-box;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 7px 14px;
+  border: 1px solid #71351f;
+  border-radius: 8px;
+  background: #71351f;
+  color: #fff3dc;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
 }
 
-#root .app-shell .food-record-action-area > .food-record-links > .food-record-list-link:focus-visible {
-  outline: 0;
-  text-decoration-thickness: 2px;
+.food-record-action-area > .food-record-links > .food-record-list-link:hover {
+  background: #5b2c1a;
 }
 
+.food-record-action-area > .food-record-links > .food-record-list-link:focus-visible {
+  outline: 2px solid #71351f;
+  outline-offset: 2px;
+}

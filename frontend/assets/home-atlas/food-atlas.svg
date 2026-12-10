@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 108"><g transform="translate(16 5) rotate(-12 40 45)">
+<path d="M10 91h72v8H12c-6 0-7-8-2-8" fill="#dcc4a3" stroke="#6d2627" stroke-width="1.6"/><path d="M82 90c-2 2-3 5-1 8M13 95h67" fill="none" stroke="#a0765d" stroke-width=".8"/>
+<rect x="5" y="3" width="78" height="90" rx="6" fill="#8B2535"/><path d="M14 4v88M17 9h61v78H17zM19 11h57v74H19z" fill="none" stroke="#d3ab6f" stroke-width=".8"/>
+<g fill="none" stroke="#d3ab6f" stroke-width=".6"><path d="M17 20h6v-6h7M17 17h3v-4h5m53 7h-6v-6h-7m13 3h-3v-4h-5M17 76h6v6h7m-13-3h3v4h5m53-7h-6v6h-7m13-3h-3v4h-5"/></g>
+<text x="48" y="31" text-anchor="middle" fill="#e8c586" font-family="Georgia, serif" font-size="12.2" font-weight="700" font-style="italic">Dishcovery</text><text x="48" y="39" text-anchor="middle" fill="#ebc586" font-family="Georgia, serif" font-size="3.65" letter-spacing=".52">KOREAN FOOD ATLAS</text><circle cx="48" cy="61.5" r="15" fill="none" stroke="#d3ab6f" stroke-width=".8"/>
+<g color="#e8c586" transform="translate(36 52) scale(.285)"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<path stroke-width="2.1" d="M7 12q17-8 33 3v43Q23 49 5 57zM43 15q16-11 34-4l4 44Q62 49 43 58zM4 15 2 60q18-5 38 1h5q19-6 37-2l-3-45"/>
+<path stroke-width="1.8" d="M13 33q9 4 21 0c-1 8-5 12-11 12s-10-4-10-12Zm3 6h15m-13 9h12m-8-19c3-2-2-4 1-6m5 6c3-2-2-4 1-6M58 33l14-16m-16 21L69 23m-17 1 10-9q3-3 4 0l-9 11-9 14q-3 4-5 2z"/>
+</g></g><path d="M28 96h10v10l-5-4-5 4z" fill="#c99a55"/>
+</g></svg>

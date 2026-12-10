@@ -19,7 +19,7 @@ export default function GlobalHelpTooltip() {
   const tooltipRef = useRef(null);
   const triggerRef = useRef(null);
   const pointerTypeRef = useRef('');
-  const [content, setContent] = useState('');
+  const [content, setContent] = useState(null);
   const [position, setPosition] = useState({ left: 12, top: 12, visibility: 'hidden' });
 
   function updatePosition() {
@@ -30,31 +30,40 @@ export default function GlobalHelpTooltip() {
     const anchor = trigger.getBoundingClientRect();
     const bounds = tooltip.getBoundingClientRect();
     const margin = 12;
-    const left = Math.max(margin, Math.min(
-      anchor.left + anchor.width / 2 - bounds.width / 2,
-      window.innerWidth - bounds.width - margin
+    const frame = trigger.closest('.app-shell')?.getBoundingClientRect();
+    const leftEdge = Math.max(0, frame?.left ?? 0) + margin;
+    const rightEdge = Math.min(window.innerWidth, frame?.right ?? window.innerWidth) - margin;
+    const topEdge = Math.max(0, frame?.top ?? 0) + margin;
+    const bottomEdge = Math.min(window.innerHeight, frame?.bottom ?? window.innerHeight) - margin;
+    const heading = trigger.closest('[data-help-anchor]')?.getBoundingClientRect();
+    const maxWidth = Math.min(heading?.width ?? bounds.width, rightEdge - leftEdge);
+    const tooltipWidth = Math.min(bounds.width, maxWidth);
+    const left = Math.max(leftEdge, Math.min(
+      heading?.left ?? anchor.left + anchor.width / 2 - tooltipWidth / 2,
+      rightEdge - tooltipWidth
     ));
-    const below = anchor.bottom + 7;
-    const top = below + bounds.height <= window.innerHeight - margin
+    const below = (heading ?? anchor).bottom + 7;
+    const top = below + bounds.height <= bottomEdge
       ? below
-      : Math.max(margin, anchor.top - bounds.height - 7);
-    setPosition({ left, top, visibility: 'visible' });
+      : Math.max(topEdge, Math.min(anchor.top - bounds.height - 7, bottomEdge - bounds.height));
+    setPosition({ left, top, maxWidth, visibility: 'visible' });
   }
 
   function open(trigger) {
+    if (triggerRef.current === trigger) return;
     const text = tooltipText(trigger);
     if (!text) return;
     triggerRef.current = trigger;
     document.body.classList.add('global-help-open');
     setPosition({ left: 12, top: 12, visibility: 'hidden' });
-    setContent(text);
+    setContent({ text });
   }
 
   function close() {
     triggerRef.current = null;
     pointerTypeRef.current = '';
     document.body.classList.remove('global-help-open');
-    setContent('');
+    setContent(null);
   }
 
   useLayoutEffect(() => {
@@ -125,7 +134,7 @@ export default function GlobalHelpTooltip() {
   if (!content) return null;
   return createPortal(
     <div className="global-help-tooltip-layer" aria-live="polite">
-      <span ref={tooltipRef} className="global-help-tooltip" role="tooltip" style={position}>{content}</span>
+      <span ref={tooltipRef} className="global-help-tooltip" role="tooltip" style={position}>{content.text}</span>
     </div>,
     document.body
   );

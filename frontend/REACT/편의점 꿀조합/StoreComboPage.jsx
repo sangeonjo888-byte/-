@@ -1,19 +1,27 @@
+import CommonDesignLayout from '../공통/CommonDesignLayout.jsx';
 import { recipeUnitLabel } from '../공통/i18n/recipeUnits.js';
 import { useTranslatedContent } from '../공통/i18n/content.js';
 import { useLanguage, translate } from '../공통/i18n/language.js';
-import { api, getSessionVersion, hasSession, imageUrl, localized, subscribeSession } from '../../JS/공통/backendApi.js';
+import { api, getSessionVersion, hasSession, imageUrl, localized } from '../../JS/공통/backendApi.js';
+import { recordRecentCombination, useRecentCombinations } from '../../JS/공통/storeRecentCombinations.js';
 import FloatingScrollButton from '../공통/FloatingScrollButton.jsx';
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useSwipePagination } from '../공통/useSwipePagination.js';
 import PageTurnArrows from '../공통/PageTurnArrows.jsx';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import ProfileSidebar from '../공통/ProfileSidebar.jsx';
 import AppHeader from '../공통/AppHeader.jsx';
-import BottomNavigation from '../공통/BottomNavigation.jsx';
+import { SharedNavigationSlot } from '../공통/BottomNavigation.jsx';
 import LoginConfirmDialog from '../공통/LoginConfirmDialog.jsx';
-import LiveCameraCapture from '../공통/LiveCameraCapture.jsx';
+import { ReviewLoginButton } from '../공통/FoodReviews.jsx';
+import DeviceCameraInput from '../공통/DeviceCameraInput.jsx';
 import PhotoImage from '../공통/PhotoImage.jsx';
 import { ReviewRatingDisplay, ReviewRatingInput } from '../공통/ReviewRating.jsx';
+import ReviewDate from '../공통/ReviewDate.jsx';
+import ReviewPhotoOptions from '../공통/ReviewPhotoOptions.jsx';
+import PublicReviewOverview, { loadPublicReviewRows, matchesReviewRating } from '../공통/PublicReviewOverview.jsx';
+import { ProfileAvatar } from '../공통/ProfileIcon.jsx';
 import SwipeToDelete from '../공통/SwipeToDelete.jsx';
 import '../../CSS/공통/hover-help.css';
 import '../../CSS/편의점/store-combo.css';
@@ -60,41 +68,62 @@ function productsForStep(step, stepText, items, index) {
   return items[index] ? [items[index]] : items.slice(0, 1);
 }
 
-export function CombinationReviews({ combinationId, readOnly = false }) {
+export function CombinationReviews({
+  combinationId, readOnly = false, composerTarget, composerButtonRef, onOpenComposer, onReviewSaved,
+}) {
   const language = useLanguage();
-  const sessionVersion = useSyncExternalStore(subscribeSession, getSessionVersion);
   const expanded = true;
+  const externalComposer = Boolean(onOpenComposer);
   const [reviews, setReviews] = useState([]);
+  const [publicRating, setPublicRating] = useState(0);
   const [mine, setMine] = useState(null);
   const [rating, setRating] = useState(0);
   const [memo, setMemo] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [reviewPhoto, setReviewPhoto] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState('');
+  const [photoAction, setPhotoAction] = useState('');
+  const photoInput = useRef(null);
+  const [loading, setLoading] = useState(true);
+  const [reviewLoadFailed, setReviewLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [message, setMessage] = useState('');
-  const [reviewLoadFailed, setReviewLoadFailed] = useState(false);
-  const reviewIdentity = useRef(null);
-  const translatedReviews = useTranslatedContent(reviews.map(review => review.memo || ''), true);
+  const visibleReviews = externalComposer ? reviews.filter(review => matchesReviewRating(review, publicRating)) : reviews;
+  const translatedReviews = useTranslatedContent(visibleReviews.map(review => review.memo || ''), true);
+  const reviewMemo = memo.trim();
+  const photoChoicePending = !reviewPhoto && mine?.photo_url && !mine.public && !photoAction;
+  const canSubmit = !saving && !photoChoicePending && Number.isInteger(rating) && rating >= 1 && rating <= 5 && Boolean(reviewMemo);
+
+  useEffect(() => {
+    if (!reviewPhoto) {
+      setPhotoPreview('');
+      return undefined;
+    }
+    const url = URL.createObjectURL(reviewPhoto);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [reviewPhoto]);
+
+  function resetPhotoDraft() {
+    setReviewPhoto(null);
+    setPhotoAction('');
+    if (photoInput.current) photoInput.current.value = '';
+  }
 
   useEffect(() => {
     if (!expanded) return undefined;
-    const controller = new AbortController();
-    const { signal } = controller;
-    const isCurrent = () => !signal.aborted && sessionVersion === getSessionVersion();
-    if (reviewIdentity.current?.combinationId !== combinationId) setLoading(true);
-    if (reviewIdentity.current?.sessionVersion !== sessionVersion) {
-      if (mine) setReviews(rows => rows.filter(row => row.review_id !== mine.review_id));
-      setMine(null);
-      setRating(0);
-      setMemo('');
-    }
-    reviewIdentity.current = { combinationId, sessionVersion };
+    let active = true;
+    setLoading(true);
     setReviewLoadFailed(false);
+    setPublicRating(0);
+    resetPhotoDraft();
+    const controller = new AbortController();
+    const path = `/combinations/${combinationId}/reviews`;
     Promise.all([
-      api(`/combinations/${combinationId}/reviews`, { signal }),
-      hasSession() ? api(`/combinations/${combinationId}/reviews/mine`, { auth: true, sessionGuard: true, signal }).catch(() => null) : Promise.resolve(null)
+      externalComposer ? loadPublicReviewRows(path, controller.signal) : api(path, { signal: controller.signal }),
+      hasSession() ? api(`/combinations/${combinationId}/reviews/mine`, { auth: true }).catch(() => null) : Promise.resolve(null)
     ]).then(([publicRows, ownReview]) => {
-      if (!isCurrent()) return;
+      if (!active) return;
       const rows = Array.isArray(publicRows) ? publicRows : [];
       setMine(ownReview);
       setRating(ownReview?.rating || 0);
@@ -105,18 +134,16 @@ export function CombinationReviews({ combinationId, readOnly = false }) {
           ? [ownReview, ...rows]
           : rows);
       setMessage('');
-    }).catch(() => { if (isCurrent()) setReviewLoadFailed(true); })
-      .finally(() => { if (isCurrent()) setLoading(false); });
-    return () => controller.abort();
-  }, [combinationId, expanded, readOnly, sessionVersion]);
+    }).catch(() => { if (active) setReviewLoadFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; controller.abort(); };
+  }, [combinationId, expanded, externalComposer, readOnly]);
 
   async function refreshReviews() {
-    if (sessionVersion !== getSessionVersion()) return;
     const [publicRows, ownReview] = await Promise.all([
       api(`/combinations/${combinationId}/reviews`),
-      hasSession() ? api(`/combinations/${combinationId}/reviews/mine`, { auth: true, sessionGuard: true }).catch(() => null) : Promise.resolve(null)
+      hasSession() ? api(`/combinations/${combinationId}/reviews/mine`, { auth: true }).catch(() => null) : Promise.resolve(null)
     ]);
-    if (sessionVersion !== getSessionVersion()) return;
     const rows = Array.isArray(publicRows) ? publicRows : [];
     setReviewLoadFailed(false);
     setMine(ownReview);
@@ -130,17 +157,39 @@ export function CombinationReviews({ combinationId, readOnly = false }) {
   async function submitReview(event) {
     event.preventDefault();
     if (!hasSession()) { setLoginOpen(true); return; }
-    if ((!rating && !memo.trim()) || saving) return;
+    if (!canSubmit) return;
+    const version = getSessionVersion();
     setSaving(true);
     setMessage('');
     try {
-      await api(`/combinations/${combinationId}/reviews/mine`, {
-        auth: true, sessionGuard: true, method: 'PUT', json: { rating: rating || null, memo: memo.trim(), public: true }
-      });
-      await refreshReviews();
-      if (sessionVersion === getSessionVersion()) setMessage(translate('리뷰를 저장했어요.', language));
+      const path = `/combinations/${combinationId}/reviews/mine`;
+      let saved;
+      if (reviewPhoto) {
+        const body = new FormData();
+        body.append('image_file', reviewPhoto);
+        body.append('rating', String(rating));
+        body.append('memo', reviewMemo);
+        saved = await api(path + '/photo', { auth: true, method: 'PUT', body });
+      } else {
+        saved = await api(path, {
+          auth: true, method: 'PUT', json: { rating, memo: reviewMemo, public: true, photo_action: photoAction || null }
+        });
+      }
+      if (version !== getSessionVersion()) return;
+      resetPhotoDraft();
+      if (externalComposer) {
+        setMine(saved);
+        setPublicRating(0);
+        setReviews(rows => [saved, ...rows.filter(row => row.review_id !== saved.review_id)]);
+        setMemo(saved.memo || '');
+        setReviewLoadFailed(false);
+        onReviewSaved?.(saved);
+      } else {
+        await refreshReviews();
+        setMessage(translate('리뷰를 저장했어요.', language));
+      }
     } catch (error) {
-      if (sessionVersion === getSessionVersion()) setMessage(error.message || translate('리뷰를 저장하지 못했어요.', language));
+      setMessage(error.message || translate('리뷰를 저장하지 못했어요.', language));
     } finally { setSaving(false); }
   }
 
@@ -149,45 +198,90 @@ export function CombinationReviews({ combinationId, readOnly = false }) {
     setSaving(true);
     setMessage('');
     try {
-      await api(`/combinations/${combinationId}/reviews/mine`, { auth: true, sessionGuard: true, method: 'DELETE' });
-      if (sessionVersion !== getSessionVersion()) return false;
+      await api(`/combinations/${combinationId}/reviews/mine`, { auth: true, method: 'DELETE' });
       setMine(null);
       setRating(0);
       setMemo('');
+      resetPhotoDraft();
       await refreshReviews();
-      if (sessionVersion === getSessionVersion()) setMessage(translate('리뷰를 삭제했어요.', language));
+      setMessage(translate('리뷰를 삭제했어요.', language));
       return true;
     } catch (error) {
-      if (sessionVersion === getSessionVersion()) setMessage(error.message || translate('리뷰를 삭제하지 못했어요.', language));
+      setMessage(error.message || translate('리뷰를 삭제하지 못했어요.', language));
       return false;
     } finally { setSaving(false); }
   }
+
+  const reviewForm = (
+    <form onSubmit={submitReview}>
+            {externalComposer && <h2>{translate(mine ? '리뷰 수정' : '리뷰 작성', language)}</h2>}
+            <ReviewRatingInput value={rating} onChange={setRating} disabled={saving} required />
+            <label>
+              {translate('리뷰 내용 (필수)', language)}
+              <textarea required disabled={saving}
+                value={memo} onChange={event => setMemo(Array.from(event.target.value).slice(0, COMBINATION_REVIEW_LIMIT).join(''))} maxLength={COMBINATION_REVIEW_LIMIT * 2}
+                placeholder={translate('조합의 맛과 먹어본 느낌을 적어주세요.', language)} />
+            </label>
+            <div className="store-review-photo-field">
+              <label>
+                {translate('리뷰 사진 선택', language)}
+                <input ref={photoInput} type="file" accept="image/*" disabled={saving}
+                  onChange={event => {
+                    const file = event.target.files?.[0];
+                    if (file) {
+                      setReviewPhoto(file);
+                      setPhotoAction('');
+                    }
+                  }} />
+              </label>
+              {photoPreview && reviewPhoto ? <>
+                <img src={photoPreview} alt={translate('선택한 리뷰 사진', language)} />
+                <button type="button" disabled={saving} onClick={resetPhotoDraft}>
+                  {translate('사진 제거', language)}
+                </button>
+              </> : <>
+                {mine?.public && mine.photo_url && photoAction !== 'remove' && <PhotoImage
+                  src={mine.photo_url} alt={translate('리뷰 사진', language)} />}
+                <ReviewPhotoOptions review={mine} value={photoAction} onChange={setPhotoAction} disabled={saving} />
+              </>}
+            </div>
+            {externalComposer && message && <p className="store-combination-review-message" role="alert">{message}</p>}
+            <div className="store-combination-review-actions">
+              <span>{Array.from(memo).length} / {COMBINATION_REVIEW_LIMIT}</span>
+              <button type="submit" disabled={!canSubmit}>
+                {translate(saving ? '저장 중…' : mine ? '리뷰 수정' : '리뷰 저장', language)}
+              </button>
+            </div>
+          </form>
+  );
 
   return (
     <section className="store-combination-reviews">
       {expanded && <div className="store-combination-review-body">
         {loading ? <p role="status">{translate('불러오는 중…', language)}</p> : <>
-          {!readOnly && <form onSubmit={submitReview}>
-            <ReviewRatingInput value={rating} onChange={setRating} disabled={saving} />
-            <textarea aria-label={translate('조합의 맛과 먹어본 느낌을 적어주세요.', language)}
-              value={memo} onChange={event => setMemo(Array.from(event.target.value).slice(0, COMBINATION_REVIEW_LIMIT).join(''))} maxLength={COMBINATION_REVIEW_LIMIT * 2}
-              placeholder={translate('조합의 맛과 먹어본 느낌을 적어주세요.', language)} />
-            <div className="store-combination-review-actions">
-              <span>{Array.from(memo).length} / {COMBINATION_REVIEW_LIMIT}</span>
-              <button type="submit" disabled={saving || (hasSession() && !rating && !memo.trim())}>
-                {translate(saving ? '저장 중…' : mine ? '리뷰 수정' : '리뷰 저장', language)}
-              </button>
+          {!readOnly && !hasSession() && <>
+            <h3 className="store-combination-review-title">{translate('리뷰 작성', language)}</h3>
+            <div className="store-combination-review-login">
+              <ReviewLoginButton onClick={() => setLoginOpen(true)} />
+              <span>{translate('후 이용할 수 있어요.', language)}</span>
             </div>
-          </form>}
+          </>}
+          {!readOnly && hasSession() && reviewForm}
+          {externalComposer && !reviewLoadFailed && <PublicReviewOverview key={combinationId} reviews={reviews}
+            rating={publicRating} onRatingChange={setPublicRating} />}
           <div className="store-combination-review-list" aria-live="polite">
-            <h3>{translate('등록된 리뷰', language)} <span>{reviews.length}</span></h3>
+            {!externalComposer && <h3>{translate('등록된 리뷰', language)} {hasSession() && <span>{reviews.length}</span>}</h3>}
             {translatedReviews.status && <p role="status">{translatedReviews.status}</p>}
             {reviewLoadFailed ? <p role="alert">{translate('리뷰를 불러오지 못했어요.', language)}</p>
-              : reviews.length ? reviews.map((review, index) => {
+              : visibleReviews.length ? visibleReviews.map(review => {
               const isMine = review.review_id === mine?.review_id;
               const reviewCard = <article key={review.review_id}>
                 <div className="store-combination-review-author">
-                  <strong translate="no">{review.nickname || translate('익명', language)}{isMine ? ` · ${translate('내 리뷰', language)}` : ''}</strong>
+                  <ProfileAvatar className="store-combination-review-avatar" icon={isMine ? undefined : 'wood-1'} />
+                  <div className="review-author-name-date">
+                    <strong translate="no">{review.nickname || translate('익명', language)}{isMine ? ` · ${translate('내 리뷰', language)}` : ''}</strong>
+                    <ReviewDate createdAt={review.created_at} language={language} />
+                  </div>
                   {!isMine && <button className="store-combination-review-report" type="button"
                     onClick={() => {
                       if (!hasSession()) { setLoginOpen(true); return; }
@@ -195,20 +289,30 @@ export function CombinationReviews({ combinationId, readOnly = false }) {
                     }}>{translate('신고', language)}</button>}
                 </div>
                 <ReviewRatingDisplay value={review.rating} />
-                <p>{translatedReviews.text(reviews[index]?.memo || '')}</p>
+                <p>{translatedReviews.text(review.memo || '')}</p>
+                {review.photo_url && <PhotoImage className="public-review-attachment"
+                  src={review.photo_url} alt={translate('리뷰 사진', language)} loading="lazy" />}
               </article>;
 
               return isMine && !readOnly
                 ? <SwipeToDelete key={review.review_id} enabled={!saving} disabled={saving}
                   actionLabel={translate('삭제', language)} onDelete={deleteReview}>{reviewCard}</SwipeToDelete>
                 : reviewCard;
-            }) : <p>{translate('아직 조합 리뷰가 없습니다.', language)}</p>}
+            }) : <p>{translate(externalComposer && publicRating ? '이 별점의 리뷰가 없어요.' : '등록된 리뷰가 없어요', language)}</p>}
           </div>
         </>}
-        {message && <p className="store-combination-review-message" role="status">{message}</p>}
+        {!externalComposer && message && <p className="store-combination-review-message" role="status">{message}</p>}
       </div>}
+      {externalComposer && (
+        <button ref={composerButtonRef} className="review-open-composer" type="button" disabled={loading}
+          onClick={onOpenComposer}>{translate(mine ? '리뷰 수정' : '리뷰 작성', language)}</button>
+      )}
+      {externalComposer && composerTarget && hasSession() && createPortal(reviewForm, composerTarget)}
       {!readOnly && <LoginConfirmDialog open={loginOpen} onCancel={() => setLoginOpen(false)}
-        onAuthenticated={() => setLoginOpen(false)} showCancel />}
+        onAuthenticated={() => {
+          setLoginOpen(false);
+          refreshReviews().catch(error => setMessage(error.message));
+        }} />}
     </section>
   );
 }
@@ -217,6 +321,9 @@ function ComboRecipe({ recipe, saved = false, saving = false, onToggleSave, init
   const language = useLanguage();
   const [localOpen, setLocalOpen] = useState(initiallyOpen);
   const open = typeof controlledOpen === 'boolean' ? controlledOpen : localOpen;
+  useEffect(() => {
+    if (open) recordRecentCombination(recipe.combination_id);
+  }, [open, recipe.combination_id]);
   const [activeResultSection, setActiveResultSection] = useState('products');
   const name = localized(recipe.name, recipe.name_en);
   const description = localized(recipe.description, recipe.description_en);
@@ -383,15 +490,78 @@ function ComboRecipes({ recipes, empty, savedIds, savingId, onToggleSave, initia
   });
 }
 
+function RecentCombinationStrip({ recipes, onSelect }) {
+  const language = useLanguage();
+  const trackRef = useRef(null);
+  const [edges, setEdges] = useState({ start: true, end: true });
+  const names = useTranslatedContent(recipes.map(recipe => localized(recipe.name, recipe.name_en)));
+  const firstRecipeId = recipes[0]?.combination_id;
+
+  useLayoutEffect(() => {
+    trackRef.current.scrollLeft = 0;
+  }, [firstRecipeId]);
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    function updateEdges() {
+      const start = track.scrollLeft <= 2;
+      const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+      setEdges(previous => previous.start === start && previous.end === end ? previous : { start, end });
+    }
+    const resize = new ResizeObserver(updateEdges);
+    resize.observe(track);
+    track.addEventListener('scroll', updateEdges, { passive: true });
+    updateEdges();
+    return () => {
+      resize.disconnect();
+      track.removeEventListener('scroll', updateEdges);
+    };
+  }, [recipes.length]);
+
+  function move(direction) {
+    const track = trackRef.current;
+    const step = track.firstElementChild.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    track.scrollBy({ left: step * direction, behavior });
+  }
+
+  return <section className="store-recent" aria-labelledby="store-recent-heading">
+    <div className="store-recent-heading">
+      <h2 id="store-recent-heading">{translate('최근 본 꿀조합', language)}</h2>
+      {!(edges.start && edges.end) && <div className="store-recent-arrows">
+        <button type="button" aria-label={translate('이전 조합 보기', language)} aria-controls="store-recent-track"
+          disabled={edges.start} onClick={() => move(-1)}>‹</button>
+        <button type="button" aria-label={translate('다음 조합 보기', language)} aria-controls="store-recent-track"
+          disabled={edges.end} onClick={() => move(1)}>›</button>
+      </div>}
+    </div>
+    <div id="store-recent-track" className="store-recent-track" ref={trackRef}
+      data-swipe-scroll="true" data-swipe-back="off">
+      {recipes.map(recipe => {
+        const name = names.text(localized(recipe.name, recipe.name_en));
+        const sources = [...(Array.isArray(recipe.photos) ? recipe.photos : []), recipe.photo].filter(Boolean);
+        return <button type="button" className="store-recent-card" key={recipe.combination_id}
+          onClick={() => onSelect(recipe.combination_id)}>
+          <span className="store-recent-photo" aria-hidden="true">
+            <PhotoImage sources={sources} alt="" fallbackLabel="◇" loading="lazy" />
+          </span>
+          <span>{name}</span>
+        </button>;
+      })}
+    </div>
+  </section>;
+}
+
 export default function StoreComboPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const language = useLanguage();
   const [params, setParams] = useSearchParams();
   const [photo, setPhoto] = useState(null);
-  const [cameraOpen, setCameraOpen] = useState(false);
+  const cameraInput = useRef(null);
   const [photoUrl, setPhotoUrl] = useState('');
   const [catalog, setCatalog] = useState([]);
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [reviewTargetCombinationId, setReviewTargetCombinationId] = useState(() => String(location.state?.openCombinationId || ''));
   const [category, setCategory] = useState('');
   const [recipeSearch, setRecipeSearch] = useState('');
@@ -406,11 +576,17 @@ export default function StoreComboPage() {
   const [savedCombinations, setSavedCombinations] = useState([]);
   const [savingCombinationId, setSavingCombinationId] = useState('');
   const [loginDialogOpen, setLoginDialogOpen] = useState(false);
-  const sessionVersion = useSyncExternalStore(subscribeSession, getSessionVersion);
   const [recipesLoading, setRecipesLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [photoNotRecognized, setPhotoNotRecognized] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const recent = useRecentCombinations();
+  const [recentSelection, setRecentSelection] = useState(null);
+  const [recentOrder, setRecentOrder] = useState(null);
+  const recentDialogRef = useRef(null);
+  const allCombinationsRef = useRef(null);
+  const pendingBrowseAnchor = useRef(false);
   const comboResultsRef = useRef(null);
   const comboScrollFrameRef = useRef(0);
   const recipeSearchToggleRef = useRef(null);
@@ -427,6 +603,15 @@ export default function StoreComboPage() {
     return recipe ? [recipe] : [];
   });
   const recipeNames = useTranslatedContent(catalog.map(item => localized(item.name, item.name_en)), showAllCombinations);
+  const order = recentOrder?.userId === recent.userId ? recentOrder.ids : [];
+  const recentRecipes = recent.userId && recent.visible
+    ? [...new Set([...recent.ids.filter(id => !order.includes(id)), ...order.filter(id => recent.ids.includes(id))])]
+      .map(id => catalog.find(recipe => String(recipe.combination_id) === id)).filter(Boolean)
+    : [];
+  const recentRecipe = recent.visible && recent.userId && recentSelection?.userId === recent.userId
+    ? catalog.find(recipe => String(recipe.combination_id) === recentSelection.id) : null;
+  const recentRecipeName = recentRecipe ? localized(recentRecipe.name, recentRecipe.name_en) : '';
+  const recentTitle = useTranslatedContent([recentRecipeName], Boolean(recentRecipe));
   const normalizedRecipeSearch = normalizedRecipeText(recipeSearch);
   const filteredRecipes = catalog.filter(item => {
     if (category && item.category !== category) return false;
@@ -449,6 +634,22 @@ export default function StoreComboPage() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [params]);
+
+  useLayoutEffect(() => {
+    if (isPhotoStep || !showAllCombinations || !pendingBrowseAnchor.current) return;
+    const target = allCombinationsRef.current;
+    const main = target?.closest('main');
+    if (!main) return;
+    pendingBrowseAnchor.current = false;
+    const anchor = main.querySelector('.store-recent') ?? target;
+    main.scrollTop += anchor.getBoundingClientRect().top - main.getBoundingClientRect().top - 8;
+  }, [isPhotoStep, showAllCombinations]);
+
+  useLayoutEffect(() => {
+    const dialog = recentDialogRef.current;
+    if (recentRecipe && !dialog.open) dialog.showModal();
+    if (!recentRecipe && dialog.open) dialog.close();
+  }, [recentRecipe]);
 
   useLayoutEffect(() => {
     const anchor = pendingCategoryTabsAnchor.current;
@@ -482,6 +683,7 @@ export default function StoreComboPage() {
         }
       }
       setCatalog(items);
+      if (Array.isArray(rows)) setCatalogLoaded(true);
       const targetId = location.state?.openCombinationId;
       if (targetId == null) return;
       const { openCombinationId: _consumedOpenId, ...remainingState } = location.state || {};
@@ -520,28 +722,24 @@ export default function StoreComboPage() {
   }, [reviewTargetCombinationId, isPhotoStep, showAllCombinations, category, currentRecipePage]);
 
   useEffect(() => {
-    let request;
-    setSavedCombinations([]);
+    let active = true;
     function loadSavedCombinations() {
-      request?.abort();
       if (!hasSession()) { setSavedCombinations([]); return; }
-      request = new AbortController();
-      const { signal } = request;
-      api('/users/me/combinations', { auth: true, sessionGuard: true, signal }).then(items => {
-        if (!signal.aborted && sessionVersion === getSessionVersion()) setSavedCombinations(Array.isArray(items) ? items : []);
-      }).catch(error => {
-        if (!signal.aborted && error.name !== 'AbortError' && error.status !== 401) setNotice(error.message);
-      });
+      api('/users/me/combinations', { auth: true }).then(items => {
+        if (active) setSavedCombinations(Array.isArray(items) ? items : []);
+      }).catch(error => { if (active && error.status !== 401) setNotice(error.message); });
     }
     loadSavedCombinations();
     window.addEventListener('focus', loadSavedCombinations);
     window.addEventListener('storage', loadSavedCombinations);
+    window.addEventListener('kfood:auth-state-change', loadSavedCombinations);
     return () => {
-      request?.abort();
+      active = false;
       window.removeEventListener('focus', loadSavedCombinations);
       window.removeEventListener('storage', loadSavedCombinations);
+      window.removeEventListener('kfood:auth-state-change', loadSavedCombinations);
     };
-  }, [sessionVersion]);
+  }, []);
 
   useEffect(() => {
     if (!photo || !isPhotoStep) return;
@@ -552,7 +750,11 @@ export default function StoreComboPage() {
     body.append('source', 'database');
     setBusy(true);
     api('/convenience/search', { method: 'POST', body }).then(result => {
-      if (active) { setCandidates(result.candidates); setNotice(result.notice); }
+      if (!active) return;
+      const matches = result.candidates || [];
+      setCandidates(matches);
+      setPhotoNotRecognized(matches.length === 0);
+      setNotice(matches.length ? result.notice : '');
     }).catch(error => { if (active) setNotice(error.message); })
       .finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
@@ -573,12 +775,16 @@ export default function StoreComboPage() {
   function selectPhoto(event) {
     const file = event instanceof File ? event : event.target.files?.[0];
     if (!file) return;
-    if (!(event instanceof File)) event.target.value = '';
+    if (!(event instanceof File)) {
+      event.target.value = '';
+      if (cameraInput.current) cameraInput.current.value = '';
+    }
     if (!file.type.startsWith('image/')) {
       setNotice('이미지 파일을 선택해 주세요.');
       return;
     }
     setNotice('');
+    setPhotoNotRecognized(false);
     setCandidates([]);
     setProduct('');
     setPhoto(file);
@@ -592,20 +798,17 @@ export default function StoreComboPage() {
     setNotice('');
     try {
       if (savedCombinationIds.has(id)) {
-        await api(`/users/me/combinations/${id}`, { auth: true, sessionGuard: true, method: 'DELETE' });
-        if (sessionVersion !== getSessionVersion()) return;
+        await api(`/users/me/combinations/${id}`, { auth: true, method: 'DELETE' });
         setSavedCombinations(items => items.filter(item => String(item.combination_id) !== id));
         setNotice(translate('조합 저장을 해제했어요.', language));
       } else {
-        await api(`/users/me/combinations/${id}`, { auth: true, sessionGuard: true, method: 'PUT' });
-        if (sessionVersion !== getSessionVersion()) return;
-        const items = await api('/users/me/combinations', { auth: true, sessionGuard: true });
-        if (sessionVersion !== getSessionVersion()) return;
+        await api(`/users/me/combinations/${id}`, { auth: true, method: 'PUT' });
+        const items = await api('/users/me/combinations', { auth: true });
         setSavedCombinations(Array.isArray(items) ? items : []);
         setNotice(translate('조합을 저장했어요.', language));
       }
     } catch (error) {
-      if (sessionVersion === getSessionVersion()) setNotice(error.message || translate('조합을 저장하지 못했어요.', language));
+      setNotice(error.message || translate('조합을 저장하지 못했어요.', language));
     } finally { setSavingCombinationId(''); }
   }
 
@@ -647,25 +850,45 @@ export default function StoreComboPage() {
     setProduct('');
     setBusy(false);
     setNotice('');
+    setPhotoNotRecognized(false);
     setParams({ step: 'photo' }, { state: { fromStoreOverview: true } });
+  }
+
+  function showAllFromPhoto() {
+    pendingBrowseAnchor.current = true;
+    setNotice('');
+    setShowTodayRecommendation(false);
+    setShowAllCombinations(true);
+    resetRecipeFilters();
+    setParams({}, { replace: true });
+  }
+
+  function resetRecipeFilters() {
+    setCategory('');
+    setRecipeSearch('');
+    setRecipeSearchOpen(false);
+    setRecipePage(1);
+    setRecipePageInput('1');
+  }
+
+  function openRecentRecipe(id) {
+    setRecentOrder({ userId: recent.userId, ids: recentRecipes.map(recipe => String(recipe.combination_id)) });
+    setRecentSelection({ userId: recent.userId, id: String(id) });
   }
 
   function goBack() {
     if (location.state?.returnTo) {
       navigate(location.state.returnTo, { state: location.state.returnState, replace: true });
-    } else if (!isPhotoStep) {
-      navigate('/?return=home');
-    } else if (location.state?.fromStoreOverview) {
-      navigate(-1);
     } else {
-      setParams({}, { replace: true });
+      navigate('/store-combos', { replace: true });
     }
   }
 
   return (
-    <div className="app-shell challenge-page store-combo-screen store-combo-detail">
+    <CommonDesignLayout className="app-shell is-light-menu challenge-page store-combo-screen store-combo-detail">
       <AppHeader
         onBack={goBack}
+        showBack={isPhotoStep}
         
         brandLabel="Dishcovery"
         showCategoryMenu={false}
@@ -674,7 +897,7 @@ export default function StoreComboPage() {
       <main className={isPhotoStep ? 'store-photo-main challenge-capture' : 'store-detail-main challenge-empty'}>
         {isPhotoStep ? (
           <section className="store-photo-step">
-            <h1>사진으로 제품 확인하기</h1>
+            <h1>{translate('사진으로 제품 확인하기', language)}</h1>
             <div className="store-combo-panel store-photo-frame">
               <div className="store-combo-photo">
                 {photoUrl ? <img src={photoUrl} alt="선택한 상품 사진" /> : (
@@ -689,11 +912,12 @@ export default function StoreComboPage() {
                 <span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="15" cy="8" r="1"/><path d="m3 16 5-5 10 10"/></svg> {translate('갤러리', language)}</span>
                 <input type="file" accept="image/*" onChange={selectPhoto} />
               </label>
-              <button type="button" className="store-combo-action store-photo-capture" onClick={() => setCameraOpen(true)}>
+              <DeviceCameraInput inputRef={cameraInput} onPhoto={selectPhoto} />
+              <button type="button" className="store-combo-action store-photo-capture" onClick={() => cameraInput.current?.click()}>
                 <span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="3"/></svg> {translate('촬영', language)}</span>
               </button>
             </div>
-            {busy && <p role="status">사진을 확인하고 있어요.</p>}
+            {busy && <p role="status">{translate('사진을 확인하고 있어요.', language)}</p>}
             {candidates.length > 0 && <div className="store-product-matches" role="group" aria-label={translate('사진 검색 결과', language)}>
               {candidates.map(item => {
                 const itemPhotoSources = recipeProductPhotos(item);
@@ -709,8 +933,16 @@ export default function StoreComboPage() {
               })}
             </div>}
             <section ref={comboResultsRef} className="store-selected-product-results" aria-label={translate('선택한 상품의 조합', language)}>
-              <h2>{productTranslations.text('조합 결과')}</h2>
+              <div className="store-combo-results-heading">
+                <h2>{productTranslations.text('조합 결과')}</h2>
+                {photo && <button type="button" className="store-browse-all" onClick={showAllFromPhoto}>
+                  {translate('전체 꿀조합 보기', language)} <span aria-hidden="true">›</span>
+                </button>}
+              </div>
               <div className="store-product-combo-results" aria-live="polite" aria-busy={recipesLoading}>
+                {photoNotRecognized && <p className="store-photo-no-match" role="status">
+                  {translate('사진 속 상품을 확인하지 못했어요. 갤러리에서 다른 사진을 올리거나 전체 꿀조합을 둘러보세요.', language)}
+                </p>}
                 {selectedProduct && (recipesLoading
                   ? <p role="status">{translate('조합을 불러오는 중이에요.', language)}</p>
                   : <ComboRecipes recipes={recipes} empty="이 상품의 등록된 꿀조합이 없습니다."
@@ -724,7 +956,7 @@ export default function StoreComboPage() {
           <div className="store-overview challenge-overview-sheet">
             <header className="store-page-heading challenge-intro">
               <div className="heading-help-row store-combo-heading-help">
-                <h1>편의점 꿀조합</h1>
+                <h1>{translate('편의점 꿀조합', language)}</h1>
                 <button type="button" className="heading-help-trigger store-combo-warning-trigger"
                   aria-label={translate('이용 시 유의사항', language)} aria-describedby="storeComboIntroHelp">!!</button>
                 <span className="heading-help-tooltip store-combo-warning-tooltip" id="storeComboIntroHelp" role="tooltip">
@@ -746,6 +978,7 @@ export default function StoreComboPage() {
               </span>
               <span className="store-overview-feature-arrow" aria-hidden="true">›</span>
             </button>
+            {recentRecipes.length > 0 && <RecentCombinationStrip key={recent.userId} recipes={recentRecipes} onSelect={openRecentRecipe} />}
             <section className="store-overview-recommendation-section">
               <button className="store-overview-feature-card" type="button"
                 aria-expanded={showTodayRecommendation}
@@ -766,15 +999,11 @@ export default function StoreComboPage() {
                   savingId={savingCombinationId} onToggleSave={toggleSavedCombination}
                   />
               </div>}
-              <button className="store-overview-feature-card" type="button"
+              <button className="store-overview-feature-card" type="button" ref={allCombinationsRef}
                 aria-expanded={showAllCombinations}
                 onClick={() => {
                   setShowAllCombinations(open => !open);
-                  setCategory('');
-                  setRecipeSearch('');
-                  setRecipeSearchOpen(false);
-                  setRecipePage(1);
-                  setRecipePageInput('1');
+                  resetRecipeFilters();
                 }}>
                 <span className="store-overview-feature-icon store-overview-feature-icon--all" aria-hidden="true">
                   <svg viewBox="0 0 48 48" focusable="false">
@@ -784,8 +1013,11 @@ export default function StoreComboPage() {
                     <path d="M18 13h21M18 24h21M18 35h21" />
                   </svg>
                 </span>
-                <span className="store-overview-feature-copy">
+                <span className="store-overview-feature-copy store-overview-all-copy">
                   <strong>{translate('전체 꿀조합', language)}</strong>
+                  {catalogLoaded && <span className="store-overview-combination-count">
+                    {translate('총 {count}개', language).replace('{count}', new Intl.NumberFormat(language).format(catalog.length))}
+                  </span>}
                 </span>
                 <span className="store-overview-feature-arrow" aria-hidden="true">{showAllCombinations ? '⌄' : '›'}</span>
               </button>
@@ -821,12 +1053,19 @@ export default function StoreComboPage() {
                     </svg>
                   </button>
                 </div>
-                {recipeSearchOpen && <div className="store-recipe-searchbox" role="search" data-swipe-scroll="true">
+                {recipeSearchOpen && <form className="store-recipe-searchbox" role="search" data-swipe-scroll="true"
+                  onSubmit={event => {
+                    event.preventDefault();
+                    setRecipeSearch(value => value.trim());
+                    setRecipePage(1);
+                    setRecipePageInput('1');
+                    event.currentTarget.querySelector('input')?.blur();
+                  }}>
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <circle cx="10.8" cy="10.8" r="6.3" />
                     <path d="m15.5 15.5 4.2 4.2" />
                   </svg>
-                  <input type="search" value={recipeSearch}
+                  <input type="search" value={recipeSearch} enterKeyHint="search"
                     placeholder={translate('조합 이름 검색', language)}
                     aria-label={translate('조합 이름 검색', language)}
                     autoFocus
@@ -854,7 +1093,14 @@ export default function StoreComboPage() {
                       <path d="m6 6 12 12M18 6 6 18" />
                     </svg>
                   </button>}
-                </div>}
+                  <button type="submit" className="store-recipe-search-submit"
+                    aria-label={translate('검색', language)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <circle cx="10.8" cy="10.8" r="6.3" />
+                      <path d="m15.5 15.5 4.2 4.2" />
+                    </svg>
+                  </button>
+                </form>}
                 <ComboRecipes key={`${category}:${recipeSearch}:${recipePage}`} recipes={visibleRecipes}
                   empty={normalizedRecipeSearch ? translate('검색 결과가 없습니다.', language) : '등록된 꿀조합 정보가 없습니다.'} savedIds={savedCombinationIds}
                   savingId={savingCombinationId} onToggleSave={toggleSavedCombination}
@@ -887,23 +1133,32 @@ export default function StoreComboPage() {
         )}
       </main>
 
-      <BottomNavigation />
+      <SharedNavigationSlot />
       <FloatingScrollButton />
 
       <ProfileSidebar onOpen={() => setSidebarOpen(true)}
           isOpen={sidebarOpen}
-          isLoggedIn={sessionStorage.getItem('kfoodLoggedIn') === 'true'}
+          isLoggedIn={hasSession()}
           onClose={() => setSidebarOpen(false)}
           onMessage={setNotice}
         />
-      <LiveCameraCapture
-        open={cameraOpen}
-        onClose={() => setCameraOpen(false)}
-        onCapture={selectPhoto}
-      />
+      <dialog className="store-recent-dialog" ref={recentDialogRef} aria-labelledby="store-recent-dialog-title"
+        onClose={() => setRecentSelection(null)}>
+        {recentRecipe && <>
+          <header className="store-recent-dialog-heading">
+            <h2 id="store-recent-dialog-title">{recentTitle.text(recentRecipeName)}</h2>
+            <button type="button" onClick={() => recentDialogRef.current.close()} aria-label={translate('닫기', language)}>×</button>
+          </header>
+          <div className="store-home-recommendations">
+            <ComboRecipe key={recentRecipe.combination_id} recipe={recentRecipe} controlledOpen
+              saved={savedCombinationIds.has(String(recentRecipe.combination_id))}
+              saving={savingCombinationId === String(recentRecipe.combination_id)} onToggleSave={toggleSavedCombination} />
+          </div>
+        </>}
+      </dialog>
       {notice && !isPhotoStep && <div className="toast show" role="status">{notice}</div>}
-      <LoginConfirmDialog open={loginDialogOpen} onCancel={() => setLoginDialogOpen(false)} onAuthenticated={() => setLoginDialogOpen(false)} showCancel />
-    </div>
+      <LoginConfirmDialog open={loginDialogOpen} onCancel={() => setLoginDialogOpen(false)} />
+    </CommonDesignLayout>
   );
 }
 

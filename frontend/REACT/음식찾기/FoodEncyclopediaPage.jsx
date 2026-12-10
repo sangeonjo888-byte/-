@@ -1,13 +1,14 @@
+import CommonDesignLayout from '../공통/CommonDesignLayout.jsx';
 import { useTranslatedContent } from '../공통/i18n/content.js';
 import { HanjiCard } from '../공통/HanjiControls.jsx';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import FloatingScrollButton from '../공통/FloatingScrollButton.jsx';
 import BottomNavigation from '../공통/BottomNavigation.jsx';
 import ProfileSidebar from '../공통/ProfileSidebar.jsx';
 import FoodRecordActions from '../공통/FoodRecordActions.jsx';
 import FoodReviews from '../공통/FoodReviews.jsx';
-import { getSessionVersion, hasSession, loadFood, subscribeSession } from '../../JS/공통/backendApi.js';
+import { hasSession, loadFood } from '../../JS/공통/backendApi.js';
 import { translate, useLanguage } from '../공통/i18n/language.js';
 import { readSavedRecords, removeFoodRecord, saveFoodRecord } from '../../JS/공통/foodRecords.js';
 import { getFoodCategoryName } from '../../JS/음식 도감/foodCatalog.js';
@@ -15,7 +16,6 @@ import AppHeader from '../공통/AppHeader.jsx';
 import LoginConfirmDialog from '../공통/LoginConfirmDialog.jsx';
 import FoodImage, { prepareFoodPhoto } from '../공통/FoodImage.jsx';
 import '../../CSS/음식찾기/food-finder.css';
-import '../../CSS/음식도감/encyclopedia.css';
 
 function readSelectedFood() {
   try {
@@ -37,10 +37,13 @@ function EmptyDetailMessage({ children }) {
   return <p className="result-empty-message" role="status">{children}</p>;
 }
 
-function EmptyFoodDetailTemplate({ onRecord, onOpenInterestList, savedAction, backButton, language }) {
+function GuestFoodReviewNotice() {
+  return <FoodReviews readOnly />;
+}
+
+function EmptyFoodDetailTemplate({ isLoggedIn, onRecord, savedAction, onOpenInterestList, language }) {
   return (
     <HanjiCard as="article" className="encyclopedia-detail panel encyclopedia-detail-empty" aria-label={translate('음식 상세 화면 틀', language)}>
-      {backButton}
       <div className="encyclopedia-hero">
         <figure className="encyclopedia-photo">
           <div className="encyclopedia-empty-image" role="status">{translate('음식 사진이 등록되면 표시됩니다.', language)}</div>
@@ -50,7 +53,7 @@ function EmptyFoodDetailTemplate({ onRecord, onOpenInterestList, savedAction, ba
           <p role="status">{translate('음식 정보가 등록되면 이곳에 표시됩니다.', language)}</p>
         </div>
       </div>
-      <section className="record-section">
+      {isLoggedIn ? <section className="record-section">
         <h3>{translate('나의 음식 기록', language)}</h3>
         <p>{translate('이 음식에 대한 나의 관심과 경험을 기록해 보세요.', language)}</p>
         <div className="record-actions">
@@ -62,12 +65,12 @@ function EmptyFoodDetailTemplate({ onRecord, onOpenInterestList, savedAction, ba
               aria-pressed={savedAction === action}
               onClick={() => onRecord(action)}
             >
-              {['♡', '⊙'][index]} {translate(action, language)}
+              {['♡', '⊙'][index]} {action}
             </button>
           ))}
         </div>
         <FoodRecordActions food={null} showReviews={false} onOpenInterestList={onOpenInterestList} />
-      </section>
+      </section> : <div className="record-section food-review-entry"><GuestFoodReviewNotice /></div>}
     </HanjiCard>
   );
 }
@@ -81,7 +84,7 @@ export default function FoodEncyclopediaPage() {
   const food = details?.id === summary?.id && details ? details : summary;
   const catalogPhoto = location.state?.catalogPhoto;
   const fromCatalog = typeof catalogPhoto === 'string';
-  const nextPhoto = fromCatalog ? (summary?.catalogCutout || food?.image) : '';
+  const nextPhoto = fromCatalog ? food?.image : '';
   const [preparedPhoto, setPreparedPhoto] = useState(null);
   const displayedPhoto = preparedPhoto?.locationKey === location.key ? preparedPhoto.src : catalogPhoto;
   useEffect(() => {
@@ -115,10 +118,16 @@ export default function FoodEncyclopediaPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loginRequest, setLoginRequest] = useState(null);
   const [savedAction, setSavedAction] = useState('');
-  const pendingFoodRecords = useRef(new Set());
   const [toast, setToast] = useState('');
-  const sessionVersion = useSyncExternalStore(subscribeSession, getSessionVersion);
-  const isLoggedIn = hasSession();
+  const [isLoggedIn, setIsLoggedIn] = useState(hasSession);
+
+  useEffect(() => {
+    function syncLogin() {
+      setIsLoggedIn(hasSession());
+    }
+    window.addEventListener('kfood:auth-state-change', syncLogin);
+    return () => window.removeEventListener('kfood:auth-state-change', syncLogin);
+  }, []);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -132,17 +141,22 @@ export default function FoodEncyclopediaPage() {
       return undefined;
     }
     let active = true;
-    setSavedAction('');
     readSavedRecords().then(records => {
-      if (!active || getSessionVersion() !== sessionVersion) return;
+      if (!active) return;
       const record = records.find(item => String(item.foodId) === String(food.id));
       setSavedAction(record?.action || '');
-    }).catch(() => {});
+    }).catch(() => { if (active) setSavedAction(''); });
     return () => { active = false; };
-  }, [food?.id, isLoggedIn, sessionVersion]);
+  }, [food?.id, isLoggedIn]);
 
   function goBackToPreviousScreen() {
     sessionStorage.removeItem('kfoodEncyclopediaSelectedFood');
+
+    // 기존 목록 방문 기록으로 돌아가야 목록의 스크롤 위치를 복원할 수 있습니다.
+    if (location.state?.returnToCatalogList && Number(window.history.state?.idx) > 0) {
+      navigate(-1);
+      return;
+    }
 
     if (location.state?.returnTo) {
       navigate(location.state.returnTo, {
@@ -151,13 +165,7 @@ export default function FoodEncyclopediaPage() {
       });
       return;
     }
-
-    if (location.key !== 'default' && Number(window.history.state?.idx) > 0) {
-      navigate(-1);
-      return;
-    }
-
-    navigate(fromCatalog ? '/encyclopedia' : '/?openSearch=1');
+    navigate('/encyclopedia', { replace: true });
   }
 
   async function recordFood(action) {
@@ -171,67 +179,49 @@ export default function FoodEncyclopediaPage() {
       return;
     }
 
-    const removing = savedAction === action;
-    const requestKey = JSON.stringify([sessionVersion, food.id, action, removing]);
-    const pending = pendingFoodRecords.current;
-    if (pending.has(requestKey)) return;
-    pending.add(requestKey);
     try {
       const record = { foodId: food.id, foodName: food.name, category: getFoodCategoryName(food.category), action, savedAt: new Date().toISOString() };
-      if (removing) {
+      if (savedAction === action) {
         await removeFoodRecord(record);
-        if (getSessionVersion() !== sessionVersion) return;
         setSavedAction('');
         setToast(action + ' 기록을 해제했어요.');
       } else {
         await saveFoodRecord(record);
-        if (getSessionVersion() !== sessionVersion) return;
         setSavedAction(action);
         setToast(action + ' 기록을 저장했어요.');
       }
-    } catch (error) {
-      if (getSessionVersion() === sessionVersion && error.name !== 'AbortError') {
-        setToast('기록을 저장하지 못했어요. 서버 연결을 확인한 뒤 다시 시도해 주세요.');
-      }
-    } finally {
-      pending.delete(requestKey);
+    } catch {
+      setToast('기록을 저장하지 못했어요. 서버 연결을 확인한 뒤 다시 시도해 주세요.');
     }
   }
 
   function openInterestList() {
-    if (hasSession()) navigate('/profile');
+    if (isLoggedIn && hasSession()) setSidebarOpen(true);
     else setLoginRequest('interest');
   }
 
-  function finishLogin() {
+  function finishRecordAreaLogin() {
+    if (loginRequest === 'interest') setSidebarOpen(true);
     setLoginRequest(null);
-    if (loginRequest === 'interest') openInterestList();
   }
 
-  const backButton = !fromCatalog && (
-    <button type="button" className="encyclopedia-back-button" onClick={goBackToPreviousScreen}>
-      <span aria-hidden="true">←</span>{translate('이전 화면으로 돌아가기', language)}
-    </button>
-  );
-
   return (
-    <div className="app-shell finder-shell encyclopedia-shell">
+    <CommonDesignLayout className="app-shell is-light-menu finder-shell encyclopedia-shell">
       <AppHeader
         onBack={goBackToPreviousScreen}
-        backLabel={fromCatalog ? translate('뒤로 가기', language) : undefined}
+
       />
 
       <main className="finder-main encyclopedia-main">
         {food ? (
           <HanjiCard as="article" className="encyclopedia-detail panel">
-            {backButton}
             <div className="encyclopedia-hero">
               <figure className="encyclopedia-photo">
                 {food
                   ? <FoodImage
                       food={food}
                       src={displayedPhoto}
-                      alt={displayFoodName || translate('음식 사진', language)}
+                      alt={displayFoodName || '음식 사진'}
                       fallbackLabel={displayFoodName || foodNameSource}
                     />
                   : <div className="encyclopedia-empty-image" role="status">{translate('음식 사진이 등록되면 표시됩니다.', language)}</div>}
@@ -261,12 +251,13 @@ export default function FoodEncyclopediaPage() {
                     aria-pressed={savedAction === action}
                     onClick={() => recordFood(action)}
                   >
-                    {['♡', '⊙'][index]} {translate(action, language)}
+                    {['♡', '⊙'][index]} {action}
                   </button>
                 ))}
               </div>
               <FoodRecordActions food={food} showReviews={false} onOpenInterestList={openInterestList} />
-              <FoodReviews food={food} onLoginRequired={() => setLoginRequest('review')} requireLoginForRating paginateLocally focusComposer={Boolean(location.state?.focusReviewComposer)} />
+              <FoodReviews food={food} foodName={displayFoodName} drawerComposer readOnly={!isLoggedIn}
+                focusComposer={Boolean(location.state?.focusReviewComposer)} />
             </section>
 
             {translated.status && <p role="status">{translated.status}</p>}
@@ -276,7 +267,7 @@ export default function FoodEncyclopediaPage() {
             )}
 
           </HanjiCard>
-        ) : <EmptyFoodDetailTemplate onRecord={recordFood} onOpenInterestList={openInterestList} savedAction={savedAction} backButton={backButton} language={language} />}
+        ) : <EmptyFoodDetailTemplate isLoggedIn={isLoggedIn} onRecord={recordFood} savedAction={savedAction} onOpenInterestList={openInterestList} language={language} />}
       </main>
 
       <BottomNavigation className="finder-nav" />
@@ -291,11 +282,9 @@ export default function FoodEncyclopediaPage() {
       {toast && <div className="toast show" role="status">{toast}</div>}
       <LoginConfirmDialog
         open={loginRequest !== null}
-        initialStep="login"
-        showCancel
-        onAuthenticated={finishLogin}
+        onAuthenticated={finishRecordAreaLogin}
         onCancel={() => setLoginRequest(null)}
       />
-    </div>
+    </CommonDesignLayout>
   );
 }

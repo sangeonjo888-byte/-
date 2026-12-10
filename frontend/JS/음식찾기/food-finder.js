@@ -300,16 +300,6 @@ function goBackOneScreen() {
     return;
   }
 
-  const previousPage = document.referrer ? new URL(document.referrer) : null;
-  const canReturnWithinProject = previousPage
-    && previousPage.origin === window.location.origin
-    && previousPage.pathname.includes('/HTML/');
-
-  if (canReturnWithinProject) {
-    window.history.back();
-    return;
-  }
-
   window.location.href = '../로딩_시작_홈/index.html?return=home';
 }
 

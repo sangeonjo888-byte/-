@@ -1,5 +1,9 @@
 from datetime import datetime
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict
+
+FoodCategory = Literal['rice', 'noodles', 'stew', 'street', 'grill', 'other']
 
 
 class FoodOut(BaseModel):
@@ -9,7 +13,7 @@ class FoodOut(BaseModel):
     name_en: str
     description_ko: str
     description_en: str
-    category: str
+    category: FoodCategory
     spice_level: int | None
     eating_guide_ko: str
     eating_guide_en: str

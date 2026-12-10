@@ -3,8 +3,8 @@ from uuid import uuid4
 from .config import settings
 from .images import MAX_BYTES, sanitize_image
 
-def save_photo(upload):
-    try: raw = sanitize_image(upload.file.read(MAX_BYTES+1))
+def save_photo(upload, *, white_background=False):
+    try: raw = sanitize_image(upload.file.read(MAX_BYTES+1), white_background=white_background)
     finally: upload.file.close()
     folder = Path(settings.storage_dir) / 'private'
     folder.mkdir(parents=True, exist_ok=True)

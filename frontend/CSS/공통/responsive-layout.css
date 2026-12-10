@@ -5,8 +5,12 @@
   --app-safe-left: env(safe-area-inset-left, 0px);
   --app-safe-right: env(safe-area-inset-right, 0px);
   --app-safe-inline: max(var(--app-safe-left), var(--app-safe-right));
-  --app-frame-center: calc(50% + (var(--app-safe-left) - var(--app-safe-right)) / 2);
-  --app-frame-width: min(calc(100% - var(--app-safe-left) - var(--app-safe-right)), var(--app-frame-max, 430px));
+  --app-frame-center: 50%;
+  --app-frame-width: min(calc(100vw - var(--app-safe-left) - var(--app-safe-right)), var(--app-frame-max, 430px), calc(100dvh * 9 / 16));
+  --app-frame-height: calc(var(--app-frame-width) * 16 / 9);
+  --app-page-gutter: clamp(12px, calc(var(--app-frame-width) * .045), 18px);
+  --app-section-gap: clamp(8px, calc(var(--app-frame-height) * .018), 14px);
+  --app-bottom-nav-height: clamp(60px, calc(var(--app-frame-height) * .095), 67px);
   --app-bottom-nav-space: calc(var(--app-bottom-nav-height, 67px) + var(--app-safe-bottom));
   --app-control-gutter: clamp(12px, 4vw, 20px);
 }
@@ -42,19 +46,41 @@ body > #root {
   min-height: 100dvh;
   padding-left: var(--app-safe-left);
   padding-right: var(--app-safe-right);
+  align-items: center;
 }
 
+/* 상단·하단 고정 요소도 브라우저가 아닌 앱 프레임을 기준으로 배치합니다. */
 #root .app-shell {
+  --app-frame-max: var(--app-frame-width);
+  --app-side-space: var(--app-page-gutter);
   box-sizing: border-box;
-  width: min(100%, var(--app-frame-max, 430px));
+  width: var(--app-frame-width);
   max-width: 100%;
   min-width: 0;
-  min-height: 100svh;
-  min-height: 100dvh;
-  height: 100svh;
-  height: 100dvh;
-  max-height: none;
-  flex: 0 1 var(--app-frame-max, 430px);
+  min-height: 0;
+  height: var(--app-frame-height);
+  max-height: var(--app-frame-height);
+  flex: 0 1 var(--app-frame-width);
+  align-self: center;
+  contain: layout;
+}
+
+#root .app-shell:has(> .kf-entry--welcome) {
+  height: var(--app-frame-height) !important;
+  min-height: 0;
+}
+
+#root .app-shell:has(> .app-header) {
+  --app-wood-art-height: clamp(82px, calc(var(--app-frame-height) * .15), 148px);
+}
+
+#root .app-shell.is-home:has(> .app-header) > .status-bar {
+  left: 8px;
+}
+
+#root .app-shell .account-drawer.account-drawer--reference {
+  right: 0;
+  width: min(calc(var(--app-frame-width) * .68), 292px);
 }
 
 /* Let flex/grid descendants use the actual available content width. */
@@ -173,8 +199,8 @@ body:has(#root .app-shell.is-home) > #root {
 
 .app-shell :where(.header-language-menu, .language-options, .category-menu-drawer,
   [role="dialog"], dialog, .account-drawer) {
-  max-inline-size: calc(100vw - 2 * max(8px, var(--app-safe-inline, 0px)));
-  max-block-size: calc(100dvh - var(--app-safe-top) - var(--app-safe-bottom) - 16px);
+  max-inline-size: calc(var(--app-frame-width) - 2 * max(8px, var(--app-safe-inline, 0px)));
+  max-block-size: calc(var(--app-frame-height) - var(--app-safe-top) - var(--app-safe-bottom) - 16px);
 }
 
 @media (max-width: 429px) {

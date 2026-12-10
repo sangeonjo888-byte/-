@@ -13,6 +13,7 @@ export default function AppSelect({
   showChevron = true,
   placement = 'auto',
   menuWidth,
+  menuMaxHeight,
 }) {
   const id = useId();
   const rootRef = useRef(null);
@@ -25,20 +26,26 @@ export default function AppSelect({
   const selectedOption = options[selectedIndex];
 
   function measureMenu() {
-    const rect = triggerRef.current?.getBoundingClientRect();
+    const trigger = triggerRef.current;
+    const rect = trigger?.getBoundingClientRect();
     if (!rect) return;
-    const maxHeight = Math.min(280, Math.round(window.innerHeight * 0.42));
+    const frame = trigger.closest('.app-shell')?.getBoundingClientRect();
+    const topEdge = Math.max(0, frame?.top ?? 0);
+    const bottomEdge = Math.min(window.innerHeight, frame?.bottom ?? window.innerHeight);
+    const leftEdge = Math.max(0, frame?.left ?? 0);
+    const rightEdge = Math.min(window.innerWidth, frame?.right ?? window.innerWidth);
+    const maxHeight = menuMaxHeight ?? Math.min(280, Math.round(window.innerHeight * 0.42));
     const estimatedHeight = Math.min(maxHeight, Math.max(42, options.length * 42 + 10));
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const spaceAbove = rect.top;
+    const spaceBelow = bottomEdge - rect.bottom;
+    const spaceAbove = rect.top - topEdge;
     const opensUp = placement === 'top' || (placement === 'auto' && spaceBelow < estimatedHeight + 12 && spaceAbove > spaceBelow);
     const requestedWidth = typeof menuWidth === 'number' ? menuWidth : rect.width;
-    const width = Math.min(requestedWidth, window.innerWidth - 16);
-    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+    const width = Math.min(requestedWidth, rightEdge - leftEdge - 16);
+    const left = Math.max(leftEdge + 8, Math.min(rect.left, rightEdge - width - 8));
     setPosition({
       left,
       width,
-      maxHeight: Math.max(100, Math.min(maxHeight, opensUp ? spaceAbove - 12 : spaceBelow - 12)),
+      maxHeight: Math.max(0, Math.min(maxHeight, (opensUp ? spaceAbove : spaceBelow) - 12)),
       ...(opensUp
         ? { bottom: window.innerHeight - rect.top + 5 }
         : { top: rect.bottom + 5 }),
@@ -161,7 +168,7 @@ export default function AppSelect({
             );
           })}
         </div>,
-        document.body
+        triggerRef.current?.closest('dialog[open]') || document.body
       )}
     </div>
   );

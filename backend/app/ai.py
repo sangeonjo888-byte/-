@@ -5,7 +5,8 @@ from io import BytesIO
 import logging
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from threading import RLock
+from threading import Lock, RLock, Thread
+from zipfile import BadZipFile
 import numpy as np
 from PIL import Image, ImageFilter, ImageOps
 from .config import settings
@@ -17,6 +18,7 @@ from .food_prototypes import add_prototype_scores, load_food_prototypes
 
 lock=RLock()
 logger = logging.getLogger(__name__)
+reference_warmup_lock = Lock()
 
 def encoder_classes(encoder):
     from transformers import CLIPModel, CLIPProcessor, SiglipModel, SiglipProcessor
@@ -30,7 +32,8 @@ def load_encoder_model(encoder, model_class, model_id, **options):
     if encoder == 'clip' and model_id == 'openai/clip-vit-base-patch32':
         from huggingface_hub import hf_hub_download
 
-        # 기본 설정과 변환된 가중치는 서로 다른 캐시 리비전에 있습니다.
+        # 공개 기본 설정과 변환된 가중치를 각각 캐시에서 찾습니다.
+        # 가중치 리비전을 고정해 오프라인 분석에서 온라인 변환 조회가 발생하지 않게 합니다.
         config = model_class.config_class.from_pretrained(model_id, **options)
         weights = hf_hub_download(
             model_id, 'model.safetensors', revision='c237dc49a33fc61debc9276459120b7eac67e7ef', **options,
@@ -66,7 +69,8 @@ def model_pair(encoder):
                                    local_files_only=True)
         return model,processor
     except Exception as error:
-        logger.warning('analysis_model_unavailable encoder=%s error=%s', encoder, type(error).__name__)
+        logger.warning('analysis_model_unavailable encoder=%s error=%s detail=%s',
+                       encoder, type(error).__name__, error, exc_info=True)
         raise InputError(503,'MODEL_UNAVAILABLE','로컬 AI 모델을 준비 중입니다. 모델 다운로드 상태를 확인하세요.') from None
 
 def normalized(tensor):
@@ -76,15 +80,16 @@ def normalized(tensor):
 @lru_cache(maxsize=16)
 def text_vectors(labels: tuple[str,...], encoder='clip'):
     import torch
+    batches = []
     with lock,torch.inference_mode():
         model,processor=model_pair(encoder)
-        batches = []
-        for start in range(0, len(labels), 32):
+    for start in range(0, len(labels), 32):
+        with lock,torch.inference_mode():
             values = processor(text=list(labels[start:start+32]), return_tensors='pt',
                                padding='max_length' if encoder=='siglip' else True, truncation=True,
                                max_length=model.config.text_config.max_position_embeddings)
             batches.append(normalized(model.get_text_features(**values)))
-        return np.concatenate(batches)
+    return np.concatenate(batches)
 
 def image_vector(raw: bytes, encoder='clip'):
     import torch
@@ -132,24 +137,46 @@ def embed_food_images(photos, encoder):
 def file_vector(path: str, encoder='clip'): return image_vector(Path(path).read_bytes(), encoder)
 
 
-@lru_cache(maxsize=2)
-def food_photo_index(entries, encoder, preprocess):
-    """음식별 대표 사진을 모델에 일괄 입력하고 이후 검색에서 재사용합니다."""
+def photo_index_signature(entries, encoder, preprocess):
     model_id = settings.ai_siglip_model if encoder == 'siglip' else settings.ai_model
-    signature = sha256(repr(('food-photo-v1', model_id, entries, preprocess)).encode('utf-8')).hexdigest()
-    cache = Path(settings.ai_cache_dir) / 'food-photo-index.npz'
+    return sha256(repr(('food-photo-v1', model_id, entries, preprocess)).encode('utf-8')).hexdigest()
+
+
+def ready_photo_index(entries, encoder, preprocess):
+    signature = photo_index_signature(entries, encoder, preprocess)
+    return read_vector_index('food-photo-index.npz', signature, len(entries))
+
+
+def read_vector_index(filename, signature, expected_count):
+    cache = Path(settings.ai_cache_dir) / filename
     try:
         with np.load(cache, allow_pickle=False) as saved:
             vectors = saved['vectors']
-            if saved['signature'].item() == signature and vectors.ndim == 2 and len(vectors) == len(entries):
+            if saved['signature'].item() == signature and vectors.ndim == 2 and len(vectors) == expected_count:
                 return vectors
-    except (OSError, ValueError, KeyError, EOFError):
-        pass
+    except (OSError, ValueError, KeyError, EOFError, BadZipFile):
+        return None
+    return None
+
+
+@lru_cache(maxsize=2)
+def food_photo_index(entries, encoder, preprocess):
+    """음식별 대표 사진을 모델에 일괄 입력하고 이후 검색에서 재사용합니다."""
+    cached = ready_photo_index(entries, encoder, preprocess)
+    if cached is not None:
+        return cached
+    signature = photo_index_signature(entries, encoder, preprocess)
     batches = []
     for start in range(0, len(entries), 8):
         chunk = entries[start:start + 8]
         batches.append(food_vectors([Path(path).read_bytes() for _, path, _ in chunk], encoder, preprocess=preprocess))
     vectors = np.concatenate(batches)
+    save_vector_index('food-photo-index.npz', signature, vectors)
+    return vectors
+
+
+def save_vector_index(filename, signature, vectors):
+    cache = Path(settings.ai_cache_dir) / filename
     try:
         cache.parent.mkdir(parents=True, exist_ok=True)
         # 사진 목록이 바뀐 경우에도 같은 이름의 새 벡터를 부분 기록한 상태로 읽지 않습니다.
@@ -162,7 +189,50 @@ def food_photo_index(entries, encoder, preprocess):
             temp.unlink(missing_ok=True)
     except OSError:
         pass
+
+
+def catalog_food_labels(foods):
+    return tuple(f'A photo of Korean {food.name_en}. {food.description_en}' for food in foods)
+
+
+def label_index_signature(labels, encoder):
+    model_id = settings.ai_siglip_model if encoder == 'siglip' else settings.ai_model
+    return sha256(repr(('food-label-v1', model_id, labels)).encode('utf-8')).hexdigest()
+
+
+def ready_label_index(labels, encoder):
+    return read_vector_index('food-label-index.npz', label_index_signature(labels, encoder), len(labels))
+
+
+@lru_cache(maxsize=2)
+def catalog_label_vectors(labels, encoder):
+    cached = ready_label_index(labels, encoder)
+    if cached is not None:
+        return cached
+    vectors = text_vectors(labels, encoder)
+    save_vector_index('food-label-index.npz', label_index_signature(labels, encoder), vectors)
     return vectors
+
+
+def warm_photo_index(entries, labels, encoder):
+    """첫 검색 응답과 별도로 음식 설명과 대표 사진의 벡터를 생성합니다."""
+    if not reference_warmup_lock.acquire(blocking=False):
+        return
+
+    def build():
+        try:
+            catalog_label_vectors(labels, encoder)
+            food_photo_index(entries, encoder, True)
+        except Exception as error:
+            logger.warning('food_photo_index_unavailable type=%s', type(error).__name__)
+        finally:
+            reference_warmup_lock.release()
+
+    try:
+        Thread(target=build, name='food-photo-index', daemon=True).start()
+    except RuntimeError as error:
+        reference_warmup_lock.release()
+        logger.warning('food_photo_index_thread_unavailable type=%s', type(error).__name__)
 
 
 def food_photo_entries(foods, photos):
@@ -180,7 +250,7 @@ def food_photo_entries(foods, photos):
 
 
 def food_photo_scores(foods, entries, labels, vector, encoder, *, preprocess=True):
-    scores = text_vectors(labels, encoder) @ vector
+    scores = catalog_label_vectors(labels, encoder) @ vector
     if not entries:
         return scores
     with lock:
@@ -276,7 +346,7 @@ def validate_photo_input(raw, encoder, prepared_vector=None):
 
 def score_foods(foods, photos, raw=None, description=''):
     if not foods: raise InputError(422,'NO_FOOD_DATA','음식 기준 데이터를 먼저 등록해 주세요.')
-    labels=tuple(f'A photo of Korean {f.name_en}. {f.description_en}' for f in foods)
+    labels = catalog_food_labels(foods)
     text_scores=None; image_scores=None
     if raw:
         encoder=settings.ai_photo_encoder
@@ -300,7 +370,6 @@ def score_foods(foods, photos, raw=None, description=''):
             # 순위 검증에서 도감 기준 벡터는 유지하고 촬영 원본과 두 분류기를 조합했습니다.
             vector = raw_vector if raw_vector is not None else food_vectors([raw], encoder, preprocess=False)[0]
         entries = food_photo_entries(foods, photos)
-        image_scores = food_photo_scores(foods, entries, labels, vector, encoder)
         restored = corrected_vector = prototype_index = None
         exposure_mix = settings.food_photo_exposure_mix
         prototype_mix = settings.food_prototype_exposure_mix
@@ -308,6 +377,16 @@ def score_foods(foods, photos, raw=None, description=''):
         if encoder == 'siglip' and settings.food_prototypes_path and prototype_weight:
             prototype_index = load_food_prototypes(settings.food_prototypes_path, settings.ai_siglip_model, len(vector))
         daylight_factor = settings.food_prototype_daylight_factor
+        visible_labels = {(food.food_id, food.name_ko) for food in foods}
+        use_prototypes_first = (
+            not entries and prototype_index is not None and daylight_factor > 0
+            and len(visible_labels.intersection(prototype_index.labels)) >= min(3, len(foods))
+        )
+        if use_prototypes_first:
+            # 기준 사진 벡터가 없을 때 검증된 학습 벡터와 분류기로 후보를 바로 계산합니다.
+            image_scores = np.zeros(len(foods), dtype=np.float64)
+        else:
+            image_scores = food_photo_scores(foods, entries, labels, vector, encoder)
         needs_restoration = (robust is not None and (exposure_mix or settings.food_classifier_exposure_mix)) or (
             prototype_index is not None and (prototype_mix or daylight_factor < 1)
         )
@@ -317,9 +396,9 @@ def score_foods(foods, photos, raw=None, description=''):
             corrected = restore_food_exposure(photo)
             if corrected is not photo:
                 restored = corrected
-                if exposure_mix or (prototype_index is not None and prototype_mix):
+                if (exposure_mix and not use_prototypes_first) or (prototype_index is not None and prototype_mix):
                     corrected_vector = embed_food_images([restored], encoder)[0]
-                if robust is not None and exposure_mix:
+                if robust is not None and exposure_mix and not use_prototypes_first:
                     corrected_scores = food_photo_scores(foods, entries, labels, corrected_vector, encoder)
                     baseline = np.arctanh(np.clip(image_scores, -.999, .999))
                     alternate = np.arctanh(np.clip(corrected_scores, -.999, .999))
@@ -348,8 +427,24 @@ def top_foods(scored_foods):
     return [item for _, item in sorted(scored_foods, key=lambda row: (-row[0], row[1]['food_id']))[:3]]
 
 
-def rank_foods(foods, photos, raw=None, description=''):
-    return top_foods(score_foods(foods, photos, raw, description))
+def rank_foods(foods, photos, raw=None, description='', *, description_matches=None):
+    scored = score_foods(foods, photos, raw, description)
+    if not description_matches:
+        return top_foods(scored)
+
+    strongest_evidence = max(evidence for _, evidence in description_matches.values())
+    ranked = []
+    for score, food in scored:
+        exact_name, evidence = description_matches[food['food_id']]
+        # 정확한 음식명은 재료와 모델 유사도보다 먼저 반영합니다.
+        if exact_name:
+            score = 90 + 0.1 * score
+        elif strongest_evidence:
+            score = 0.35 * score + 52 * evidence / strongest_evidence
+        else:
+            score *= 0.88
+        ranked.append((score, {**food, 'score': round(score, 2)}))
+    return top_foods(ranked)
 
 def challenge_score(raw: bytes, reference: bytes):
     encoder = settings.ai_challenge_encoder

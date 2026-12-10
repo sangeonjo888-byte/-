@@ -35,26 +35,18 @@ const knownFoodPhotos = {
 };
 
 const sessionKey = 'kfoodApiSession';
+const legacySessionKey = 'kfoodAuthSession';
 const sessionListeners = new Set();
-let sessionVersion = 0;
 let sessionLifetime = new AbortController();
+let sessionVersion = 0;
+let privateViewVersion = 0;
 let refreshing;
 
 export const getSessionVersion = () => sessionVersion;
-
+export const getPrivateViewVersion = () => privateViewVersion;
 export function subscribeSession(listener) {
   sessionListeners.add(listener);
   return () => sessionListeners.delete(listener);
-}
-
-export function assertSessionVersion(expectedVersion) {
-  if (expectedVersion !== sessionVersion) {
-    throw new DOMException('로그인 세션이 변경됐어요.', 'AbortError');
-  }
-}
-
-export function hasSession() {
-  return Boolean(readSession()?.access_token);
 }
 
 export function getSessionUserId() {
@@ -62,85 +54,108 @@ export function getSessionUserId() {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
+export function hasSession() {
+  return Boolean(readSession()?.access_token);
+}
+
 function readSession() {
   try {
     const currentSession = JSON.parse(sessionStorage.getItem(sessionKey));
     if (currentSession?.access_token) return currentSession;
 
-    const legacySession = JSON.parse(sessionStorage.getItem('kfoodAuthSession'));
+    const legacySession = JSON.parse(sessionStorage.getItem(legacySessionKey));
     if (!legacySession?.access_token) return currentSession;
 
     sessionStorage.setItem(sessionKey, JSON.stringify(legacySession));
-    sessionStorage.removeItem('kfoodAuthSession');
+    sessionStorage.removeItem(legacySessionKey);
     return legacySession;
   }
   catch { return null; }
 }
 
 export function storeSession(session) {
+  const hadSession = hasSession();
   if (session) sessionStorage.setItem(sessionKey, JSON.stringify(session));
   else {
     sessionStorage.removeItem(sessionKey);
     sessionStorage.removeItem('kfoodLoggedIn');
   }
-  sessionStorage.removeItem('kfoodAuthSession');
+  sessionStorage.removeItem(legacySessionKey);
+  // 토큰 갱신과 달리 로그인·로그아웃은 요청과 화면 상태의 수명을 끝냅니다.
   const previous = sessionLifetime;
   sessionLifetime = new AbortController();
+  refreshing = undefined;
   sessionVersion += 1;
-  refreshing = null;
+  if (hadSession) privateViewVersion += 1;
   previous.abort();
   sessionListeners.forEach(listener => listener());
 }
 
-export async function api(path, { json, body, headers, auth = false, raw = false, sessionGuard = false, ...options } = {}) {
+export function logoutSession() {
+  const accessToken = readSession()?.access_token;
+  // 서버의 기존 세션 폐기 요청은 로컬 로그아웃으로 취소하지 않습니다.
+  const pending = accessToken
+    ? api('/auth/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + accessToken } })
+    : Promise.resolve();
+  storeSession(null);
+  return pending;
+}
+
+async function getRetrySession(session, lifetime) {
+  lifetime.signal.throwIfAborted();
+  const current = readSession();
+  if (current?.access_token && current.access_token !== session.access_token) return current;
+  if (!refreshing) {
+    const pending = api('/auth/refresh', {
+      method: 'POST', json: { token: session.refresh_token }, signal: lifetime.signal,
+    }).then(result => {
+      lifetime.signal.throwIfAborted();
+      const updated = { ...session, ...result };
+      sessionStorage.setItem(sessionKey, JSON.stringify(updated));
+      return updated;
+    }).catch(error => {
+      if (!lifetime.signal.aborted && (error.status === 401 || error.status === 403)) storeSession(null);
+      throw error;
+    }).finally(() => {
+      if (refreshing === pending) refreshing = undefined;
+    });
+    refreshing = pending;
+  }
+  return refreshing;
+}
+
+export async function api(path, { json, body, headers, auth = false, raw = false, ...options } = {}) {
   const requestHeaders = new Headers(headers);
   requestHeaders.set('Accept-Language', readLanguage());
   const session = auth ? readSession() : null;
-  const version = sessionVersion;
-  const lifetime = sessionLifetime.signal;
-  const signal = sessionGuard && auth
-    ? options.signal ? AbortSignal.any([options.signal, lifetime]) : lifetime
-    : options.signal;
+  const lifetime = auth ? sessionLifetime : null;
+  const signal = lifetime && options.signal
+    ? AbortSignal.any([lifetime.signal, options.signal])
+    : lifetime?.signal || options.signal;
   if (auth && !session?.access_token) throw new Error('로그인이 필요합니다.');
   if (json !== undefined) {
     requestHeaders.set('Content-Type', 'application/json');
     body = JSON.stringify(json);
   }
   if (session) requestHeaders.set('Authorization', 'Bearer ' + session.access_token);
-  let response = await fetch('/api' + path, { ...options, signal, body, headers: requestHeaders });
+  const send = () => fetch('/api' + path, { ...options, body, headers: requestHeaders, signal });
+  let response = await send();
+  signal?.throwIfAborted();
   if (response.status === 401 && session?.refresh_token) {
-    assertSessionVersion(version);
-    signal?.throwIfAborted();
-    const current = readSession();
-    if (current?.access_token === session.access_token && !refreshing) {
-      // 토큰 갱신은 같은 로그인 세션 안에서만 공유합니다.
-      const pending = api('/auth/refresh', { method: 'POST', json: { token: session.refresh_token }, signal: lifetime })
-        .then(result => {
-          assertSessionVersion(version);
-          const updated = { ...session, ...result };
-          sessionStorage.setItem(sessionKey, JSON.stringify(updated));
-          return updated;
-        })
-        .catch(error => {
-          if (getSessionVersion() === version) storeSession(null);
-          throw error;
-        })
-        .finally(() => { if (refreshing === pending) refreshing = null; });
-      refreshing = pending;
-    }
-    const updated = await (refreshing || current);
-    assertSessionVersion(version);
+    const updated = await getRetrySession(session, lifetime);
     signal?.throwIfAborted();
     if (!updated?.access_token) throw new Error('로그인이 필요합니다.');
     requestHeaders.set('Authorization', 'Bearer ' + updated.access_token);
-    response = await fetch('/api' + path, { ...options, signal, body, headers: requestHeaders });
+    response = await send();
+    signal?.throwIfAborted();
   }
   if (raw && response.ok) return response;
   const value = response.status === 204 ? null : await response.json().catch(() => null);
-  if (sessionGuard) signal?.throwIfAborted();
+  signal?.throwIfAborted();
   if (!response.ok) {
     const error = new Error(value?.message || '서버 요청에 실패했습니다. (' + response.status + ')');
     error.status = response.status;
+    error.code = value?.error_code;
     const retryAfter = Number(response.headers.get('Retry-After'));
     if (Number.isFinite(retryAfter) && retryAfter > 0) error.retryAfterMs = retryAfter * 1000;
     throw error;
@@ -172,19 +187,40 @@ export function foodPhotoFallback(foodId) {
   return knownFoodPhotos[foodId] || '';
 }
 
+export function mergeFoodPhotos(...groups) {
+  const byUrl = new Map();
+  for (const group of groups) {
+    for (const photo of Array.isArray(group) ? group : []) {
+      const url = imageUrl(photo);
+      if (!url) continue;
+      const metadata = typeof photo === 'object' ? photo : {};
+      // 같은 URL은 기존 노출 순서를 유지하고, 뒤에 나타난 원본 정보도 보존합니다.
+      byUrl.set(url, { ...metadata, ...byUrl.get(url), url });
+    }
+  }
+  return [...byUrl.values()];
+}
+
+let regionsRequest;
+
+export function loadRegions() {
+  regionsRequest ??= api('/regions').finally(() => { regionsRequest = undefined; });
+  return regionsRequest;
+}
+
 let regionFoodPhotoIndexPromise;
 
 function loadRegionFoodPhotoIndex() {
   if (!regionFoodPhotoIndexPromise) {
     regionFoodPhotoIndexPromise = (async () => {
-      const regions = await api('/regions');
+      const regions = await loadRegions();
       const index = new Map();
       for (const region of regions || []) {
         for (const food of region.foods || []) {
-          const photos = [food.photo, ...(food.photos || [])].map(imageUrl).filter(Boolean);
+        const photos = mergeFoodPhotos([food.photo], food.photos);
           if (!food.food_id || !photos.length) continue;
           const id = Number(food.food_id);
-          index.set(id, [...new Set([...(index.get(id) || []), ...photos])]);
+        index.set(id, mergeFoodPhotos(index.get(id), photos));
         }
       }
       return index;
@@ -207,8 +243,7 @@ export function loadFoodPhotoIndex() {
         api('/foods?size=100&page=' + (index + 2))));
       const index = new Map();
       for (const food of [...(firstPage.items || []), ...pages.flatMap(page => page.items || [])]) {
-        const photos = [...(food.photos || []).map(imageUrl).filter(Boolean), knownFoodPhotos[food.food_id]]
-          .filter(Boolean);
+        const photos = mergeFoodPhotos(food.photos, [foodPhotoFallback(food.food_id)]);
         if (food.food_id && photos.length) index.set(Number(food.food_id), photos);
       }
       return index;
@@ -222,12 +257,8 @@ export function loadFoodPhotoIndex() {
 
 function addRegionFoodPhoto(row, index) {
   if (!row) return row;
-  const mapped = index.get(Number(row.food_id)) || [];
-  const existing = [row.photo, ...(Array.isArray(row.photos) ? row.photos : [])]
-    .map(imageUrl).filter(Boolean);
-  const photos = [...new Set([...mapped, ...existing])];
-  if (!photos.length) return row;
-  return { ...row, photos: photos.map(url => ({ url })) };
+  const photos = mergeFoodPhotos(index.get(Number(row.food_id)), [row.photo], row.photos);
+  return photos.length ? { ...row, photos } : row;
 }
 
 function addRelatedRegionFoodPhotos(row, index) {
@@ -237,23 +268,26 @@ function addRelatedRegionFoodPhotos(row, index) {
     : result;
 }
 
-async function addFoodPhotosToSearch(result) {
-  if (!Array.isArray(result?.candidates) || !result.candidates.length) return result;
-  const [regionIndex, catalogIndex] = await Promise.all([
-    loadRegionFoodPhotoIndex(),
-    loadFoodPhotoIndex()
+export async function loadSearchCandidatePhotos(candidate, lookups) {
+  const regionIndex = await loadRegionFoodPhotoIndex();
+  async function addCandidatePhotos(item) {
+    const withRegional = addRegionFoodPhoto(item, regionIndex);
+    const foodId = Number(item.food_id);
+    if (withRegional.photos?.length || !Number.isSafeInteger(foodId) || foodId < 1) return withRegional;
+    if (!lookups.has(foodId)) {
+      lookups.set(foodId, loadFood(foodId).then(food => food.photos).catch(() => {
+        lookups.delete(foodId);
+        return [];
+      }));
+    }
+    const photos = await lookups.get(foodId);
+    return photos.length ? { ...withRegional, photos } : withRegional;
+  }
+  const [food, relatedFoods] = await Promise.all([
+    addCandidatePhotos(candidate),
+    Promise.all((candidate.related_foods || []).map(addCandidatePhotos)),
   ]);
-  const addCandidatePhotos = item => {
-    const catalogPhotos = catalogIndex.get(Number(item.food_id)) || [];
-    const withCatalogPhotos = catalogPhotos.length
-      ? { ...item, photos: [...(item.photos || []), ...catalogPhotos.map(url => ({ url }))] }
-      : item;
-    return addRelatedRegionFoodPhotos(withCatalogPhotos, regionIndex);
-  };
-  return { ...result, candidates: result.candidates.map(item => ({
-    ...addCandidatePhotos(item),
-    related_foods: (item.related_foods || []).map(addCandidatePhotos)
-  })) };
+  return candidate.related_foods ? { ...food, related_foods: relatedFoods } : food;
 }
 
 function foodPhoto(row) {
@@ -284,7 +318,7 @@ export function asFood(row) {
   return {
     id: row.food_id ?? row.id, name, nameKo: row.name_ko, nameEn: row.name_en, category,
     image, imageFallback,
-    photos: Array.isArray(row.photos) ? row.photos : [],
+    photos: mergeFoodPhotos(row.photos, [row.photo]),
     introduction: description, description, descriptionKo: row.description_ko || '',
     descriptionEn: row.description_en || '', shortDescription: description,
     shortDescriptionKo: row.short_description_ko || row.description_ko || '',
@@ -294,7 +328,7 @@ export function asFood(row) {
       nameKo: item.name_ko, descriptionKo: item.description_ko || '',
       descriptionEn: item.description_en || '',
       description: localized(item.description_ko, item.description_en),
-      photos: Array.isArray(item.photos) ? item.photos : [],
+      photos: mergeFoodPhotos(item.photos, [item.photo]),
       ...foodPhoto(item),
     })),
     howToEat: localized(row.eating_guide_ko, row.eating_guide_en),
@@ -307,30 +341,30 @@ export function asFood(row) {
 
 const catalogPages = new Map();
 
-export function loadCatalogPage(category, page, name = '', size = 12, { signal, includeCatalogCutouts = false } = {}) {
+export function loadCatalogPage(category, page, name = '', size = 12, { signal } = {}) {
   const query = new URLSearchParams({ size: String(size), page: String(page) });
   if (category) query.set('category', category);
   if (name) query.set('q', name);
-  if (includeCatalogCutouts) query.set('include_catalog_cutouts', 'true');
   const key = query.toString();
-  const loadPage = () => Promise.all([api('/foods?' + key, { signal }), loadRegionFoodPhotoIndex()]).then(([result, index]) => ({
-    ...result,
-    items: (result.items || []).map(item => addRelatedRegionFoodPhotos(item, index))
-  }));
-  if (signal && !catalogPages.has(key)) {
-    return loadPage().then(result => {
-      if (!signal.aborted && !catalogPages.has(key)) catalogPages.set(key, Promise.resolve(result));
+  if (catalogPages.has(key)) return catalogPages.get(key);
+  const request = Promise.all([api('/foods?' + key, { signal }), loadRegionFoodPhotoIndex()])
+    .then(([result, index]) => ({
+      ...result,
+      items: (result.items || []).map(item => addRelatedRegionFoodPhotos(item, index))
+    }));
+  // 취소 가능한 요청은 진행 중에 공유하지 않고, 완료된 결과만 재사용합니다.
+  if (signal) {
+    return request.then(result => {
+      if (!signal.aborted) catalogPages.set(key, Promise.resolve(result));
       return result;
     });
   }
-  if (!catalogPages.has(key)) {
-    const request = loadPage().catch(error => {
-      catalogPages.delete(key);
-      throw error;
-    });
-    catalogPages.set(key, request);
-  }
-  return catalogPages.get(key);
+  const cachedRequest = request.catch(error => {
+    if (catalogPages.get(key) === cachedRequest) catalogPages.delete(key);
+    throw error;
+  });
+  catalogPages.set(key, cachedRequest);
+  return cachedRequest;
 }
 
 export function loadFood(id) {
@@ -370,23 +404,23 @@ export async function startFoodSearch(photo, description = '', { autoCrop = fals
       body.append('crop_mode', 'auto');
     }
   }
-  return addFoodPhotosToSearch(await api('/searches', { method: 'POST', body }));
+  return api('/searches', { method: 'POST', body });
 }
 
 export async function foodSearchAction(search, path, json, method = 'POST') {
   const request = { method, headers: { 'X-Search-Token': search.search_token } };
   if (json !== undefined) request.json = json;
   const result = await api('/searches/' + search.search_id + path, request);
-  return { ...await addFoodPhotosToSearch(result), search_token: search.search_token };
+  return { ...result, search_token: search.search_token };
 }
 
-export function scanMenuImage(file, language = 'en', { signal } = {}) {
+export function scanMenuImage(file, language) {
   const body = new FormData();
   body.append('image_file', file, file.name || 'menu-photo');
   body.append('language', language);
-  return api('/menu/scan', { method: 'POST', body, signal });
+  return api('/menu/scan', { method: 'POST', body });
 }
 
-export function translateMenuText(text, language = 'en', { signal } = {}) {
-  return api('/menu/translate', { method: 'POST', json: { text: String(text || '').trim(), language }, signal });
+export function translateMenuText(text, language) {
+  return api('/menu/translate', { method: 'POST', json: { text: String(text || '').trim(), language } });
 }

@@ -1164,6 +1164,8 @@
 }
 
 .store-combo-screen .store-combination-review-body form > label {
+  display: grid;
+  gap: 4px;
   color: #513a28;
   font-size: 12px;
   font-weight: 700;
@@ -1221,6 +1223,24 @@
   cursor: pointer;
 }
 
+.store-combo-screen .store-combination-review-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.store-combo-screen .store-combination-review-login {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.store-combo-screen .store-combination-review-login > span {
+  color: #71583d;
+  font-size: 13px;
+}
+
 .store-combo-screen .store-combination-review-list {
   display: grid;
   gap: 7px;
@@ -1231,7 +1251,14 @@
   justify-content: space-between;
   margin: 2px 0;
   color: #513a28;
-  font-size: 13px;
+  font-size: 20px;
+}
+
+@media (max-width: 390px) {
+  .store-combo-screen .store-combination-review-title,
+  .store-combo-screen .store-combination-review-list h3 {
+    font-size: 18px;
+  }
 }
 
 .store-combo-screen .store-combination-review-list article {
@@ -1242,8 +1269,18 @@
   color: #513a28;
 }
 
-.store-combo-screen .store-combination-review-author > strong {
+.store-combo-screen .store-combination-review-author > .review-author-name-date {
+  flex: 1;
+}
+
+.store-combo-screen .store-combination-review-author strong {
   font-size: 11px;
+}
+
+.store-combo-screen .store-combination-review-avatar {
+  inline-size: 32px;
+  block-size: 32px;
+  flex: 0 0 32px;
 }
 
 .store-combo-screen .store-combination-review-author {
@@ -1268,6 +1305,10 @@
 .store-combo-screen .store-combination-review-report:focus-visible {
   outline: 2px solid #9c4930;
   outline-offset: 2px;
+}
+
+.store-combo-screen .store-combination-review-list article > p {
+  white-space: pre-wrap;
 }
 
 .store-combo-screen .store-combination-review-list article > p,
@@ -1422,6 +1463,21 @@
   gap: 4px;
 }
 
+.store-combo-screen .store-overview-all-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.store-combo-screen .store-overview-combination-count {
+  margin-inline-start: auto;
+  color: var(--front-accent, #724a38);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
 .store-combo-screen .store-overview-feature-copy strong,
 .store-combo-screen .store-overview-feature-copy small {
   overflow-wrap: anywhere;
@@ -1566,6 +1622,32 @@
   height: 18px;
 }
 
+.store-combo-screen .store-recipe-searchbox .store-recipe-search-submit {
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  min-height: 34px;
+  height: 34px;
+  padding: 8px;
+  place-items: center;
+  border: 1px solid #783d2c;
+  border-radius: 8px;
+  background: #9b4d35;
+  color: #fff5e8;
+  cursor: pointer;
+}
+
+.store-combo-screen .store-recipe-searchbox .store-recipe-search-submit svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
 #root .app-shell.store-combo-screen .store-recipe-searchbox input[type="search"] {
   appearance: none !important;
   -webkit-appearance: none !important;
@@ -1630,4 +1712,176 @@
   justify-content: center;
   align-items: center;
   gap: 6px;
+}
+.store-combo-screen .store-combo-results-heading,
+.store-combo-screen .store-recent-heading,
+.store-combo-screen .store-recent-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.store-combo-screen .store-combo-results-heading {
+  flex-wrap: wrap;
+}
+
+.store-combo-screen :is(.store-combo-results-heading, .store-recent-heading, .store-recent-dialog-heading) h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.store-combo-screen .store-recent-heading h2,
+.store-combo-screen .store-recent-dialog-heading h2 {
+  font-size: 1rem;
+}
+
+.store-combo-screen :is(.store-browse-all, .store-recent-arrows button, .store-recent-dialog-heading button) {
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1px solid var(--front-rule, #c5ad8c);
+  border-radius: 9px;
+  background: var(--front-card, #f8f1e5);
+  color: var(--front-accent, #89543b);
+}
+
+.store-combo-screen .store-browse-all {
+  max-width: 100%;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.store-combo-screen .store-photo-no-match {
+  margin: 8px 0 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.store-combo-screen .store-recent {
+  min-width: 0;
+  margin-block: 10px;
+}
+
+.store-combo-screen .store-recent-arrows {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.store-combo-screen :is(.store-recent-arrows button, .store-recent-dialog-heading button) {
+  min-width: 44px;
+  font-size: 1.25rem;
+}
+
+.store-combo-screen .store-recent-arrows button:disabled {
+  opacity: .5;
+}
+
+.store-combo-screen .store-recent-track {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 2px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+}
+
+.store-combo-screen .store-recent-track::-webkit-scrollbar {
+  display: none;
+}
+
+.store-combo-screen .store-recent-card {
+  display: grid;
+  grid-template-rows: 72px 1fr;
+  flex: 0 0 42%;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--front-rule, #c5ad8c);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--front-card, #f8f1e5);
+  color: var(--front-ink, #493528);
+  scroll-snap-align: start;
+}
+
+.store-combo-screen .store-recent-card > span:last-child {
+  align-self: center;
+  padding: 6px;
+  font-size: .8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.store-combo-screen .store-recent-photo {
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  background: var(--front-inset, #f2e6d2);
+}
+
+.store-combo-screen .store-recent-photo img {
+  width: 100%;
+  height: 72px;
+  object-fit: cover;
+}
+
+.store-combo-screen .store-recent-dialog {
+  box-sizing: border-box;
+  width: min(calc(100% - 24px), 400px);
+  max-height: calc(100dvh - var(--app-safe-top, 0px) - var(--app-safe-bottom, 0px) - 24px);
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--front-rule, #c5ad8c);
+  border-radius: 16px;
+  background: var(--front-card, #f8f1e5);
+  color: var(--front-ink, #493528);
+}
+
+.store-combo-screen .store-recent-dialog::backdrop {
+  background: rgb(32 21 17 / 48%);
+}
+
+.store-combo-screen .store-recent-dialog-heading {
+  position: sticky;
+  top: -12px;
+  z-index: 1;
+  padding-block: 4px;
+  background: inherit;
+}
+
+.store-combo-screen .store-recent-dialog .store-combo-recipe > summary {
+  display: none;
+}
+
+.store-review-photo-field {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.store-review-photo-field label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.store-review-photo-field input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+
+.store-review-photo-field img {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+  object-fit: contain;
+  border-radius: 8px;
 }

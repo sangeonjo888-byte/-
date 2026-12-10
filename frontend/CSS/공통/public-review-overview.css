@@ -1,0 +1,121 @@
+.public-review-overview {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+
+.public-review-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid #dbc2a6;
+  border-radius: 10px;
+  background: #dbc2a6;
+  overflow: hidden;
+}
+
+.public-review-summary > div {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 9px 5px;
+  background: #faf3e7;
+  color: #60452f;
+  font-size: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.public-review-summary strong {
+  font-size: 20px;
+  color: #493528;
+  font-variant-numeric: tabular-nums;
+}
+
+.public-review-star {
+  color: #955a22;
+}
+
+.public-review-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.public-review-overview button {
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 1px solid #be9d79;
+  border-radius: 8px;
+  background: #fcf6eb;
+  color: #60452f;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.public-review-filters button[aria-pressed="true"] {
+  background: #854731;
+  border-color: #854731;
+  color: #fff8ea;
+}
+
+.public-review-photos-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.public-review-photos-heading h3 {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.public-review-photos-heading button {
+  min-width: 36px;
+  margin-inline-start: 4px;
+  font-size: 18px;
+}
+
+.public-review-photo-track {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-inline: contain;
+  scroll-behavior: smooth;
+}
+
+.public-review-photo-track img {
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 8px;
+  scroll-snap-align: start;
+}
+
+.public-review-overview [hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-review-photo-track {
+    scroll-behavior: auto;
+  }
+}
+
+.public-review-attachment {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 200px;
+  margin-top: 8px;
+  border-radius: 8px;
+}

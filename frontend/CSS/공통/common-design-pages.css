@@ -1,0 +1,202 @@
+/* 홈과 같은 이미지·색상 체계를 사용하되 각 기능의 정보 구조를 유지합니다. */
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home) {
+  --app-frame-width: min(calc(100vw - var(--app-safe-left) - var(--app-safe-right)), 430px);
+  --app-frame-height: min(100dvh, 920px);
+  --app-main-header-height: calc(var(--common-design-top) + 78px);
+  --app-bottom-nav-space: var(--common-navigation-space);
+  --front-page: #fbf5ee;
+  --front-card: #fffcf7;
+  --front-inset: #f5e9e1;
+  --front-rule: #dccbbe;
+  --front-ink: #292321;
+  --front-muted: #786b63;
+  --front-accent: #8b2535;
+  --front-accent-deep: #8b2535;
+  --front-active: #f2dcd8;
+  --reading-ground: var(--front-page);
+  --reading-surface: var(--front-card);
+  --reading-inset: var(--front-inset);
+  --reading-rule: var(--front-rule);
+  --reading-text: var(--front-ink);
+  --reading-secondary: var(--front-muted);
+  --reading-accent: var(--front-accent);
+  --text: var(--front-ink);
+  --muted: var(--front-muted);
+  --line: var(--front-rule);
+  --field: var(--front-card);
+  --gold: var(--front-accent);
+  --gold-soft: var(--front-accent);
+  --journal-paper: var(--front-page);
+  --journal-card: var(--front-card);
+  --journal-border: var(--front-rule);
+  --journal-text: var(--front-ink);
+  --journal-muted: var(--front-muted);
+  --journal-red: var(--front-accent);
+  --journal-green: var(--front-accent);
+  --account-ink: var(--front-ink);
+  --account-muted: var(--front-muted);
+  --account-rule: var(--front-rule);
+  width: var(--app-frame-width);
+  height: var(--app-frame-height);
+  min-height: 0;
+  max-height: var(--app-frame-height);
+  padding: 0 !important;
+  overflow: hidden;
+  background: var(--front-page) !important;
+  color: var(--front-ink);
+  font-family: var(--font);
+}
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home):has(> .app-header .app-back-button) {
+  --app-main-header-height: calc(var(--common-design-top) + 120px);
+}
+#root .app-shell.common-design-layout:has(> .common-design-background):is(.common-design-page, .is-search-home) > .app-header.topbar {
+  position: relative;
+  z-index: 5;
+  height: var(--app-main-header-height);
+  min-height: var(--app-main-header-height);
+  padding: 0;
+  margin: 0;
+  flex: none;
+  border: 0;
+  background: transparent !important;
+  box-shadow: none;
+}
+#root .app-shell.common-design-layout:has(> .common-design-background):is(.common-design-page, .is-search-home) > .app-header :is(.app-header-art, .app-device-safe-area),
+#root .app-shell.common-design-layout:has(> .common-design-background):is(.common-design-page, .is-search-home) > .app-header::before,
+#root .app-shell.common-design-layout:has(> .common-design-background):is(.common-design-page, .is-search-home) > .app-header::after { display: none !important; content: none !important; }
+#root .app-shell.common-design-layout:has(> .common-design-background):is(.common-design-page, .is-search-home) > .app-header .app-header-brand {
+  position: absolute;
+  inset: calc(var(--common-design-top) + 14px) auto auto 50%;
+  width: 58%;
+  max-width: 248px;
+  transform: translateX(-50%);
+  padding: 0;
+  background: transparent;
+  text-shadow: none;
+  left: 50% !important;
+  right: auto !important;
+}
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home) > .app-header .app-back-button {
+  display: grid !important;
+  position: absolute;
+  top: calc(var(--common-design-top) + 76px);
+  left: var(--common-content-gutter);
+  bottom: auto;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--front-rule);
+  border-radius: 10px;
+  background: var(--front-card);
+  color: var(--front-accent);
+}
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home) > .app-header .app-header-actions { position: absolute; inset: calc(var(--common-design-top) + 76px) 24px auto auto; }
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home) .category-menu-trigger { background: var(--front-card); color: var(--front-accent); border: 1px solid var(--front-rule); box-shadow: none; }
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home) > .common-design-content {
+  box-sizing: border-box;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none;
+  top: var(--app-main-header-height) !important;
+  bottom: calc(var(--common-navigation-space) + var(--common-landscape-height) + var(--common-landscape-gap)) !important;
+  left: var(--common-content-gutter) !important;
+  right: var(--common-content-gutter) !important;
+  margin: 0 !important;
+  padding: 10px 0 18px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  scroll-padding: 12px 0;
+}
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home) > .common-design-content::before,
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home) > .common-design-content::after { content: none !important; background: none !important; }
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home) .common-design-content :is(.hanji-card, .challenge-overview-sheet, .challenge-review-sheet, .map-panel, .map-subpage, .journal-card) {
+  background: var(--front-card) !important;
+  color: var(--front-ink);
+  border: 1px solid var(--front-rule);
+  border-radius: 14px;
+  box-shadow: none !important;
+}
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home) .common-design-content :is(.hanji-card, .challenge-overview-sheet, .challenge-review-sheet, .map-panel, .map-subpage)::before,
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home) .common-design-content :is(.hanji-card, .challenge-overview-sheet, .challenge-review-sheet, .map-panel, .map-subpage)::after { content: none !important; background: none !important; }
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home) .common-design-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select) {
+  background: var(--front-card) !important;
+  color: var(--front-ink);
+  border-color: var(--front-rule);
+  border-radius: 10px;
+  box-shadow: none;
+  font-family: var(--font);
+}
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home) :is(.button-red, .journal-primary, .account-edit-save, .is-primary, .challenge-start-link, .full-button) {
+  background: var(--front-accent) !important;
+  color: #fff !important;
+  border-color: var(--front-accent);
+  box-shadow: none;
+}
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home) :is(.button-outline, .journal-secondary) { background: var(--front-card) !important; color: var(--front-ink) !important; border-color: var(--front-rule); box-shadow: none; }
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home) .common-design-content :is(h1,h2,h3) { color: var(--front-ink); text-shadow: none; }
+#root .app-shell.common-design-layout:has(> .common-design-background):is(.common-design-page, .is-search-home) > .account-drawer--reference > .account-drawer-edge-trigger {
+  top: calc(var(--common-design-top) + 26px);
+  right: calc(100% + 24px);
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--front-rule);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--front-ink);
+}
+#root .app-shell.common-design-layout:has(> .common-design-background):is(.common-design-page, .is-search-home) > .account-drawer--reference > .account-drawer-edge-trigger::before { display: none; }
+#root .app-shell.common-design-layout:has(> .common-design-background):is(.common-design-page, .is-search-home) > .account-drawer--reference > .account-drawer-edge-trigger svg { margin: 0; }
+#root .app-shell.common-design-layout:has(> .common-design-background):is(.common-design-page, .is-search-home) > .bottom-nav {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: calc(var(--app-frame-width) - 18px);
+  height: var(--common-navigation-height);
+  min-height: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--front-rule);
+  border-radius: 999px;
+  background: var(--front-card) !important;
+  box-shadow: 0 2px 5px #613e2c14;
+}
+#root .app-shell.common-design-layout:has(> .common-design-background):is(.common-design-page, .is-search-home) > .bottom-nav > button {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  color: #5c534f;
+  background: transparent;
+}
+#root .app-shell.common-design-layout:has(> .common-design-background):is(.common-design-page, .is-search-home) > .bottom-nav button.active { color: var(--front-accent); background: var(--front-active); }
+#root .app-shell.common-design-layout:has(> .common-design-background):is(.common-design-page, .is-search-home) > .bottom-nav button svg { width: 25px; height: 25px; }
+#root .app-shell.common-design-layout:has(> .common-design-background):is(.common-design-page, .is-search-home) > .bottom-nav > button > small {
+  inline-size: 100%;
+  margin-inline: 0;
+  padding-inline: 0;
+  text-align: center;
+  font-family: var(--font);
+  font-size: 12px !important;
+  font-weight: 650;
+  line-height: 1.35;
+}
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home).has-category-slider > .encyclopedia-category-slider {
+  height: 54px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home).has-category-slider > .common-design-content { top: calc(var(--app-main-header-height) + 54px) !important; }
+.common-design-page .encyclopedia-category-track a { min-height: 44px; min-width: 96px; background: var(--front-card); border-color: var(--front-rule); color: var(--front-ink); box-shadow: none; }
+.common-design-page .encyclopedia-category-track a.is-active { background: var(--front-active); color: var(--front-accent); }
+#root .app-shell.common-design-layout.common-design-page:not(.is-search-home) .account-edit-main { position: static; width: auto; height: auto; padding: 0; overflow: visible; }
+.common-design-page .account-edit-header { display: block; text-align: left; }
+.common-design-page .floating-scroll-controls { bottom: calc(var(--common-navigation-space) + var(--common-landscape-height) + 20px); }
+.common-design-page :is(button,a,input,textarea,select):focus-visible { outline: 2px solid var(--front-accent); outline-offset: 2px; }
+
+#root .app-shell.common-design-page #mapScreen .korea-map.real-map { background: #f2e8db; border-color: var(--front-rule); }
+#root .app-shell.common-design-page .challenge-difficulty button { background: var(--front-card); color: var(--front-ink); border-color: var(--front-rule); }
+#root .app-shell.common-design-page .challenge-difficulty button.is-selected { background: var(--front-accent); color: white; border-color: var(--front-accent); }
+#root .app-shell.common-design-page :is(.menu-photo-preview, .profile-summary-list, .summary-card, .reviews-filter-select) { background: var(--front-card) !important; border-color: var(--front-rule); color: var(--front-ink); box-shadow: none; }
+#root .app-shell.common-design-page .account-edit-save { border-radius: 12px; }

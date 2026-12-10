@@ -2,7 +2,9 @@ import { useDialogFocus } from '../../JS/공통/useDialogFocus.js';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { translate, useLanguage } from './i18n/language.js';
-import { api, hasSession, storeSession } from '../../JS/공통/backendApi.js';
+import { KFoodFeatureGuide } from '../로딩_시작_홈/KFoodEntryScreens.jsx';
+import { api, hasSession, logoutSession } from '../../JS/공통/backendApi.js';
+import { useRecentCombinations } from '../../JS/공통/storeRecentCombinations.js';
 import { ProfileAvatar } from './ProfileIcon.jsx';
 import GoogleLoginButton from './GoogleLoginButton.jsx';
 import LanguageSelector from './i18n/LanguageSelector.jsx';
@@ -11,17 +13,18 @@ import '../../CSS/공통/profile-sidebar-reference.css';
 import googleMark from '../../assets/entry/google-g-logo.png';
 
 const nicknameStorageKey = 'kfoodNickname';
+const guidePreferenceKey = `kfoodGuidePageEnabled.${__KFOOD_GUIDE_RELEASE_ID__}`;
 const visitRecordsPath = '/map?view=records';
-function SidebarIcon({ name }) {
+export function SidebarIcon({ name }) {
   const paths = {
     profile: <><circle cx="12" cy="8" r="3" /><path d="M5 20v-2a7 7 0 0 1 14 0v2z" /></>,
     calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 4h2" /></>,
     heart: <path d="M20.8 8.5c0 4.7-8.8 10.7-8.8 10.7S3.2 13.2 3.2 8.5a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2z" />,
-    review: <><path d="M5 3h10l4 4v14H5zM15 3v4h4" /><path d="M8 11h8m-8 3h8m-8 3h5" /></>,
+    review: <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
     settings: <><circle cx="12" cy="12" r="3" /><path d="M10 2h4l.6 2.3 2 .9 2.1-1.1 2.8 2.8-1.1 2.1.9 2L23 11v4l-2.3.6-.9 2 1.1 2.1-2.8 2.8-2.1-1.1-2 .9L14 23h-4l-.6-2.3-2-.9-2.1 1.1-2.8-2.8 1.1-2.1-.9-2L1 15v-4l2.3-.6.9-2-1.1-2.1 2.8-2.8 2.1 1.1 2-.9z" /></>,
     logout: <><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5" /><path d="m14 8 4 4-4 4M8 12h10" /></>,
   };
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={name === 'review' ? 2 : 1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
 export default function ProfileSidebar({
@@ -40,14 +43,16 @@ export default function ProfileSidebar({
   // is present. This keeps member-only rows out of guest sidebars everywhere.
   const [localAuthOverride, setLocalAuthOverride] = useState(false);
   const isAuthenticated = Boolean((isLoggedIn || localAuthOverride) && hasSession());
+  const recentCombinations = useRecentCombinations();
   const drawerId = useId();
   const loginDialogId = useId();
   const loginDialogRef = useRef(null);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [loginMessage, setLoginMessage] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [storedGuidePageEnabled, setStoredGuidePageEnabled] = useState(
-    () => localStorage.getItem('kfoodGuidePageEnabled') !== 'false'
+    () => localStorage.getItem(guidePreferenceKey) !== 'false'
   );
   const [nickname, setNickname] = useState(() => localStorage.getItem(nicknameStorageKey) || '');
   const drawerDragRef = useRef(null);
@@ -144,6 +149,20 @@ export default function ProfileSidebar({
     };
   }, [isOpen, isLoginOpen, isAuthenticated]);
 
+  useEffect(() => {
+    if (!guideOpen) return undefined;
+    const previousFocus = document.activeElement;
+    const onKeyDown = event => {
+      if (event.key === 'Escape') setGuideOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.querySelector('.account-guide-popup-close')?.focus();
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      previousFocus?.focus?.();
+    };
+  }, [guideOpen]);
+
   const panelRef = useDialogFocus(isOpen, onClose);
   const openClass = isOpen ? ' is-open' : '';
 
@@ -182,10 +201,7 @@ export default function ProfileSidebar({
   }
 
   function logout() {
-    const revokeSession = hasSession()
-      ? api('/auth/logout', { method: 'POST', auth: true }).catch(() => {})
-      : Promise.resolve();
-    storeSession(null);
+    const revokeSession = logoutSession().catch(() => {});
     localStorage.removeItem(nicknameStorageKey);
     setLocalAuthOverride(false);
     closeLogin();
@@ -199,7 +215,7 @@ export default function ProfileSidebar({
 
   function updateGuidePageEnabled(enabled) {
     setStoredGuidePageEnabled(enabled);
-    localStorage.setItem('kfoodGuidePageEnabled', String(enabled));
+    localStorage.setItem(guidePreferenceKey, String(enabled));
     onGuidePageEnabledChange?.(enabled);
   }
 
@@ -296,7 +312,7 @@ export default function ProfileSidebar({
         className={'account-drawer-backdrop' + openClass}
         type="button"
         aria-label="사이드바 닫기"
-        aria-hidden={!isOpen}
+        inert={!isOpen}
         tabIndex={-1}
         onClick={onClose}
       />
@@ -390,10 +406,18 @@ export default function ProfileSidebar({
                 <span>{translate('가이드 표시', language)}</span>
                 <input type="checkbox" role="switch" aria-label={translate('가이드 표시', language)} checked={isGuidePageEnabled} onChange={event => updateGuidePageEnabled(event.target.checked)} />
               </label>}
+              {settingsOpen && recentCombinations.userId && <label className="account-drawer-guide-setting account-drawer-reference-guide">
+                <span>{translate('최근 본 꿀조합 표시', language)}</span>
+                <input type="checkbox" role="switch" checked={recentCombinations.visible}
+                  onChange={event => recentCombinations.setVisible(event.target.checked)} />
+              </label>}
+              {settingsOpen && <button type="button" className="account-drawer-show-guide" onClick={() => setGuideOpen(true)}>
+                {translate('가이드 보기', language)}
+              </button>}
             </nav>
           </div>
           <footer className="account-drawer-footer-controls">
-            <div className="account-drawer-globe"><LanguageSelector /></div>
+            <div className="account-drawer-globe"><LanguageSelector showCurrentLanguage /></div>
             {isAuthenticated && (
               <button className="account-drawer-footer-logout" type="button" aria-label="로그아웃" onClick={logout}>
                 <span className="account-drawer-icon"><SidebarIcon name="logout" /></span>
@@ -429,6 +453,14 @@ export default function ProfileSidebar({
           </>
         )}
       </aside>
+      {guideOpen && <div className="account-guide-overlay" role="presentation" onClick={event => {
+        if (event.target === event.currentTarget) setGuideOpen(false);
+      }}>
+        <section className="account-guide-popup" role="dialog" aria-modal="true" aria-label={translate('Guide', language)}>
+          <button type="button" className="account-guide-popup-close" aria-label={translate('닫기', language)} onClick={() => setGuideOpen(false)}>×</button>
+          <KFoodFeatureGuide heading="Guide" popupMode showStartButton={false} showGuideToggle={false} />
+        </section>
+      </div>}
     </>
   );
 }

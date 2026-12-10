@@ -1,0 +1,685 @@
+[
+  {
+    "food_id": 22,
+    "name_ko": "콩나물국밥",
+    "previous_recipe_sha256": "f3d790187c7e51d9e130cda5cd30873128c22f5c3e548ee806495a09f2afef56",
+    "photo_id": 394,
+    "source_sha256": "0bf131ed9a048f354e2d8e12d047118d82faa4ddb39e75eaac0247d8a9d03232",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Kongnamul-gukbap.jpg",
+    "license": "CC0",
+    "author": "Lee Eunyoung",
+    "ingredients": [
+      [
+        "밥",
+        "cooked rice"
+      ],
+      [
+        "콩나물",
+        "soybean sprouts"
+      ],
+      [
+        "대파",
+        "green onion"
+      ],
+      [
+        "국간장",
+        "soup soy sauce"
+      ],
+      [
+        "다진 마늘",
+        "minced garlic"
+      ],
+      [
+        "소금",
+        "salt"
+      ],
+      [
+        "새우젓",
+        "salted shrimp"
+      ],
+      [
+        "구운 김",
+        "roasted seaweed"
+      ]
+    ],
+    "ko": [
+      "콩나물을 씻어 물에 넣고 뚜껑을 덮어 끓입니다. 국간장·다진 마늘·새우젓을 넣고 소금으로 간을 조절합니다.",
+      "뚝배기에 밥을 담고 뜨거운 국물을 부었다가 냄비에 되돌려 밥을 데웁니다. 콩나물과 국물을 밥에 담습니다.",
+      "썬 대파를 올리고, 원하면 구운 김과 새우젓을 더합니다."
+    ],
+    "en": [
+      "Bring the rinsed soybean sprouts and water to a boil with the lid on. Add soup soy sauce, minced garlic and salted shrimp, and adjust the seasoning with salt.",
+      "Place the rice in a serving bowl. Pour hot broth over it to warm it, then return the broth to the pot. Add the sprouts and hot broth to the rice.",
+      "Top with sliced green onion. Serve with roasted seaweed or extra salted shrimp, if desired."
+    ],
+    "reference": "https://www.hansik.or.kr/board/re/view/323?bbsSeq=56810&menuSn=193",
+    "credit": "한식진흥원",
+    "credit_en": "Korean Food Promotion Institute",
+    "cutout_outline": {
+      "paths": [
+        [
+          ["M", 0.6154, 46.7213],
+          ["C", 0.7692, 36.2705, 4.7692, 29.0984, 10.1538, 24.3852],
+          ["C", 17.6923, 17.2131, 29.3846, 12.7049, 40.3077, 11.6803],
+          ["C", 52.7692, 10.2459, 64.3077, 11.8852, 74.1538, 15.7787],
+          ["C", 83.5385, 19.4672, 92.9231, 25.8197, 100.0, 32.7869],
+          ["L", 100.0, 100.0],
+          ["L", 20.3077, 100.0],
+          ["C", 17.2308, 94.877, 15.2308, 89.3443, 13.0769, 84.6311],
+          ["C", 10.4615, 79.3033, 6.9231, 74.3852, 4.4615, 67.2131],
+          ["C", 2.3077, 62.0902, 0.6154, 53.8934, 0.6154, 46.7213],
+          ["Z"]
+        ]
+      ]
+    }
+  },
+  {
+    "food_id": 23,
+    "name_ko": "돼지국밥",
+    "previous_recipe_sha256": "ded9fa850a1b8ebba8fbdbf402e82a193e434ae9b3a61f031794f6963cbe8011",
+    "photo_id": 395,
+    "source_sha256": "c079da875d0ccda4da9d920bd3fea8d3085f7ab8e1252c0841e5b31be4374360",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Dwaeji-gukbap_2.jpg",
+    "license": "CC BY 2.0",
+    "author": "chomjong",
+    "ingredients": [
+      [
+        "돼지고기",
+        "pork"
+      ],
+      [
+        "밥",
+        "cooked rice"
+      ],
+      [
+        "물",
+        "water"
+      ],
+      [
+        "무",
+        "Korean radish"
+      ],
+      [
+        "양파",
+        "onion"
+      ],
+      [
+        "다진 마늘",
+        "minced garlic"
+      ],
+      [
+        "고춧가루",
+        "Korean chili flakes"
+      ],
+      [
+        "소금",
+        "salt"
+      ]
+    ],
+    "ko": [
+      "물에 돼지고기를 넣어 충분히 익을 때까지 끓입니다. 고기를 건져 얇게 썹니다.",
+      "삶은 고기를 남은 국물에 되돌려 넣고, 썬 무와 양파를 넣어 익힙니다.",
+      "밥을 넣어 데운 뒤 다진 마늘·고춧가루·소금으로 간을 맞춥니다."
+    ],
+    "en": [
+      "Simmer the pork in water until cooked through. Remove the meat and slice it thinly.",
+      "Return the sliced pork to the reserved broth. Add the sliced radish and onion and cook until tender.",
+      "Add the cooked rice and heat through. Season with minced garlic, Korean chili flakes and salt."
+    ],
+    "reference": "https://koreantk.com/ktkp2014/food/food-view.view?foodCd=TF10002124&tempLang=ko",
+    "credit": "한국전통지식포털의 경남 지역 조리법",
+    "credit_en": "Korean Traditional Knowledge Portal’s Gyeongnam preparation",
+    "cutout_outline": {
+      "paths": [
+        [
+          ["M", 0.0, 25.2632],
+          ["C", 5.0877, 15.2632, 15.7895, 6.1404, 30.1754, 0.0],
+          ["L", 68.5965, 0.0],
+          ["C", 80.0, 3.5088, 90.8772, 10.0, 100.0, 21.9298],
+          ["L", 100.0, 77.5439],
+          ["C", 95.4386, 85.4386, 86.8421, 95.2632, 76.3158, 100.0],
+          ["L", 27.3684, 100.0],
+          ["C", 16.1404, 95.4386, 6.1404, 85.9649, 0.0, 74.2105],
+          ["Z"]
+        ]
+      ]
+    }
+  },
+  {
+    "food_id": 27,
+    "name_ko": "비빔국수",
+    "previous_recipe_sha256": "2124444da14d20392d6b6812df4f959ce0498782dd9d4690b52bb8134e4e4f6a",
+    "photo_id": 396,
+    "source_sha256": "f5a2efb4f4c683a52ef2551205a470bd08239d42e03df86083e150e0198e2277",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Bibim-guksu.jpg",
+    "license": "CC0",
+    "author": "JeongHO Suh (daecheonnet)",
+    "ingredients": [
+      [
+        "소면",
+        "thin wheat noodles"
+      ],
+      [
+        "배추김치",
+        "napa cabbage kimchi"
+      ],
+      [
+        "오이",
+        "cucumber"
+      ],
+      [
+        "상추",
+        "lettuce"
+      ],
+      [
+        "양파",
+        "onion"
+      ],
+      [
+        "삶은 달걀",
+        "boiled egg"
+      ],
+      [
+        "구운 김",
+        "roasted seaweed"
+      ],
+      [
+        "고추장",
+        "gochujang chili paste"
+      ],
+      [
+        "식초",
+        "vinegar"
+      ],
+      [
+        "설탕",
+        "sugar"
+      ],
+      [
+        "간장",
+        "soy sauce"
+      ],
+      [
+        "다진 마늘",
+        "minced garlic"
+      ],
+      [
+        "참기름",
+        "sesame oil"
+      ],
+      [
+        "참깨",
+        "sesame seeds"
+      ]
+    ],
+    "ko": [
+      "소면을 삶아 찬물로 충분히 헹군 뒤 물기를 뺍니다.",
+      "고추장·식초·설탕·간장에 다진 마늘, 참기름과 참깨를 섞어 양념을 만들고 면을 버무립니다.",
+      "썬 김치·오이·상추·양파를 올리고 삶은 달걀과 구운 김을 곁들입니다."
+    ],
+    "en": [
+      "Boil the thin wheat noodles, rinse them thoroughly with cold water and drain.",
+      "Mix gochujang, vinegar, sugar and soy sauce with minced garlic, sesame oil and sesame seeds. Toss the noodles in the dressing.",
+      "Top with sliced kimchi, cucumber, lettuce and onion. Serve with boiled egg and roasted seaweed."
+    ],
+    "reference": "https://www.hansik.or.kr/board/re/view/323?bbsSeq=56832&menuSn=193",
+    "credit": "한식진흥원",
+    "credit_en": "Korean Food Promotion Institute",
+    "cutout_outline": {
+      "paths": [
+        [
+          ["M", 0.9231, 53.3487],
+          ["C", 1.5385, 34.1801, 10.0, 20.7852, 23.2308, 13.6259],
+          ["C", 34.1538, 7.3903, 45.3846, 5.7737, 56.3077, 7.1594],
+          ["C", 72.1538, 9.0069, 88.7692, 21.0162, 95.6923, 37.4134],
+          ["C", 99.2308, 45.4965, 100.6154, 55.4273, 99.0769, 65.127],
+          ["C", 96.6154, 80.3695, 88.0, 91.9169, 75.6923, 100.0],
+          ["L", 26.6154, 100.0],
+          ["C", 12.6154, 92.3788, 3.2308, 79.2148, 1.3846, 65.5889],
+          ["C", 0.7692, 61.4319, 0.6154, 56.582, 0.9231, 53.3487],
+          ["Z"]
+        ]
+      ]
+    }
+  },
+  {
+    "food_id": 39,
+    "name_ko": "어묵",
+    "previous_recipe_sha256": "53960e51f96af9a4346b4d738549559355d0c4403e4aa7c778e48c71fca013e4",
+    "photo_id": 399,
+    "source_sha256": "f8aa98ae6fa4ab20a2d76fd442d0b7d2ed1cea4ff3d092d41dc4afde0e54c8b1",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Korea_fish_cake_soup-Eomuk-Tang_%EC%96%B4%EB%AC%B5%ED%83%95-_(6768498759).jpg",
+    "license": "CC BY 2.0",
+    "author": "Chloe Lim from Seoul, South Korea",
+    "ingredients": [
+      [
+        "어묵",
+        "fish cakes"
+      ],
+      [
+        "무",
+        "Korean radish"
+      ],
+      [
+        "멸치·다시마 육수",
+        "anchovy and kelp stock"
+      ],
+      [
+        "대파",
+        "green onion"
+      ],
+      [
+        "다진 마늘",
+        "minced garlic"
+      ],
+      [
+        "간장",
+        "soy sauce"
+      ],
+      [
+        "소금",
+        "salt"
+      ],
+      [
+        "후추",
+        "black pepper"
+      ]
+    ],
+    "ko": [
+      "어묵을 한입 크기로 자르고 끓는 물에 살짝 데칩니다. 무와 대파를 썹니다.",
+      "멸치·다시마 육수에 무와 대파를 넣고 무가 부드러워질 때까지 끓입니다.",
+      "어묵과 다진 마늘을 넣어 한 번 더 끓입니다. 간장과 소금으로 간하고 후추를 조금 넣습니다."
+    ],
+    "en": [
+      "Cut the fish cakes into bite-sized pieces and briefly blanch them in boiling water. Slice the radish and green onion.",
+      "Simmer the radish and green onion in anchovy and kelp stock until the radish is tender.",
+      "Add the fish cakes and minced garlic and simmer briefly. Season with soy sauce, salt and a little black pepper."
+    ],
+    "description_ko": "이 음식은 생선살을 갈아 만든 가공식품입니다. 사진과 조리 예시에서는 이 음식을 무와 함께 멸치 육수에 끓입니다.",
+    "description_en": "This food is a fish cake made from ground fish. The photo and preparation show the fish cakes simmered with radish in anchovy broth.",
+    "reference": "https://www.hansik.or.kr/magazines/list/magazineDetail/39/3097?menuSn=429",
+    "credit": "한식진흥원의 어묵탕",
+    "credit_en": "Korean Food Promotion Institute’s eomuk tang",
+    "cutout_outline": {
+      "paths": [
+        [
+          ["M", 6.9307, 51.4035],
+          ["C", 5.9406, 47.3684, 15.099, 43.6842, 16.5842, 41.2281],
+          ["C", 16.8317, 39.6491, 10.8911, 40.8772, 10.6436, 39.2982],
+          ["C", 10.1485, 36.8421, 17.0792, 35.9649, 20.7921, 34.386],
+          ["C", 23.7624, 32.4561, 24.2574, 32.9825, 26.2376, 35.614],
+          ["C", 26.9802, 36.8421, 31.6832, 35.614, 35.396, 34.2105],
+          ["C", 39.8515, 32.807, 44.0594, 32.4561, 48.0198, 32.4561],
+          ["C", 46.7822, 28.0702, 44.802, 20.1754, 46.0396, 15.9649],
+          ["C", 46.7822, 15.4386, 50.7426, 16.1404, 55.198, 14.9123],
+          ["C", 59.901, 13.3333, 62.6238, 12.1053, 63.6139, 13.8596],
+          ["C", 64.8515, 16.6667, 66.8317, 20.5263, 68.0693, 22.4561],
+          ["C", 70.0495, 24.0351, 74.505, 26.6667, 78.7129, 30.0],
+          ["C", 84.1584, 31.9298, 90.099, 39.4737, 92.8218, 44.0351],
+          ["C", 96.7822, 48.7719, 99.505, 52.1053, 100.0, 57.3684],
+          ["L", 100.0, 67.3684],
+          ["C", 97.7723, 77.3684, 89.8515, 83.8596, 79.703, 87.7193],
+          ["C", 71.7822, 90.7018, 60.6436, 92.1053, 50.495, 92.1053],
+          ["C", 34.6535, 92.1053, 20.297, 87.7193, 12.6238, 81.5789],
+          ["C", 7.6733, 77.5439, 4.9505, 72.1053, 4.9505, 65.9649],
+          ["C", 4.4554, 62.2807, 5.198, 58.4211, 4.2079, 55.7895],
+          ["C", 1.7327, 54.2105, 2.2277, 51.7544, 6.9307, 51.4035],
+          ["Z"]
+        ],
+        [
+          ["M", 5.9406, 0.0],
+          ["L", 7.6733, 0.0],
+          ["C", 14.3564, 8.4211, 25.0, 22.6316, 36.3861, 33.6842],
+          ["L", 34.4059, 34.386],
+          ["C", 24.0099, 23.3333, 12.6238, 8.9474, 5.9406, 0.0],
+          ["Z"]
+        ],
+        [
+          ["M", 0.0, 12.2807],
+          ["C", 5.9406, 19.4737, 12.6238, 28.4211, 19.3069, 36.3158],
+          ["L", 17.3267, 36.8421],
+          ["C", 11.3861, 28.9474, 5.198, 20.8772, 0.0, 14.386],
+          ["Z"]
+        ],
+        [
+          ["M", 45.297, 0.0],
+          ["L", 47.2772, 0.0],
+          ["L", 55.198, 15.7895],
+          ["L", 53.4653, 16.3158],
+          ["Z"]
+        ],
+        [
+          ["M", 0.0, 40.3509],
+          ["C", 3.2178, 43.6842, 6.1881, 46.4912, 9.4059, 48.4211],
+          ["L", 7.6733, 49.4737],
+          ["C", 4.703, 47.0175, 1.7327, 43.6842, 0.0, 42.6316],
+          ["Z"]
+        ]
+      ],
+      "retain_green": [
+        [46.5347, 16.3158],
+        [73.2673, 13.5088],
+        [86.3861, 11.4035],
+        [100.0, 11.5789],
+        [100.0, 54.9123],
+        [92.0792, 46.6667],
+        [81.1881, 34.2105],
+        [67.3267, 26.3158],
+        [46.5347, 28.7719]
+      ]
+    }
+  },
+  {
+    "food_id": 40,
+    "name_ko": "호떡",
+    "previous_recipe_sha256": "4623110a189594eb9a6f9b1926a2b3d97fa90ce574921f83f97959798c5a4096",
+    "photo_id": 400,
+    "source_sha256": "352509e4e2da73e55144dda9da7d92490e9461fa5e8a00fe4df951a2e01a9e63",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Korean_snack-Hotteok-01.jpg",
+    "license": "CC BY 2.0",
+    "author": "by yearofeats",
+    "ingredients": [
+      [
+        "밀가루",
+        "wheat flour"
+      ],
+      [
+        "찹쌀가루",
+        "glutinous rice flour"
+      ],
+      [
+        "이스트",
+        "yeast"
+      ],
+      [
+        "물",
+        "water"
+      ],
+      [
+        "우유",
+        "milk"
+      ],
+      [
+        "설탕",
+        "sugar"
+      ],
+      [
+        "소금",
+        "salt"
+      ],
+      [
+        "식용유",
+        "cooking oil"
+      ],
+      [
+        "흑설탕",
+        "dark brown sugar"
+      ],
+      [
+        "계피가루",
+        "ground cinnamon"
+      ],
+      [
+        "땅콩",
+        "peanuts"
+      ]
+    ],
+    "ko": [
+      "밀가루와 찹쌀가루에 이스트·설탕·소금을 넣고 따뜻한 물과 우유를 섞어 반죽합니다. 반죽이 부풀도록 둡니다.",
+      "흑설탕·계피가루·다진 땅콩을 섞어 소를 만듭니다. 나눈 반죽에 소를 넣고 가장자리를 잘 봉합니다.",
+      "식용유를 두른 팬에 반죽을 넣고 눌러 펴서 양면이 노릇해질 때까지 굽습니다."
+    ],
+    "en": [
+      "Mix wheat flour and glutinous rice flour with yeast, sugar and salt. Add warm water and milk, knead the dough and allow it to rise.",
+      "Mix dark brown sugar, ground cinnamon and chopped peanuts for the filling. Divide the dough, add the filling and seal the edges.",
+      "Flatten each portion in an oiled pan and cook until golden on both sides."
+    ],
+    "reference": "https://kculture.or.kr/cms/content/view/858",
+    "credit": "한식문화상자",
+    "credit_en": "Korean Food Culture Box",
+    "cutout_outline": {
+      "paths": [
+        [
+          ["M", 7.8462, 50.2049],
+          ["C", 9.0769, 47.541, 11.3846, 45.9016, 14.0, 44.2623],
+          ["C", 18.3077, 41.5984, 22.4615, 40.7787, 24.4615, 40.9836],
+          ["C", 27.6923, 40.9836, 29.6923, 43.2377, 29.8462, 46.7213],
+          ["C", 30.3077, 50.0, 28.1538, 53.8934, 25.0769, 56.5574],
+          ["C", 21.5385, 59.6311, 15.2308, 61.2705, 12.3077, 59.8361],
+          ["C", 9.6923, 58.8115, 7.6923, 56.1475, 7.6923, 52.6639],
+          ["C", 7.5385, 51.6393, 7.6923, 51.0246, 7.8462, 50.2049],
+          ["Z"]
+        ],
+        [
+          ["M", 24.7692, 60.041],
+          ["C", 25.8462, 56.5574, 28.6154, 54.0984, 31.8462, 52.2541],
+          ["C", 36.0, 50.4098, 40.4615, 49.1803, 43.8462, 50.4098],
+          ["C", 47.0769, 51.8443, 49.6923, 55.123, 49.6923, 59.2213],
+          ["C", 50.1538, 62.5, 48.6154, 65.5738, 45.6923, 68.2377],
+          ["C", 42.4615, 71.3115, 38.6154, 72.9508, 34.3077, 72.9508],
+          ["C", 30.4615, 72.9508, 27.3846, 70.6967, 26.0, 67.623],
+          ["C", 24.7692, 65.3689, 24.3077, 62.7049, 24.7692, 60.041],
+          ["Z"]
+        ]
+      ]
+    }
+  },
+  {
+    "food_id": 41,
+    "name_ko": "붕어빵",
+    "previous_recipe_sha256": "d1f94edcd261bae2bc4f3a0ebb256c8f7c07bdb6041b7da226583646b5ba0405",
+    "photo_id": 401,
+    "source_sha256": "7dba3a047925eee4c43dd3b7df389ebb46d8e15a36b3fcf067e105263e6a5984",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Bungeoppang-01.jpg",
+    "license": "Public domain",
+    "author": "Siqbal at en.wikipedia",
+    "ingredients": [
+      [
+        "밀가루",
+        "wheat flour"
+      ],
+      [
+        "베이킹파우더",
+        "baking powder"
+      ],
+      [
+        "달걀",
+        "egg"
+      ],
+      [
+        "우유",
+        "milk"
+      ],
+      [
+        "설탕",
+        "sugar"
+      ],
+      [
+        "소금",
+        "salt"
+      ],
+      [
+        "버터",
+        "butter"
+      ],
+      [
+        "팥앙금",
+        "sweet red bean paste"
+      ]
+    ],
+    "ko": [
+      "밀가루·베이킹파우더에 달걀·우유·설탕·소금을 섞어 흐르는 반죽을 만듭니다.",
+      "예열한 붕어빵 틀에 버터를 얇게 바릅니다. 반죽을 조금 붓고 팥앙금을 올린 뒤 반죽을 더 부어 덮습니다.",
+      "틀을 닫고 뒤집어 가며 양면이 노릇하고 반죽 속까지 익을 때까지 굽습니다."
+    ],
+    "en": [
+      "Mix wheat flour, baking powder, egg, milk, sugar and salt into a pourable batter.",
+      "Lightly butter a preheated fish-shaped mold. Add a little batter, place the sweet red bean paste in the center and cover it with more batter.",
+      "Close the mold and turn as needed until both sides are golden and the batter is cooked through."
+    ],
+    "reference": "https://www.infomadang.co.kr/recipe/view.html?ctg=&gotopage=2&idx=752&tblname=zzamyang",
+    "credit": "인포마당의 붕어빵 조리 예시",
+    "credit_en": "Infomadang’s bungeoppang preparation",
+    "cutout_outline": {
+      "paths": [
+        [
+          ["M", 6.9231, 49.7951],
+          ["C", 6.3077, 46.7213, 8.0, 42.0082, 8.9231, 40.7787],
+          ["C", 9.3846, 39.5492, 10.4615, 38.7295, 10.7692, 39.1393],
+          ["L", 10.4615, 40.3689],
+          ["L", 13.0769, 38.6711],
+          ["L", 12.7692, 39.7541],
+          ["C", 13.8462, 39.209, 14.9231, 37.7745, 15.5385, 37.5953],
+          ["L", 15.2308, 39.7469],
+          ["L", 16.9231, 38.1332],
+          ["L", 17.0769, 39.0297],
+          ["C", 18.0, 37.9539, 19.3846, 36.041, 20.0, 37.0574],
+          ["L", 19.5385, 39.209],
+          ["C", 21.2308, 37.5953, 24.0, 36.8607, 25.0769, 35.8361],
+          ["L", 24.7692, 37.5953],
+          ["L", 28.1538, 36.4508],
+          ["L", 29.6923, 36.2459],
+          ["L", 32.1538, 34.1967],
+          ["L", 34.0, 32.1475],
+          ["L", 34.4615, 34.4016],
+          ["L", 35.5385, 32.1475],
+          ["L", 36.4615, 33.582],
+          ["L", 37.5385, 32.9672],
+          ["L", 39.2308, 34.4016],
+          ["L", 40.9231, 31.7377],
+          ["L", 42.0, 33.582],
+          ["L", 43.6923, 34.1967],
+          ["L", 44.6154, 33.377],
+          ["L", 45.5385, 34.4016],
+          ["L", 46.6154, 33.1721],
+          ["L", 47.3846, 34.6066],
+          ["L", 49.6923, 33.377],
+          ["L", 50.6154, 33.7869],
+          ["L", 51.8462, 32.7623],
+          ["L", 53.0769, 33.7869],
+          ["L", 54.4615, 32.7623],
+          ["L", 56.0, 34.4016],
+          ["L", 57.5385, 33.582],
+          ["L", 58.3077, 32.5574],
+          ["L", 59.5385, 32.5574],
+          ["L", 61.0769, 30.918],
+          ["L", 62.1538, 32.1475],
+          ["L", 63.8462, 30.5082],
+          ["L", 65.2308, 32.5574],
+          ["L", 66.1538, 32.3525],
+          ["L", 67.3846, 33.1721],
+          ["L", 68.9231, 30.5082],
+          ["L", 70.1538, 32.3525],
+          ["L", 71.8462, 33.1721],
+          ["L", 73.3846, 33.1721],
+          ["L", 74.3077, 34.1967],
+          ["L", 76.1538, 34.8115],
+          ["L", 78.0, 34.6066],
+          ["C", 81.2308, 35.8361, 83.0769, 38.4918, 83.8462, 40.1056],
+          ["C", 84.9231, 39.0297, 85.8462, 37.7745, 86.3077, 39.0297],
+          ["C", 86.9231, 40.2848, 87.2308, 41.1814, 87.0769, 42.0779],
+          ["C", 88.4615, 40.6434, 89.0769, 39.5676, 90.0, 39.9263],
+          ["C", 90.7692, 40.1056, 91.5385, 41.7192, 92.0, 42.4365],
+          ["C", 93.3846, 42.0779, 94.0, 44.2623, 94.7692, 45.6967],
+          ["C", 96.0, 48.1557, 96.0, 50.6148, 94.9231, 52.0492],
+          ["C", 93.8462, 53.2787, 93.0769, 53.2787, 92.1538, 52.6639],
+          ["C", 91.3846, 54.5082, 90.0, 54.7131, 88.9231, 53.8934],
+          ["C", 88.1538, 55.5328, 86.9231, 55.7377, 85.3846, 54.918],
+          ["C", 83.6923, 57.582, 81.5385, 55.3279, 79.8462, 54.3033],
+          ["C", 78.3077, 57.377, 76.9231, 57.1721, 75.0769, 56.7623],
+          ["C", 74.0, 58.8115, 72.0, 58.6066, 70.9231, 57.1721],
+          ["C", 69.8462, 59.6311, 68.7692, 59.4262, 66.9231, 58.6066],
+          ["C", 65.6923, 61.0656, 63.8462, 61.0656, 62.7692, 60.2459],
+          ["C", 61.5385, 62.5, 60.3077, 62.2951, 58.7692, 61.0656],
+          ["C", 57.3846, 63.7295, 55.8462, 63.7295, 53.8462, 62.2951],
+          ["C", 52.4615, 63.9344, 51.2308, 64.959, 49.6923, 63.9344],
+          ["C", 48.6154, 65.5738, 47.5385, 65.5738, 46.0, 64.1393],
+          ["C", 44.4615, 66.1885, 42.1538, 66.1885, 40.6154, 64.959],
+          ["C", 38.6154, 66.8033, 37.0769, 66.3934, 36.0, 64.959],
+          ["C", 34.0, 66.1885, 32.4615, 66.1885, 30.4615, 64.7541],
+          ["C", 30.9231, 68.6475, 30.1538, 77.459, 28.7692, 82.377],
+          ["C", 27.8462, 87.0902, 24.4615, 87.7049, 23.0769, 83.4016],
+          ["C", 22.1538, 80.7377, 22.1538, 77.459, 22.1538, 74.5902],
+          ["C", 22.4615, 79.7131, 21.0769, 86.8852, 19.0769, 88.5246],
+          ["C", 17.2308, 89.959, 14.9231, 84.8361, 14.1538, 80.7377],
+          ["C", 13.2308, 76.4344, 13.0769, 72.1311, 12.9231, 69.4672],
+          ["C", 11.5385, 73.3607, 9.8462, 73.3607, 9.2308, 70.082],
+          ["C", 8.3077, 66.8033, 8.9231, 61.4754, 10.1538, 56.9672],
+          ["C", 7.8462, 59.6311, 6.4615, 55.9426, 6.9231, 49.7951],
+          ["Z"]
+        ]
+      ]
+    }
+  },
+  {
+    "food_id": 398,
+    "name_ko": "납작만두",
+    "previous_recipe_sha256": "9b4a993e6d9a9961ddc55719dad7cf1ec8be0aca6c654bbbaed2d911ad9da502",
+    "photo_id": 452,
+    "source_sha256": "f7d6e623dcd4d1f2b825102766c72e99d9d2135a4b1aa565facb55f6393c4a32",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Napjak_mandu_at_Miseongdang_Napjak_Mandu.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Arumdaum",
+    "ingredients": [
+      [
+        "만두피",
+        "dumpling wrappers"
+      ],
+      [
+        "당면",
+        "glass noodles"
+      ],
+      [
+        "파",
+        "green onion"
+      ],
+      [
+        "부추",
+        "garlic chives"
+      ],
+      [
+        "물",
+        "water"
+      ],
+      [
+        "식용유",
+        "cooking oil"
+      ],
+      [
+        "간장",
+        "soy sauce"
+      ]
+    ],
+    "ko": [
+      "당면을 삶아 물기를 빼고 잘게 자릅니다. 다진 파와 부추를 섞어 소를 만듭니다.",
+      "얇은 만두피에 소를 조금씩 넣고 반달 모양으로 접어 납작하게 붙입니다.",
+      "만두를 물에서 한 번 익힌 뒤 건져 물기를 빼고, 기름을 두른 팬에 노릇하게 굽습니다. 간장 양념을 곁들입니다."
+    ],
+    "en": [
+      "Cook the glass noodles, drain and chop them finely. Mix with chopped green onion and garlic chives.",
+      "Put a small amount of filling in a thin wrapper. Fold it into a half-moon and seal it flat.",
+      "Boil the dumplings briefly, drain them and pan-fry in oil until golden. Serve with seasoned soy sauce."
+    ],
+    "description_ko": "얇은 밀가루 피에 당면과 파·부추를 조금 넣어 납작하게 빚은 뒤 굽는 대구의 음식입니다.",
+    "description_en": "Thin, flat Daegu dumplings with a small filling of glass noodles, green onion and garlic chives, pan-fried until lightly crisp.",
+    "reference": "https://www.daegufood.go.kr/kor/food/food_10mi.asp?gotoPage=1&idx=1417&snm=27&ta=5&tc=L1-2",
+    "credit": "대구푸드의 미성당 납작만두와 한국관광공사의 조리 설명",
+    "credit_en": "Daegu Food’s Miseongdang listing and VISITKOREA’s preparation description",
+    "additional_reference": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=2162651f-7120-4063-a1e7-6e2abee0aa27",
+    "cutout_outline": {
+      "paths": [
+        [
+          ["M", 18.1538, 50.2049],
+          ["C", 17.5385, 32.582, 26.6154, 16.1885, 41.0769, 12.7049],
+          ["C", 49.5385, 10.6557, 60.0, 13.1148, 67.3846, 19.877],
+          ["C", 75.3846, 27.2541, 81.2308, 40.1639, 80.7692, 50.8197],
+          ["C", 80.4615, 62.7049, 75.5385, 75.0, 67.8462, 80.9426],
+          ["C", 62.4615, 85.2459, 57.0769, 86.6803, 53.5385, 87.0902],
+          ["C", 44.1538, 87.5, 34.4615, 83.6066, 27.0769, 75.4098],
+          ["C", 21.6923, 68.8525, 18.3077, 60.041, 18.1538, 50.2049],
+          ["Z"]
+        ]
+      ]
+    }
+  }
+]

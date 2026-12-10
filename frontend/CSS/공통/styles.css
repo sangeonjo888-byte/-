@@ -269,10 +269,10 @@ body *::after {
   z-index: 1001;
   top: 0;
   bottom: 0;
-  right: max(0px, calc((100vw - 430px) / 2));
+  right: 0;
   width: min(76vw, 300px);
-  max-height: 100dvh;
-  min-height: 100dvh;
+  max-height: var(--app-frame-height, 100dvh);
+  min-height: var(--app-frame-height, 100dvh);
   box-sizing: border-box;
   overscroll-behavior: contain;
   touch-action: pan-y;

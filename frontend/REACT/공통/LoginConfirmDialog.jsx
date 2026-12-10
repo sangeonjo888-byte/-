@@ -5,11 +5,10 @@ import googleMark from '../../assets/entry/google-g-logo.png';
 import { hasSession } from '../../JS/공통/backendApi.js';
 import '../../CSS/공통/login-confirm-dialog.css';
 
-export default function LoginConfirmDialog({ open, initialStep = 'confirm', onCancel, onConfirm, onAuthenticated, showCancel = false }) {
+export default function LoginConfirmDialog({ open, onCancel, onAuthenticated, showCancel = false }) {
   const dialogRef = useRef(null);
   const titleId = useId();
   const language = useLanguage();
-  const [step, setStep] = useState(initialStep);
   const [loginMessage, setLoginMessage] = useState('');
 
   useEffect(() => {
@@ -17,20 +16,13 @@ export default function LoginConfirmDialog({ open, initialStep = 'confirm', onCa
     if (!dialog) return;
     if (open) {
       if (!dialog.open) dialog.showModal();
-      setStep(initialStep);
       setLoginMessage('');
     }
     if (!open) {
       if (dialog.open) dialog.close();
-      setStep('confirm');
       setLoginMessage('');
     }
-  }, [open, initialStep]);
-
-  function continueToLogin() {
-    setLoginMessage('');
-    setStep('login');
-  }
+  }, [open]);
 
   function finishLogin() {
     if (!hasSession()) {
@@ -51,25 +43,17 @@ export default function LoginConfirmDialog({ open, initialStep = 'confirm', onCa
       onClick={event => { if (event.target === event.currentTarget) onCancel?.(); }}
     >
       <section>
-        {step === 'confirm' ? <>
-          <h2 id={titleId}>{translate('로그인하시겠습니까?', language)}</h2>
-          <div className="login-confirm-actions">
-            <button type="button" className="login-confirm-no" onClick={onCancel}>{translate('아니요', language)}</button>
-            <button type="button" className="login-confirm-yes" onClick={onConfirm || continueToLogin}>{translate('예', language)}</button>
-          </div>
-        </> : <>
-          <h2 id={titleId}>{translate('Google 로그인', language)}</h2>
-          <p className="login-confirm-description">
-            {language === 'ko'
-              ? <>처음 오셨다면 Google 계정으로<br />가입까지 한 번에 진행돼요.</>
-              : translate('처음 오셨다면 Google 계정으로 가입까지 한 번에 진행돼요.', language)}
-          </p>
-          <div className={showCancel ? 'login-confirm-actions login-confirm-google-actions' : undefined}>
-            {open && <GoogleLoginButton onSuccess={finishLogin} onMessage={setLoginMessage} label="계속하기" icon={googleMark} />}
-            {showCancel && <button type="button" onClick={onCancel}>{translate('취소', language)}</button>}
-          </div>
-          {loginMessage && <p className="login-confirm-message" role="status">{translate(loginMessage, language)}</p>}
-        </>}
+        <h2 id={titleId}>{translate('Google 로그인', language)}</h2>
+        <p className="login-confirm-description">
+          {language === 'ko'
+            ? <>처음 오셨다면 Google 계정으로<br />가입까지 한 번에 진행돼요.</>
+            : translate('처음 오셨다면 Google 계정으로 가입까지 한 번에 진행돼요.', language)}
+        </p>
+        <div className={showCancel ? 'login-confirm-actions login-confirm-google-actions' : undefined}>
+          <GoogleLoginButton onSuccess={finishLogin} onMessage={setLoginMessage} label="계속하기" icon={googleMark} />
+          {showCancel && <button type="button" onClick={onCancel}>{translate('취소', language)}</button>}
+        </div>
+        {loginMessage && <p className="login-confirm-message" role="status">{translate(loginMessage, language)}</p>}
       </section>
     </dialog>
   );

@@ -1,0 +1,50 @@
+/* 원본 1024×1536 이미지의 상단 180px·하단 280px은 같은 배율로 유지합니다.
+   장식 없는 중앙과 수직 테두리만 늘려 긴 화면에서도 풍경과 리본이 변형되지 않게 합니다. */
+#root .app-shell.common-design-layout {
+  --common-design-top: max(10px, var(--app-safe-top, 0px));
+  --common-navigation-height: 68px;
+  --common-navigation-edge: max(8px, var(--app-safe-bottom, 0px));
+  --common-navigation-space: calc(var(--common-navigation-height) + var(--common-navigation-edge) + 10px);
+  --common-design-width: var(--app-frame-width);
+  --common-landscape-height: calc(var(--common-design-width) * 280 / 1024);
+  --common-content-gutter: clamp(20px, 6cqw, 26px);
+  --common-landscape-gap: 12px;
+  position: relative;
+  isolation: isolate;
+}
+#root .app-shell.common-design-layout:has(> .common-design-background)::before,
+#root .app-shell.common-design-layout:has(> .common-design-background)::after {
+  content: none !important;
+  background: none !important;
+}
+.common-design-layout > .common-design-background {
+  position: absolute;
+  z-index: 0;
+  inset: var(--common-design-top) 0 var(--common-navigation-space);
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 0;
+  border-image-slice: 180 40 280 fill;
+  border-image-width: calc(var(--common-design-width) * 180 / 1024) calc(var(--common-design-width) * 40 / 1024) calc(var(--common-design-width) * 280 / 1024);
+  border-image-repeat: stretch;
+  pointer-events: none;
+  user-select: none;
+}
+/* 콘텐츠는 풍경이 시작되는 위치 위에서만 스크롤합니다. */
+#root .app-shell.common-design-layout:has(> .common-design-background) > .common-design-content {
+  position: absolute;
+  z-index: 1;
+  top: var(--app-main-header-height);
+  /* 기존 공통 프레임의 !important 하단 위치보다 풍경 보호 영역을 우선합니다. */
+  bottom: max(calc(var(--common-navigation-space) + var(--common-landscape-height) + var(--common-landscape-gap)), var(--home-keyboard-inset, 0px)) !important;
+  inset-inline: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-inline: var(--common-content-gutter);
+}
+#root .app-shell.common-design-layout > .bottom-nav {
+  z-index: 12;
+  bottom: var(--common-navigation-edge);
+  height: var(--common-navigation-height);
+}

@@ -1,0 +1,222 @@
+/* 홈에만 적용하여 다른 페이지의 프레임과 공용 도감 디자인을 보존합니다. */
+#root .app-shell.is-search-home {
+  --app-frame-width: min(calc(100vw - var(--app-safe-left) - var(--app-safe-right)), 430px);
+  --app-frame-height: min(100dvh, 920px);
+  --atlas-top: max(12px, var(--app-safe-top));
+  --atlas-gutter: clamp(20px, 6cqw, 26px);
+  --atlas-nav-height: 68px;
+  --atlas-nav-edge: max(8px, var(--app-safe-bottom));
+  --app-bottom-nav-space: calc(var(--atlas-nav-height) + var(--atlas-nav-edge) + 10px);
+  --app-main-header-height: calc(var(--common-design-top) + 78px);
+  height: var(--app-frame-height);
+  max-height: var(--app-frame-height);
+  width: var(--app-frame-width);
+  background: #fbf5ee !important;
+  color: var(--atlas-ink);
+  font-family: var(--font);
+}
+#root .app-shell.is-search-home:has(> .app-header) {
+  --app-main-header-height: calc(var(--common-design-top) + 78px);
+}
+#root .app-shell.common-design-layout.is-search-home:has(> .app-header) > #homeScreen {
+  display: block;
+  inset: var(--app-main-header-height) 0 max(calc(var(--common-navigation-space) + var(--common-landscape-height) + var(--common-landscape-gap)), var(--home-keyboard-inset, 0px));
+  padding: 10px var(--common-content-gutter) 0;
+  scroll-padding-block: 20px;
+}
+.is-search-home .home-finder-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 0;
+}
+#root .app-shell.is-search-home .home-finder {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 20px;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#root .app-shell.is-search-home h1.home-search-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: static;
+  margin: 0 0 2px;
+  padding: 0;
+  color: var(--atlas-ink);
+  font: 700 26px/1.35 var(--font);
+  letter-spacing: -.04em;
+  text-align: left;
+}
+.home-search-title svg { width: 29px; height: 29px; color: var(--atlas-wine); flex: none; }
+.home-photo-upload {
+  position: relative;
+  box-sizing: border-box;
+  height: 178px;
+  flex: none;
+  overflow: hidden;
+  border: 1px dashed var(--atlas-wine);
+  border-radius: 16px;
+  background: rgb(255 252 247 / 65%);
+}
+.is-search-home .home-photo-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--atlas-ink);
+  font-family: inherit;
+  cursor: pointer;
+}
+.home-photo-empty > svg { width: 60px; height: 52px; color: #bf867c; }
+.home-photo-empty .photo-add-badge { fill: var(--atlas-wine); stroke: var(--atlas-card); stroke-width: 1.4; }
+.home-photo-empty .photo-add-plus { stroke: white; }
+.home-photo-empty strong { font-size: 17px; font-weight: 650; line-height: 1.4; }
+.home-photo-empty > span { max-width: 28ch; color: var(--atlas-muted); font-size: 13px; line-height: 1.5; word-break: keep-all; }
+.home-photo-upload.has-photo {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  border-style: solid;
+  border-color: var(--atlas-line);
+}
+
+/* 공통 미리보기의 절대 위치를 해제해 사진과 조작 버튼이 겹치지 않게 합니다. */
+.is-search-home .home-photo-upload > .home-photo-preview {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 6px 6px 0;
+  object-fit: contain;
+  box-sizing: border-box;
+}
+
+.home-photo-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 0 7% 2px;
+}
+
+.home-photo-controls > button {
+  justify-self: center;
+  max-width: 100%;
+  min-height: 26px;
+  padding: 3px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--atlas-wine);
+  font: 500 10px/1.3 var(--font);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.home-photo-controls > button:focus-visible { outline-offset: -2px; }
+.home-photo-loading { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(255 252 247 / 90%); color: var(--atlas-wine); font-size: 14px; }
+.home-description-field { display: grid; gap: 9px; }
+.home-description-field label { display: flex; align-items: center; gap: 8px; color: var(--atlas-ink); font-size: 16px; font-weight: 650; line-height: 1.5; }
+.home-description-field label svg { width: 22px; height: 22px; color: var(--atlas-wine); flex: none; }
+.home-description-field label small { color: var(--atlas-muted); font-size: 13px; font-weight: 400; }
+#root .app-shell.is-search-home .home-finder textarea {
+  width: 100%;
+  height: 62px;
+  min-height: 62px;
+  padding: 10px 14px;
+  border: 1px solid var(--atlas-line);
+  border-radius: 12px;
+  background: var(--atlas-card);
+  color: var(--atlas-ink);
+  font: 400 16px/1.35 var(--font);
+  resize: none;
+  max-height: 140px;
+  scroll-margin-block: 20px;
+}
+#root .app-shell.is-search-home .home-finder textarea::placeholder { color: var(--atlas-muted); font-size: 14px; }
+.home-search-hint { display: flex; align-items: flex-start; justify-content: center; gap: 7px; margin: -5px 0; color: var(--atlas-muted); font-size: 12px; line-height: 1.6; text-align: left; }
+.home-search-hint > span { font-size: 16px; line-height: 1.2; flex: none; }
+#root .app-shell.is-home.is-atlas-home.is-search-home .home-finder .home-finder-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  flex: none;
+  height: auto;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 1px solid var(--atlas-wine);
+  border-radius: 14px;
+  background: var(--atlas-wine) !important;
+  color: white !important;
+  font: 650 18px/1.4 var(--font);
+  box-shadow: none;
+  cursor: pointer;
+}
+.is-search-home .home-finder-submit svg { width: 24px; height: 24px; flex: none; }
+#root .app-shell.is-home.is-atlas-home.is-search-home .home-finder .home-finder-submit:disabled { border-color: #d8ccc4; background: #d8ccc4 !important; color: #61554f !important; cursor: default; opacity: 1; }
+.is-search-home .home-menu-translation {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 18px;
+  align-items: center;
+  flex: none;
+  gap: 12px;
+  min-height: 76px;
+  padding: 12px 14px;
+  border: 1px solid var(--atlas-line);
+  border-radius: 14px;
+  background: rgb(255 252 247 / 65%);
+  color: var(--atlas-ink);
+  text-align: left;
+  font-family: inherit;
+  box-shadow: none;
+  cursor: pointer;
+}
+.home-menu-translation > svg { width: 32px; height: 32px; color: var(--atlas-wine); }
+.home-menu-translation > span { display: grid; gap: 3px; }
+.home-menu-translation strong { font-size: 17px; line-height: 1.35; font-weight: 650; }
+.home-menu-translation small { color: var(--atlas-muted); font-size: 12px; line-height: 1.5; word-break: keep-all; }
+.home-menu-translation > svg.home-menu-arrow { width: 18px; height: 22px; }
+.is-search-home .home-photo-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  width: min(100%, 430px);
+  max-width: 100%;
+  max-height: 90dvh;
+  margin: 0 auto;
+  padding: 22px 20px max(16px, env(safe-area-inset-bottom));
+  border: 1px solid var(--atlas-line);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--atlas-card);
+  color: var(--atlas-ink);
+}
+.is-search-home .home-photo-sheet[open] { gap: 14px; }
+.is-search-home .home-photo-sheet::before { content: ''; position: absolute; top: 8px; left: calc(50% - 18px); width: 36px; height: 4px; border-radius: 4px; background: var(--atlas-line); }
+.is-search-home .home-photo-sheet .home-finder-photo-actions { grid-template-columns: 1fr; gap: 8px; }
+#root .app-shell.is-search-home .home-photo-sheet .button { justify-content: flex-start; min-height: 48px; padding-inline: 16px; color: var(--atlas-ink) !important; background: transparent !important; border-color: var(--atlas-line); font-size: 15px; }
+#root .app-shell.is-search-home .home-photo-sheet > .button { justify-content: center; color: var(--atlas-muted) !important; }
+.is-search-home :is(button, textarea):focus-visible { outline: 2px solid var(--atlas-wine); outline-offset: 3px; }
+.is-search-home .home-photo-empty:focus-visible { outline-offset: -4px; }
+@media (max-width: 350px) {
+  .is-search-home .home-photo-upload { height: 162px; }
+  .home-description-field label { font-size: 14px; }
+  .home-photo-empty strong { font-size: 15px; }
+  .home-menu-translation strong { font-size: 15px; }
+  .home-menu-translation small { font-size: 11px; }
+}

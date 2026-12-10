@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { useDialogFocus } from '../../JS/공통/useDialogFocus.js';
 import { translate, useLanguage } from './i18n/language.js';
 import '../../CSS/공통/live-camera-capture.css';
 
 export default function LiveCameraCapture({ open, onClose, onCapture }) {
   const language = useLanguage();
+  const dialogRef = useDialogFocus(open, onClose);
   const videoRef = useRef(null);
   const fallbackInputRef = useRef(null);
   const streamRef = useRef(null);
@@ -72,7 +74,7 @@ export default function LiveCameraCapture({ open, onClose, onCapture }) {
   }
 
   return (
-    <section className="live-camera-capture" role="dialog" aria-modal="true" aria-label={translate('카메라 촬영', language)}>
+    <section ref={dialogRef} className="live-camera-capture" role="dialog" aria-modal="true" aria-label={translate('카메라 촬영', language)}>
       <header className="live-camera-header">
         <button type="button" onClick={onClose} aria-label={translate('닫기', language)}>×</button>
         <strong>{translate('카메라 촬영', language)}</strong>
@@ -84,7 +86,7 @@ export default function LiveCameraCapture({ open, onClose, onCapture }) {
       </div>
       {error && <p className="live-camera-error" role="alert">{error}</p>}
       <footer className="live-camera-actions">
-        <input ref={fallbackInputRef} type="file" accept="image/*" capture="environment" onChange={useFallbackPhoto} />
+        <input ref={fallbackInputRef} type="file" accept="image/*" capture="environment" hidden onChange={useFallbackPhoto} />
         {error && <button type="button" className="live-camera-fallback" onClick={() => fallbackInputRef.current?.click()}>{translate('기기 카메라 열기', language)}</button>}
         <button type="button" className="live-camera-shutter" onClick={takePhoto} aria-label={translate('사진 찍기', language)} disabled={!ready}>
           <span aria-hidden="true" />

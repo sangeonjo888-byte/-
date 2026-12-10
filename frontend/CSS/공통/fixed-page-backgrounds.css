@@ -1,20 +1,20 @@
 /* Keep page artwork fixed to the device frame and behind every interactive layer. */
-#root .app-shell:not(.is-home) {
+#root .app-shell:not(.is-home):not(.common-design-layout) {
   isolation: isolate;
 }
 
-#root .app-shell:not(.is-home):not(:has(> .app-screen.loading-screen)):not(:has(> .app-screen.kf-entry))::before {
+#root .app-shell:not(.is-home):not(.common-design-layout):not(:has(> .app-screen.loading-screen)):not(:has(> .app-screen.kf-entry))::before {
   position: fixed;
   z-index: -1;
   top: 0;
   left: var(--app-frame-center);
   width: var(--app-frame-width);
-  height: 100dvh;
+  height: var(--app-frame-height, 100dvh);
   transform: translateX(-50%);
   pointer-events: none;
 }
 
-#root .app-shell:not(.is-home):has(> .app-header)::before {
+#root .app-shell:not(.is-home):not(.common-design-layout):has(> .app-header)::before {
   filter: saturate(.7) contrast(.9) brightness(.94);
 }
 
@@ -31,7 +31,7 @@
   z-index: -1;
   inset: 0 auto 0 var(--app-frame-center);
   width: var(--app-frame-width);
-  height: 100dvh;
+  height: var(--app-frame-height, 100dvh);
   transform: translateX(-50%);
   background-color: var(--entry-hanji-color, #f5e5cc);
   background-image: var(--entry-hanji-image);
@@ -59,7 +59,7 @@
   z-index: -1;
   inset: 0 auto 0 var(--app-frame-center);
   width: var(--app-frame-width);
-  height: 100dvh;
+  height: var(--app-frame-height, 100dvh);
   transform: translateX(-50%);
   background-color: var(--entry-hanji-color, #f5e5cc);
   background-image: var(--entry-hanji-image);

@@ -52,11 +52,7 @@ body > #root {
   justify-content: center;
 }
 
-/*
- * Mobile: fill the available device viewport.
- * Desktop preview: stay centered and capped at the phone width.
- * Do not couple frame width to viewport height or force a fixed aspect ratio.
- */
+/* 앱 프레임의 공통 여백과 스크롤 경계를 정의합니다. */
 .app-shell {
   box-sizing: border-box;
   width: min(100%, var(--app-frame-max));
@@ -208,7 +204,7 @@ body > #root {
 .app-shell header .profile-button > .profile-avatar {
   position: relative;
   width: 26px;
-  height: 26px;
+  height: 29px;
   justify-self: center;
   border: 0;
   transform: none;
@@ -356,7 +352,7 @@ body > #root {
   position: fixed;
   z-index: 25;
   bottom: calc(var(--app-bottom-nav-height) + env(safe-area-inset-bottom) + 10px);
-  left: max(var(--app-side-space), calc((100vw - var(--app-frame-max)) / 2 + var(--app-side-space)));
+  left: var(--app-side-space);
   display: grid;
   width: 44px;
   height: 44px;
@@ -380,7 +376,7 @@ body > #root {
 .app-shell .auth-back {
   position: fixed;
   z-index: 25;
-  left: max(var(--app-side-space), calc((100vw - var(--app-frame-max)) / 2 + var(--app-side-space)));
+  left: var(--app-side-space);
   bottom: 18px;
   width: 46px;
   height: 46px;
@@ -487,7 +483,7 @@ body > #root {
   top: 0;
   left: 50%;
   width: min(100vw, var(--app-frame-max, 430px));
-  height: 100dvh;
+  height: var(--app-frame-height, 100dvh);
   transform: translateX(-50%);
   background-color: #21170f;
   background-image:
@@ -526,7 +522,7 @@ body > #root {
 }
 
 .category-menu-drawer {
-  max-height: calc(100dvh - var(--app-header-height) - 27px - env(safe-area-inset-top));
+  max-height: calc(var(--app-frame-height, 100dvh) - var(--app-header-height) - 27px - env(safe-area-inset-top));
   overflow-y: auto;
   overscroll-behavior: contain;
 }

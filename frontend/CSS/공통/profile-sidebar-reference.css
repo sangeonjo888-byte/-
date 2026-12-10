@@ -3,8 +3,8 @@
   inset: 0;
   z-index: 1;
   display: grid;
-  width: 44px;
-  height: 64px;
+  width: 47px;
+  height: 53px;
   place-items: center;
   padding: 0;
   border: 0;
@@ -17,7 +17,7 @@
 .account-drawer-edge-trigger::before {
   position: absolute;
   inset: 0 0 0 auto;
-  width: 30px;
+  width: 33px;
   border: 1px solid #c69a66;
   border-right: 0;
   border-radius: 14px 0 0 14px;
@@ -28,8 +28,8 @@
 
 .account-drawer-edge-trigger svg {
   position: relative;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   margin-left: 14px;
   fill: currentColor;
   stroke: currentColor;
@@ -45,9 +45,8 @@
 
 .account-drawer-globe {
   position: static;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .account-drawer-footer-controls { display: flex; justify-content: space-between; align-items: center; }
@@ -57,23 +56,37 @@
 .account-drawer-globe .header-language-menu { position: relative; display: block; width: 100%; height: 100%; }
 .account-drawer-globe .header-language-menu { color: #24190f; }
 .account-drawer-globe .header-language-menu > summary {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  min-height: 44px;
+  height: auto;
+  padding: 5px 10px;
+  border: 1px solid #b98c60;
+  border-radius: 999px;
+  background: #fff5e4;
+  color: #68380f;
+  font-size: 13px;
+  font-weight: 700;
   box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .account-drawer-globe .header-language-menu > summary::after { content: none !important; }
-.account-drawer-globe .header-language-menu[open] > summary { background: transparent; box-shadow: none; }
+.account-drawer-globe .header-language-menu[open] > summary { background: #fff5e4; box-shadow: none; }
+.account-drawer-globe .header-language-menu > summary:active,
+.account-drawer-globe .header-language-menu > summary:focus:not(:focus-visible) {
+  background: #fff5e4;
+  outline: none;
+}
 .account-drawer-globe .language-flag-icon { display: none; }
 .account-drawer-globe .header-language-menu > summary::before {
   content: '';
-  width: 23px;
-  height: 23px;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
   display: block;
   background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M2.8 9h18.4M2.8 15h18.4M12 2.5c2.4 2.6 3.5 5.8 3.5 9.5s-1.1 6.9-3.5 9.5C9.6 18.9 8.5 15.7 8.5 12s1.1-6.9 3.5-9.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
@@ -84,7 +97,7 @@
   right: auto !important;
   left: 0 !important;
   width: min(188px, calc(100vw - 64px));
-  max-height: min(360px, calc(100dvh - var(--app-safe-top) - var(--app-safe-bottom) - 82px));
+  max-height: min(360px, calc(var(--app-frame-height, 100dvh) - var(--app-safe-top) - var(--app-safe-bottom) - 82px));
   overflow-y: auto;
   overscroll-behavior: contain;
   transform-origin: bottom left;
@@ -224,8 +237,9 @@
   width: 100%;
   margin: 0;
   padding: 5px 12px 9px;
-  border: 0;
-  background: transparent;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
   color: #493526;
 }
 
@@ -278,12 +292,201 @@
 
 .account-drawer-backdrop.is-open { background: rgb(34 21 10 / 45%); }
 
+.app-shell .account-drawer--reference .account-drawer-show-guide {
+  width: auto;
+  min-height: 40px;
+  align-self: flex-start;
+  margin: 2px 0 8px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #784329;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.app-shell:not(.store-combo-page) .account-drawer--reference .account-drawer-menu > button.account-drawer-show-guide {
+  width: auto;
+  min-height: 40px;
+  align-self: flex-start;
+  justify-content: flex-start;
+  margin: 2px 0 8px;
+  padding: 4px 12px;
+  border: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-decoration: none;
+  text-align: left;
+}
+
+.app-shell .account-drawer--reference .account-drawer-menu > button.account-drawer-show-guide:focus-visible {
+  outline: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.account-guide-overlay {
+  position: fixed;
+  z-index: 5000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: rgb(37 23 12 / 66%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.account-guide-popup {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(calc(100vw - 56px), 320px);
+  height: min(670px, calc(var(--app-frame-height, 100dvh) - max(20px, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 20px)));
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #b9783d;
+  border-radius: 22px;
+  background: #fff0dc url('../../assets/entry/paper.webp') center / cover;
+  box-shadow: 0 18px 54px rgb(20 11 5 / 38%);
+}
+
+.account-guide-popup > .kf-entry--welcome {
+  position: relative !important;
+  inset: auto !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 8px 12px 12px !important;
+  transform: none !important;
+  overflow: hidden auto !important;
+  border-radius: inherit;
+  background: transparent !important;
+}
+
+.account-guide-popup > .kf-entry--welcome .kf-entry__welcome-spacer,
+.account-guide-popup > .kf-entry--welcome .kf-entry__bottom {
+  display: none;
+}
+
+.account-guide-popup > .kf-entry--welcome .kf-entry__welcome-body {
+  flex: 1 0 auto;
+  min-height: 0;
+  padding-block: 0 !important;
+  overflow: visible;
+}
+
+.account-guide-popup-close {
+  position: absolute;
+  z-index: 5;
+  top: max(8px, env(safe-area-inset-top));
+  right: 10px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid #b9783d;
+  border-radius: 50%;
+  background: #fff5e4;
+  color: #57351e;
+  font: inherit;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.account-guide-popup-close:focus-visible,
+.account-drawer-show-guide:focus-visible {
+  outline: 2px solid #984e32;
+  outline-offset: 2px;
+}
+
 @media (max-width: 340px) {
   .app-shell .account-drawer.account-drawer--reference,
   .app-shell:not(.store-combo-page) .account-drawer.account-drawer--reference { width: min(75vw, 292px); padding-inline: 12px; }
 }
 
+@media (max-height: 640px) {
+  .account-guide-popup { height: calc(var(--app-frame-height, 100dvh) - max(20px, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 20px)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .account-drawer.account-drawer--reference { transition-duration: 1ms; }
   .account-drawer-globe .language-options { animation-duration: 1ms; }
+}
+
+#root .app-shell .account-drawer--reference > .account-drawer-edge-trigger svg {
+  width: 24px;
+  height: 24px;
+}
+
+#root .app-shell .account-guide-popup > .kf-entry--welcome.is-feature-guide.is-guide-popup {
+  display: flex !important;
+  box-sizing: border-box;
+  flex-direction: column;
+  padding: 14px 12px 12px !important;
+  overflow: hidden !important;
+}
+
+#root .app-shell .account-guide-popup > .kf-entry--welcome.is-feature-guide.is-guide-popup .kf-entry__welcome-body {
+  --guide-panel-width: 100%;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  gap: 10px;
+  padding: 34px 0 8px !important;
+  overflow: hidden;
+}
+
+#root .app-shell .account-guide-popup > .kf-entry--welcome.is-feature-guide.is-guide-popup .kf-entry__welcome-body > h1 {
+  flex: 0 0 auto;
+  margin: 0;
+  padding-inline: 40px;
+  text-align: center;
+}
+
+#root .app-shell .account-guide-popup > .kf-entry--welcome.is-feature-guide.is-guide-popup .kf-entry__guide-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+}
+
+#root .app-shell .account-guide-popup > .kf-entry--welcome.is-feature-guide.is-guide-popup .kf-entry__guide-index-panel.is-active {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 12px;
+  overflow: hidden;
+}
+
+#root .app-shell .account-guide-popup > .kf-entry--welcome.is-feature-guide.is-guide-popup .kf-entry__guide-index-panel .kf-entry__guide-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+#root .app-shell .account-guide-popup > .kf-entry--welcome.is-feature-guide.is-guide-popup .kf-entry__guide-list svg {
+  width: 32px;
+  height: 32px;
+}
+
+#root .app-shell .account-guide-popup > .kf-entry--welcome.is-feature-guide.is-guide-popup .kf-entry__start,
+#root .app-shell .account-guide-popup > .kf-entry--welcome.is-feature-guide.is-guide-popup .kf-entry__guide-language-change {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
 }

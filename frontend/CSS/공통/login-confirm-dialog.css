@@ -1,7 +1,7 @@
 .login-confirm-dialog {
   width: min(280px, calc(100vw - 32px));
   max-width: var(--app-frame-max, 430px);
-  max-height: calc(100dvh - 32px);
+  max-height: calc(var(--app-frame-height, 100dvh) - 32px);
   margin: auto;
   padding: 0;
   overflow: visible;
@@ -115,7 +115,7 @@
 }
 
 .login-confirm-dialog:has(.login-confirm-google-actions) {
-  max-height: calc(100dvh - var(--app-safe-top, 0px) - var(--app-safe-bottom, 0px) - 24px);
+  max-height: calc(var(--app-frame-height, 100dvh) - var(--app-safe-top, 0px) - var(--app-safe-bottom, 0px) - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
 }

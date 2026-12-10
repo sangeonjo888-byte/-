@@ -1,13 +1,13 @@
 import { translate, useLanguage } from './i18n/language.js';
 import '../../CSS/공통/review-rating.css';
 
-export function ReviewRatingInput({ value = 0, onChange, disabled = false }) {
+export function ReviewRatingInput({ value = 0, onChange, disabled = false, required = false }) {
   const language = useLanguage();
   const rating = Number(value) || 0;
 
   return (
     <fieldset className="review-rating-input" disabled={disabled}>
-      <legend>{translate('별점 (선택)', language)}</legend>
+      <legend>{translate(required ? '별점 (필수)' : '별점 (선택)', language)}</legend>
       <div className="review-rating-input-row">
         <div className="review-rating-choices">
           {[1, 2, 3, 4, 5].map(star => <button key={star} type="button" className={star <= rating ? 'is-filled' : ''}

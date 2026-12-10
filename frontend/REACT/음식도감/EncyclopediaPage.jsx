@@ -1,21 +1,20 @@
+import CommonDesignLayout from '../공통/CommonDesignLayout.jsx';
 import { HanjiCard } from '../공통/HanjiControls.jsx';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import '../../CSS/음식도감/encyclopedia.css';
-import { asFood, imageUrl, loadCatalogPage } from '../../JS/공통/backendApi.js';
+import { asFood, loadCatalogPage } from '../../JS/공통/backendApi.js';
 import { translate, useLanguage } from '../공통/i18n/language.js';
 import { useTranslatedContent } from '../공통/i18n/content.js';
-import { dishLists, foodCategories, getFoodCategoryLabel } from '../../JS/음식 도감/foodCatalog.js';
+import { dishLists, encyclopediaCategories } from '../../JS/음식 도감/foodCatalog.js';
 import AppHeader from '../공통/AppHeader.jsx';
 import FloatingScrollButton from '../공통/FloatingScrollButton.jsx';
-import BottomNavigation from '../공통/BottomNavigation.jsx';
+import { SharedNavigationSlot } from '../공통/BottomNavigation.jsx';
 import ProfileSidebar from '../공통/ProfileSidebar.jsx';
 import CategorySlider from './CategorySlider.jsx';
 import { useSwipePagination } from '../공통/useSwipePagination.js';
 import PageTurnArrows from '../공통/PageTurnArrows.jsx';
 import FoodImage, { prepareFoodPhoto } from '../공통/FoodImage.jsx';
-import FoodCategoryIcon from './FoodCategoryIcon.jsx';
-import PhotoStackIcon from '../공통/PhotoStackIcon.jsx';
 import ricePhoto from '../../assets/food-category-photos/rice.png';
 import noodlePhoto from '../../assets/food-category-photos/noodle.png';
 import soupPhoto from '../../assets/food-category-photos/soup.png';
@@ -39,7 +38,6 @@ const foodCategoryPhotos = {
   desserts: dessertPhoto,
   drinks: drinkPhoto
 };
-
 let lastOpenedList;
 
 function getDishPageCount(total) {
@@ -48,27 +46,30 @@ function getDishPageCount(total) {
   return total > DISH_PAGE_SIZE && remainder >= 1 && remainder <= 3 ? count - 1 : count;
 }
 
+function EncyclopediaCategoryCard({ name, route, language, photo = foodCategoryPhotos[route] }) {
+  return (
+    <Link to={'/encyclopedia/' + route} aria-label={`${translate(name, language)} ${translate('음식 목록', language)}`}>
+      <img className="encyclopedia-home-photo" src={photo} alt="" aria-hidden="true" />
+      <strong>{translate(name, language)}</strong>
+    </Link>
+  );
+}
+
 function shouldMergeFinalDishPage(total) {
   const remainder = total % DISH_PAGE_SIZE;
   return total > DISH_PAGE_SIZE && remainder >= 1 && remainder <= 3;
 }
 
-function asCatalogFood(row) {
-  return { ...asFood(row), catalogCutout: imageUrl(row.catalog_cutout_url) };
-}
-
 async function loadCatalogRows(source, query, signal) {
-  const options = { signal, includeCatalogCutouts: true };
-  const first = await loadCatalogPage(source, 1, query, CATALOG_FETCH_SIZE, options);
-  signal.throwIfAborted();
+  const first = await loadCatalogPage(source, 1, query, CATALOG_FETCH_SIZE, { signal });
   const count = Math.ceil(first.total / CATALOG_FETCH_SIZE);
   const rest = await Promise.all(Array.from({ length: count - 1 }, (_, index) =>
-    loadCatalogPage(source, index + 2, query, CATALOG_FETCH_SIZE, options)
+    loadCatalogPage(source, index + 2, query, CATALOG_FETCH_SIZE, { signal })
   ));
   return [first, ...rest].flatMap(result => result.items);
 }
 
-function EncyclopediaPagination({ page, pageCount, onChange, language }) {
+function EncyclopediaPagination({ page, pageCount, onChange }) {
   const [pageInput, setPageInput] = useState(String(page));
 
   useEffect(() => {
@@ -88,7 +89,7 @@ function EncyclopediaPagination({ page, pageCount, onChange, language }) {
   }
 
   return (
-    <nav className="encyclopedia-pagination" aria-label={translate('음식 목록 페이지', language)}>
+    <nav className="encyclopedia-pagination" aria-label="음식 목록 페이지">
       <PageTurnArrows direction="previous" page={page} pageCount={pageCount} onChange={onChange} />
       <form key="page-input" className="encyclopedia-page-jump" onSubmit={submitPage}>
         <input
@@ -98,8 +99,8 @@ function EncyclopediaPagination({ page, pageCount, onChange, language }) {
           inputMode="numeric"
           pattern="[0-9]*"
           enterKeyHint="go"
-          aria-label={translate('페이지 번호 입력', language)}
-          title={translate('숫자를 눌러 페이지 번호를 바꿀 수 있어요', language)}
+          aria-label={`페이지 번호 입력, 전체 ${pageCount}페이지`}
+          title="숫자를 눌러 페이지 번호를 바꿀 수 있어요"
           value={pageInput}
           onChange={event => setPageInput(event.target.value)}
         />
@@ -111,12 +112,12 @@ function EncyclopediaPagination({ page, pageCount, onChange, language }) {
 }
 
 function DishPhotoCard({ food, name, onSelect }) {
-  const [failedImage, setFailedImage] = useState(null);
-  const image = food.catalogCutout || food.image;
+  const [imageFailed, setImageFailed] = useState(false);
+  const image = typeof food.image === 'string' ? food.image.trim() : '';
 
   return (
     <button
-      className="encyclopedia-dish-card"
+      className={`rice-list-link${image && !imageFailed ? ' has-photo' : ' is-name-fallback'}`}
       type="button"
       aria-label={name}
       onClick={event => {
@@ -124,81 +125,134 @@ function DishPhotoCard({ food, name, onSelect }) {
         onSelect(food, photo?.getAttribute('src') || '', Boolean(photo?.complete && photo.naturalWidth));
       }}
     >
-      <span className="encyclopedia-dish-photo" aria-hidden="true">
-        {image && failedImage !== image
-          ? <FoodImage food={food} src={image} alt="" fallbackLabel="" loading="lazy" onUnavailable={() => setFailedImage(image)} />
-          : <PhotoStackIcon />}
-      </span>
-      <strong>{name}</strong>
+      {image && !imageFailed && (
+        <FoodImage food={food} src={image} fallbackLabel="" alt="" loading="lazy" onUnavailable={() => setImageFailed(true)} />
+      )}
+      <span className="rice-list-name"><strong>{name}</strong></span>
     </button>
   );
 }
 
-function DishList({ listKey, items, status, loading, page, pageCount, onPageChange, onFoodSelect, language, translated }) {
-  const swipeHandlers = useSwipePagination(page, pageCount, onPageChange);
-  const listRef = useRef(null);
-  const [lastPage, setLastPage] = useState(null);
-  const adjacentPage = lastPage?.key === listKey && Math.abs(lastPage.page - page) === 1;
-  const preparingPage = adjacentPage && !loading && items.length > 0
-    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  useLayoutEffect(() => {
-    if (lastPage && lastPage.key !== listKey && (loading || !items.length)) {
-      setLastPage(null);
-      return;
-    }
-    if (loading || preparingPage || !items.length) return;
-    setLastPage(previous => previous?.key === listKey && previous.page === page && previous.items === items
-      ? previous : { key: listKey, page, items });
-  }, [items, lastPage, listKey, loading, page, preparingPage]);
+function EncyclopediaSearchInput({ query, onChange }) {
+  const language = useLanguage();
+  const [draft, setDraft] = useState(query);
+  const [composing, setComposing] = useState(false);
+  const commit = useRef(onChange);
+  const submittedQuery = useRef(query);
+  commit.current = onChange;
 
   useEffect(() => {
-    if (!preparingPage) return;
-    let active = true;
-    // 다음 사진이 준비되는 동안 같은 목록 요소에 기존 카드를 유지합니다.
-    Promise.all(items.map(food => prepareFoodPhoto(food.catalogCutout || food.image))).then(() => {
-      if (!active) return;
-      setLastPage({ key: listKey, page, items, offset: page > lastPage.page ? 12 : -12 });
-    });
-    return () => { active = false; };
-  }, [items, lastPage, listKey, page, preparingPage]);
+    if (submittedQuery.current === query) return;
+    submittedQuery.current = query;
+    setDraft(query);
+  }, [query]);
 
-  useLayoutEffect(() => {
-    if (lastPage?.key !== listKey || lastPage.page !== page || !lastPage.offset) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const slide = listRef.current?.animate?.(
-      [{ transform: `translateX(${lastPage.offset}px)` }, { transform: 'translateX(0)' }],
-      { duration: 200, easing: 'ease-out' }
-    );
-    return () => slide?.cancel();
-  }, [lastPage, listKey, page]);
+  useEffect(() => {
+    const next = draft.trim();
+    if (composing || next === query) return;
+    // 한글 조합이 끝난 뒤 검색어를 반영해 입력 중 화면 갱신을 줄입니다.
+    const timer = window.setTimeout(() => {
+      submittedQuery.current = next;
+      commit.current(next);
+    }, next ? 200 : 0);
+    return () => window.clearTimeout(timer);
+  }, [composing, draft, query]);
 
+  function submitSearch(event) {
+    event.preventDefault();
+    const next = draft.trim();
+    submittedQuery.current = next;
+    commit.current(next);
+    setDraft(next);
+  }
+
+  return <form className="encyclopedia-search-form" role="search" onSubmit={submitSearch}>
+    <input className="rice-search" type="search" maxLength={100} spellCheck={false} autoCorrect="off" autoCapitalize="none" enterKeyHint="search"
+      aria-label={translate('음식 이름 검색하기', language)} placeholder={translate('음식 이름 검색하기', language)}
+      value={draft} onChange={event => setDraft(event.currentTarget.value)}
+      onCompositionStart={() => setComposing(true)}
+      onCompositionEnd={event => {
+        setDraft(event.currentTarget.value);
+        setComposing(false);
+      }} />
+    <button className="encyclopedia-search-submit" type="submit" aria-label={translate('검색', language)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="10.8" cy="10.8" r="6.3" />
+        <path d="m15.5 15.5 4.2 4.2" />
+      </svg>
+    </button>
+  </form>;
+}
+
+function EncyclopediaSearchHelp({ title, language }) {
+  return <div className="heading-help-row encyclopedia-title-help">
+    <h1>{translate(title, language)}</h1>
+    <button type="button" className="heading-help-trigger"
+      aria-label={translate('도감 검색 안내', language)} aria-describedby="encyclopediaSearchHelp">?</button>
+    <span className="heading-help-tooltip" id="encyclopediaSearchHelp" role="tooltip">
+      {translate('음식 이름을 입력하면 모든 카테고리에서 찾아요.', language)}
+    </span>
+  </div>;
+}
+
+function DishList({ category, title, items, status, query, onQueryChange, page, pageCount, onPageChange, onFoodSelect, language, translated, globalSearch = false }) {
+  const swipeHandlers = useSwipePagination(page, pageCount, onPageChange);
+  const previousView = useRef({ category, query, page });
+  const sameList = previousView.current.category === category && previousView.current.query === query;
+  const pageMotion = sameList && page !== previousView.current.page
+    ? page < previousView.current.page ? 'is-previous' : 'is-next'
+    : '';
+  const dishes = items;
+
+  useEffect(() => {
+    previousView.current = { category, query, page };
+  }, [category, query, page]);
+
+  const Container = globalSearch ? 'section' : HanjiCard;
   return (
-    <section className="encyclopedia-results" aria-label={translate('음식 목록', language)}>
-      <div className="rice-heading-row">
-        <h2 className="rice-heading">{translate('음식 목록', language)}</h2>
+    <Container className={globalSearch ? 'encyclopedia-home-results' : 'encyclopedia-list'}>
+      {!globalSearch && <>
+        <EncyclopediaSearchHelp key="dish-title" title={title} language={language} />
+      </>}
+      {!globalSearch && <EncyclopediaSearchInput key={category} query={query} onChange={onQueryChange} />}
+      <div key="dish-heading" className="rice-heading-row">
+        <h2 className="rice-heading">{query ? '전체 검색 결과' : '음식 목록'}</h2>
       </div>
-      <div className="encyclopedia-list-status" role="status">
-        {status || (preparingPage ? translate('음식 정보를 불러오는 중입니다.', language) : translated.status)}
-      </div>
-      <ul ref={listRef} className="rice-list" aria-busy={loading || preparingPage} {...swipeHandlers}>
-        {(preparingPage ? lastPage.items : items).map(food => {
+      <ul
+        key={`dish-list-${page}`}
+        className={`rice-list ${pageMotion}`}
+        {...swipeHandlers}
+      >
+        {dishes.length ? dishes.map(food => {
           const nameSource = language === 'ko' ? (food.nameKo || food.name)
             : (food.nameEn || food.nameKo || food.name);
           const name = language === 'ko' ? nameSource
             : language === 'en' && food.nameEn ? food.nameEn
               : translated.text(nameSource);
-          return <li key={food.id} inert={loading || preparingPage}>
+          return <li key={food.id}>
             <DishPhotoCard
               food={food}
               name={name}
               onSelect={onFoodSelect}
             />
           </li>;
-        })}
+        }) : !globalSearch && !query && !status && (
+          <li key="dish-placeholder" className="rice-list-placeholder" aria-label="음식명 카드 틀">
+            <button
+              className="rice-list-link"
+              type="button"
+              aria-label="음식 상세 화면 틀 보기"
+              onClick={() => onFoodSelect(null)}
+            >
+              <span><strong>{translate('음식명', language)}</strong></span>
+            </button>
+          </li>
+        )}
       </ul>
-      <EncyclopediaPagination page={page} pageCount={pageCount} onChange={onPageChange} language={language} />
-    </section>
+      {translated.status && <p className="localized-content-status" role="status">{translated.status}</p>}
+      {dishes.length === 0 && <p key="dish-empty-status" role="status">{status || (query ? '검색 결과가 없습니다.' : '등록된 음식 정보가 없습니다.')}</p>}
+      {!status && <EncyclopediaPagination page={page} pageCount={pageCount} onChange={onPageChange} />}
+    </Container>
   );
 }
 
@@ -212,7 +266,7 @@ export default function EncyclopediaPage() {
   const dishList = category && Object.hasOwn(dishLists, category) ? dishLists[category] : null;
   const [restoredList] = useState(() => lastOpenedList?.locationKey === location.key ? lastOpenedList : null);
   const [catalog, setCatalog] = useState(() => restoredList?.catalog || { key: null, rows: [], total: 0, serverPage: 1 });
-  const [failedRequest, setFailedRequest] = useState('');
+  const [status, setStatus] = useState('');
   const mainRef = useRef(null);
   const pendingSelection = useRef(null);
   useLayoutEffect(() => {
@@ -223,70 +277,58 @@ export default function EncyclopediaPage() {
     document.scrollingElement.scrollTop = restoredList.documentScroll;
   }, [location.key, restoredList]);
   useLayoutEffect(() => () => { pendingSelection.current = null; }, [location.key]);
-  const query = params.get('q') || '';
-  const [categoryDraft, setCategoryDraft] = useState(() => ({ category, query, value: query }));
-  const composingSearch = useRef(null);
-  const categoryInput = categoryDraft.category === category && categoryDraft.query === query
-    ? categoryDraft.value : query;
-  const showList = Boolean(category || query);
-  const allCategories = isCategoryHome && Boolean(query);
+  const query = params.get('q')?.trim() || '';
   const requestedPage = Number(params.get('page'));
   const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const directSource = { rice: 'rice', noodles: 'noodles', soups: 'stew', meat: 'grill' }[category];
-  const serverPaging = Boolean(directSource || allCategories);
-  const key = category + ':' + query.trim();
+  const directSource = query ? null : { rice: 'rice', noodles: 'noodles', soups: 'stew', meat: 'grill' }[category];
+  const key = category + ':' + query;
   const language = useLanguage();
   const catalogMatches = catalog.key === key;
-  const rows = catalog.rows;
-  const newPageCount = getDishPageCount(serverPaging ? catalog.total : rows.length);
-  const pageCount = catalogMatches ? newPageCount : 0;
-  const currentPage = catalogMatches ? Math.min(page, Math.max(pageCount, 1)) : page;
-  const requestPage = serverPaging ? currentPage : 1;
+  const rows = catalogMatches ? catalog.rows : [];
+  const pageCount = directSource
+    ? getDishPageCount(catalogMatches ? catalog.total : 0)
+    : getDishPageCount(rows.length);
+  const currentPage = Math.min(page, Math.max(pageCount, 1));
+  const requestPage = directSource ? currentPage : 1;
   const catalogReady = catalogMatches && catalog.serverPage === requestPage;
-  const requestKey = JSON.stringify([key, requestPage]);
-  const failed = failedRequest === requestKey;
-  const loading = showList && !catalogReady && !failed;
-  const displayPage = serverPaging && catalogMatches && !catalogReady ? catalog.serverPage : currentPage;
+  const displayPage = directSource && catalogMatches && !catalogReady ? catalog.serverPage : currentPage;
   const localPageStart = (currentPage - 1) * DISH_PAGE_SIZE;
   const localPageSize = shouldMergeFinalDishPage(rows.length) && currentPage === pageCount
     ? DISH_PAGE_SIZE + rows.length % DISH_PAGE_SIZE
     : DISH_PAGE_SIZE;
-  const visibleRows = useMemo(() => {
-    if (!showList || failed) return [];
-    if (!catalogMatches) return rows.slice(0, DISH_PAGE_SIZE);
-    return serverPaging ? rows : rows.slice(localPageStart, localPageStart + localPageSize);
-  }, [catalogMatches, failed, localPageSize, localPageStart, rows, serverPaging, showList]);
-  const status = loading ? translate('음식 정보를 불러오는 중입니다.', language)
-    : failed ? translate('음식 목록을 불러오지 못했어요.', language)
-    : showList && !visibleRows.length ? translate(query ? '검색 결과가 없습니다.' : '등록된 음식 정보가 없습니다.', language) : '';
+  const visibleRows = directSource
+    ? rows
+    : rows.slice(localPageStart, localPageStart + localPageSize);
   const dishTranslationSources = language === 'ko' ? [] : visibleRows.flatMap(food => {
     return [language === 'en' && food.nameEn ? '' : (food.nameEn || food.nameKo || food.name)];
   });
   const translatedDishes = useTranslatedContent(dishTranslationSources, language !== 'ko');
   useEffect(() => {
-    if (!dishList && !allCategories) return;
+    if (!dishList && !(isCategoryHome && query)) return;
     const controller = new AbortController();
     const { signal } = controller;
-    const options = { signal, includeCatalogCutouts: true };
     const source = { soups: 'stew', meat: 'grill', snacks: 'street', jeon: 'other',
       sides: 'other', desserts: 'other', drinks: 'other' }[category] || category;
-    const sources = ['desserts', 'jeon', 'drinks'].includes(category) ? [source, 'street'] : [source];
-    setFailedRequest('');
+    const sources = ['desserts', 'jeon'].includes(category) ? [source, 'street'] : [source];
+    if (restoredList?.catalog.key !== key || restoredList.catalog.serverPage !== requestPage) {
+      setStatus('음식 정보를 불러오는 중입니다.');
+    }
     const timer = window.setTimeout(() => {
-      const request = serverPaging
+      const request = query
+        ? loadCatalogRows(null, query, signal).then(items => ({ rows: items.map(asFood), total: items.length, serverPage: 1 }))
+        : directSource
         ? (async () => {
-          const result = await loadCatalogPage(directSource, requestPage, query.trim(), DISH_PAGE_SIZE, options);
-          signal.throwIfAborted();
+          const result = await loadCatalogPage(directSource, requestPage, '', DISH_PAGE_SIZE, { signal });
           const items = [...result.items];
           const finalPage = getDishPageCount(result.total);
           if (shouldMergeFinalDishPage(result.total) && requestPage === finalPage) {
-            const remainder = await loadCatalogPage(directSource, requestPage + 1, query.trim(), DISH_PAGE_SIZE, options);
+            const remainder = await loadCatalogPage(directSource, requestPage + 1, '', DISH_PAGE_SIZE, { signal });
             items.push(...remainder.items);
           }
-          return { rows: items.map(asCatalogFood), total: result.total, serverPage: requestPage };
+          return { rows: items.map(asFood), total: result.total, serverPage: requestPage };
         })()
-        : Promise.all(sources.map(source => loadCatalogRows(source, query.trim(), signal))).then(sourceRows => {
-          const foods = sourceRows.flat().map(asCatalogFood);
+        : Promise.all(sources.map(source => loadCatalogRows(source, '', signal))).then(sourceRows => {
+          const foods = sourceRows.flat().map(asFood);
           const uniqueFoods = [...new Map(foods.map(food => [food.id, food])).values()]
             .filter(food => food.category === category);
           return { rows: uniqueFoods, total: uniqueFoods.length, serverPage: requestPage };
@@ -294,10 +336,11 @@ export default function EncyclopediaPage() {
       request.then(result => {
         if (signal.aborted) return;
         setCatalog({ key, ...result });
-      }).catch(() => { if (!signal.aborted) setFailedRequest(requestKey); });
-    }, query ? 250 : 0);
+        setStatus('');
+      }).catch(error => { if (!signal.aborted) setStatus(error.message); });
+    }, 0);
     return () => { controller.abort(); window.clearTimeout(timer); };
-  }, [allCategories, category, directSource, dishList, key, location.key, query, requestKey, requestPage, serverPaging]);
+  }, [category, directSource, dishList, isCategoryHome, key, query, requestPage, restoredList]);
   const [notice, setNotice] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const isLoggedIn = sessionStorage.getItem('kfoodLoggedIn') === 'true';
@@ -319,7 +362,14 @@ export default function EncyclopediaPage() {
       shellScroll: main.parentElement.scrollTop,
       documentScroll: document.scrollingElement.scrollTop
     };
-    navigate('/food-encyclopedia', { state: { food, catalogPhoto: photoReady ? photoSrc : '' } });
+    navigate('/food-encyclopedia', {
+      state: {
+        food,
+        catalogPhoto: photoReady ? photoSrc : '',
+        returnTo: location.pathname + location.search,
+        returnToCatalogList: true
+      }
+    });
   }
 
   function updateListLocation(nextQuery = query, nextPage = page) {
@@ -328,28 +378,11 @@ export default function EncyclopediaPage() {
     else nextParams.delete('q');
     if (nextPage > 1) nextParams.set('page', String(nextPage));
     else nextParams.delete('page');
-    if (nextParams.toString() === params.toString()) return;
     setParams(nextParams, { replace: true });
   }
 
-  function finishCategoryComposition(event) {
-    composingSearch.current = null;
-    const value = event.currentTarget.value;
-    setCategoryDraft({ category, query, value });
-    updateListLocation(value, 1);
-  }
-
   function goBackToPreviousPage() {
-    if (allCategories) {
-      updateListLocation('', 1);
-      return;
-    }
-    if (location.key !== 'default' && Number(window.history.state?.idx) > 0) {
-      navigate(-1);
-      return;
-    }
-
-    navigate(category ? '/encyclopedia' : '/?return=home', { replace: true });
+    if (!isCategoryHome) navigate('/encyclopedia', { replace: true });
   }
 
   if (!dishList && !isCategoryHome) {
@@ -357,84 +390,48 @@ export default function EncyclopediaPage() {
   }
 
   return (
-    <div className={`app-shell encyclopedia-page has-sticky-header${isCategoryHome ? '' : ' has-category-slider'}`}>
+    <CommonDesignLayout className={`app-shell is-light-menu encyclopedia-page has-sticky-header${isCategoryHome ? '' : ' has-category-slider'}`}>
       <AppHeader
         onBack={goBackToPreviousPage}
-        backLabel={showList ? translate('뒤로 가기', language) : undefined}
+        showBack={!isCategoryHome}
+
       />
       {!isCategoryHome && <CategorySlider activeCategory={category} />}
-      <main ref={mainRef} className={showList ? 'encyclopedia-catalog-list-main' : undefined}>
-        <HanjiCard className={isCategoryHome ? 'encyclopedia-home-card' : 'encyclopedia-list'}>
-          <h1 className="encyclopedia-panel-title">{dishList ? getFoodCategoryLabel(category, language) : translate('음식 도감', language)}</h1>
-          {isCategoryHome ? (
-            <form className="encyclopedia-search-form" role="search" onSubmit={event => {
-              event.preventDefault();
-              if (composingSearch.current?.category === category) return;
-              updateListLocation(String(new FormData(event.currentTarget).get('q') || '').trim(), 1);
-            }}>
-              <input key={query} className="rice-search" name="q" type="search" defaultValue={query} maxLength={100}
-                aria-label={translate('음식 이름 검색하기', language)} aria-describedby="encyclopediaSearchScope"
-                placeholder={translate('음식 이름 검색하기', language)}
-                onCompositionStart={() => { composingSearch.current = { category }; }}
-                onCompositionEnd={() => { composingSearch.current = null; }} />
-              <button type="submit" className="encyclopedia-search-button">
-                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
-                {translate('검색', language)}
-              </button>
-            </form>
-          ) : (
-            <form className="encyclopedia-search-form encyclopedia-category-search" role="search" onSubmit={event => {
-              event.preventDefault();
-              if (composingSearch.current?.category === category) return;
-              updateListLocation(categoryInput.trim(), 1);
-            }}>
-              <input className="rice-search" type="search" value={categoryInput} maxLength={100}
-                aria-label={translate('음식 이름 검색하기', language)} aria-describedby="encyclopediaSearchScope"
-                placeholder={translate('음식 이름 검색하기', language)}
-                onCompositionStart={() => { composingSearch.current = { category }; }}
-                onCompositionEnd={finishCategoryComposition}
-                onChange={event => {
-                  const value = event.currentTarget.value;
-                  setCategoryDraft({ category, query, value });
-                  if (composingSearch.current?.category !== category && !event.nativeEvent.isComposing) {
-                    updateListLocation(value, 1);
-                  }
-                }} />
-              <button type="submit" className="encyclopedia-search-button" aria-label={translate('검색', language)}>
-                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
-              </button>
-            </form>
-          )}
-          <p className="encyclopedia-search-scope" id="encyclopediaSearchScope">
-            {translate(isCategoryHome ? '전체 음식에서 검색해요.' : '현재 카테고리에서 검색해요.', language)}
-          </p>
-          {!showList ? (
-            <nav className="encyclopedia-home-grid" aria-label={translate('음식 도감 카테고리', language)}>
-              {foodCategories.map(({ route }) => (
-                <Link key={route} to={'/encyclopedia/' + route}>
-                  <span className="encyclopedia-home-icon"><FoodCategoryIcon icon={foodCategoryPhotos[route]} /></span>
-                  <strong>{getFoodCategoryLabel(route, language)}</strong>
-                </Link>
+      <main ref={mainRef}>
+        {isCategoryHome ? (
+          <HanjiCard className="encyclopedia-home-card">
+            <EncyclopediaSearchHelp title="음식 도감" language={language} />
+            <EncyclopediaSearchInput query={query} onChange={next => updateListLocation(next, 1)} />
+            {query ? <DishList globalSearch category={category} items={visibleRows}
+              status={status || (!catalogMatches ? '음식 정보를 불러오는 중입니다.' : '')}
+              query={query} page={displayPage} pageCount={pageCount}
+              onPageChange={next => updateListLocation(query, next)} onFoodSelect={openFoodDetail}
+              language={language} translated={translatedDishes} /> :
+            <nav className="encyclopedia-home-grid" aria-label="음식 도감 카테고리">
+              {encyclopediaCategories.map(category => (
+                <EncyclopediaCategoryCard key={category.route} {...category} language={language} />
               ))}
-            </nav>
-          ) : (
-            <DishList
-              listKey={key}
-              items={visibleRows}
-              status={status}
-              loading={loading}
-              page={displayPage}
-              pageCount={pageCount}
-              onPageChange={next => updateListLocation(query, next)}
-              onFoodSelect={openFoodDetail}
-              language={language}
-              translated={translatedDishes}
-            />
-          )}
-        </HanjiCard>
+            </nav>}
+          </HanjiCard>
+        ) : (
+          <DishList
+            {...dishList}
+            category={category}
+            items={visibleRows}
+            status={status || (!catalogMatches ? '음식 정보를 불러오는 중입니다.' : '')}
+            query={query}
+            onQueryChange={next => updateListLocation(next, 1)}
+            page={displayPage}
+            pageCount={pageCount}
+            onPageChange={next => updateListLocation(query, next)}
+            onFoodSelect={openFoodDetail}
+            language={language}
+            translated={translatedDishes}
+          />
+        )}
         {notice && <p role="status">{notice}</p>}
       </main>
-      <BottomNavigation />
+      <SharedNavigationSlot />
       <FloatingScrollButton />
       <ProfileSidebar onOpen={() => setSidebarOpen(true)}
           isOpen={sidebarOpen}
@@ -442,8 +439,6 @@ export default function EncyclopediaPage() {
           onClose={() => setSidebarOpen(false)}
           onMessage={setNotice}
         />
-    </div>
+    </CommonDesignLayout>
   );
 }
-
-

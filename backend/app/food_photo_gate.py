@@ -36,6 +36,16 @@ PACKAGED_FOOD = 'PACKAGED_FOOD'
 FOOD_PHOTO_UNCLEAR = 'FOOD_PHOTO_UNCLEAR'
 
 PHOTO_REJECTION_MESSAGES = {
+    'FOOD_NOT_DETECTED': {
+        'ko': '음식이 잘 보이는 사진으로 다시 시도해 주세요.',
+        'en': 'Try again with a photo that clearly shows the food.',
+        'ja': '料理がはっきり見える写真でもう一度お試しください。',
+        'zh-CN': '请换一张能清楚看到食物的照片重试。',
+        'zh-TW': '請換一張能清楚看到食物的照片重試。',
+        'vi': 'Hãy thử lại bằng ảnh chụp rõ món ăn.',
+        'th': 'โปรดลองอีกครั้งด้วยภาพที่เห็นอาหารชัดเจน',
+        'id': 'Coba lagi dengan foto yang memperlihatkan makanan dengan jelas.',
+    },
     EMPTY_TABLEWARE: {
         'ko': '빈 접시나 그릇이 보여요. 음식이나 음료가 담긴 모습을 찍어 주세요.',
         'en': 'The plate or bowl looks empty. Take a photo with the food or drink visible.',

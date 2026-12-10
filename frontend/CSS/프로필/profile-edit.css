@@ -3,8 +3,8 @@
   --account-muted: #705139;
   --account-rule: #9b6b3d;
   width: min(100vw, 430px);
-  min-height: 100dvh;
-  height: 100dvh;
+  min-height: var(--app-frame-height, 100dvh);
+  height: var(--app-frame-height, 100dvh);
   padding: 0 12px max(12px, env(safe-area-inset-bottom));
   overflow-x: hidden;
   overflow-y: auto;
@@ -416,7 +416,7 @@
   max-width: 410px;
   height: auto;
   min-height: 0;
-  max-height: calc(100dvh - max(95px, calc(var(--app-safe-top) + 72px)) - var(--app-bottom-nav-space) - 12px);
+  max-height: calc(var(--app-frame-height, 100dvh) - max(95px, calc(var(--app-safe-top) + 72px)) - var(--app-bottom-nav-space) - 12px);
   align-self: stretch;
   margin: 0 auto;
   padding: 22px 18px 14px !important;
@@ -440,8 +440,8 @@
 }
 
 #root .app-shell.account-edit-shell .account-edit-header {
-  grid-template-columns: 28px minmax(0, 1fr) 28px;
-  min-height: 42px;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  min-height: 44px;
   margin-bottom: 4px;
 }
 
@@ -526,3 +526,81 @@
   line-height: 1.2;
 }
 
+.account-withdraw-dialog {
+  box-sizing: border-box;
+  width: min(calc(100% - 32px), 360px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 23px 22px 18px;
+  border: 1px solid #b98754;
+  border-radius: 18px;
+  background: #fff3dc;
+  color: #462d1b;
+  box-shadow: 0 12px 30px rgb(35 23 15 / 30%);
+}
+
+.account-withdraw-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.account-withdraw-dialog p {
+  margin: 0;
+  color: #674f39;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.account-withdraw-dialog .account-withdraw-email {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: #f1e3cc;
+  color: #51351f;
+  font-weight: 650;
+}
+
+.account-withdraw-dialog .account-withdraw-error {
+  margin-top: 10px;
+  color: #9a372c;
+}
+
+.account-withdraw-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.account-withdraw-buttons button {
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid #b98754;
+  border-radius: 10px;
+  background: #fff8eb;
+  color: #563b25;
+  font: 700 14px/1.2 var(--font);
+  cursor: pointer;
+}
+
+.account-withdraw-buttons button.is-danger {
+  border-color: #984a30;
+  background: #984a30;
+  color: #fff8eb;
+}
+
+.account-withdraw-buttons button:disabled {
+  cursor: progress;
+  opacity: .62;
+}
+
+.account-withdraw-buttons button:focus-visible {
+  outline: 2px solid #824a27;
+  outline-offset: 3px;
+}
+
+
+.account-withdraw-dialog::backdrop { background: rgb(35 23 15 / 58%); }

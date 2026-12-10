@@ -41,6 +41,8 @@ def environment(tmp_path,monkeypatch,request):
     monkeypatch.setattr(settings,'mail_mode','outbox')
     monkeypatch.setattr(settings,'rate_limit_enabled',False)
     monkeypatch.setattr(settings,'demo_data',False)
+    monkeypatch.setattr(settings,'catalog_source_media',False)
+    monkeypatch.setattr(settings,'allow_unreviewed_media',False)
     with Session(engine) as db:
         db.add(Food(food_id=1,name_ko='비빔밥',name_en='Bibimbap',description_ko='밥',description_en='mixed rice',category='rice',spice_level=1,eating_guide_ko='',eating_guide_en='',ingredient_summary_ko=[],ingredient_summary_en=[],verified=True,is_demo=False))
         db.add(Region(region_id=1,name_ko='서울',name_en='Seoul',map_x=1,map_y=1)); db.flush()
@@ -153,6 +155,35 @@ def test_personal_flags_and_private_reviews(environment):
     client.put('/api/foods/1/review',headers=a,json={'rating':5,'memo':'public','public':True})
     assert client.get('/api/foods/1/reviews').json()[0]['memo']=='public'
 
+
+def test_publishing_private_review_requires_an_explicit_photo_choice(environment):
+    client, _, tmp = environment
+    owner, _ = account(client)
+    path = '/api/foods/1/review'
+    draft = client.put(path, headers=owner, json={'memo': '비공개 리뷰', 'public': False}).json()
+    photo_url = f"/api/reviews/{draft['review_id']}/photo"
+    upload = {'image_file': ('photo.jpg', image(), 'image/jpeg')}
+    assert client.post(photo_url, headers=owner, files=upload).status_code == 200
+    publish = {'memo': '공개 리뷰', 'public': True}
+
+    response = client.put(path, headers=owner, json=publish)
+    assert response.status_code == 409
+    assert response.json()['error_code'] == 'REVIEW_PHOTO_CHOICE_REQUIRED'
+    assert client.get('/api/foods/1/reviews').json() == []
+    assert client.get(photo_url).status_code == 401
+    assert client.get(photo_url, headers=owner).status_code == 200
+
+    approved = client.put(path, headers=owner, json={**publish, 'photo_action': 'publish'})
+    assert approved.status_code == 200
+    assert client.get(photo_url).status_code == 200
+    assert client.put(path, headers=owner, json={**publish, 'public': False}).status_code == 200
+    removed = client.put(path, headers=owner, json={**publish, 'photo_action': 'remove'})
+    assert removed.status_code == 200
+    assert removed.json()['photo_url'] is None
+    assert client.get(photo_url).status_code == 404
+    assert not list((tmp / 'storage/private').glob('*.jpg'))
+
+
 def test_challenge_transaction_duplicate_and_rollback(environment,monkeypatch):
     client,engine,tmp=environment;headers,_=account(client)
     public=tmp/'storage/public';public.mkdir(parents=True)
@@ -179,7 +210,9 @@ def test_challenge_transaction_duplicate_and_rollback(environment,monkeypatch):
 def test_search_questions_ownership_and_undo(environment,monkeypatch):
     client,_,_=environment
     monkeypatch.setattr('app.search.rank_foods',lambda *a,**k:[{'food_id':1,'name_ko':'비빔밥','name_en':'Bibimbap','category':'rice','spicy':False,'score':80,'image_score':None,'text_score':80}])
-    created=client.post('/api/searches',data={'description':'rice'}).json()
+    response=client.post('/api/searches',data={'description':'비빔밥'})
+    assert response.status_code==201,response.text
+    created=response.json()
     path=f"/api/searches/{created['search_id']}"; headers={'X-Search-Token':created['search_token']}
     assert client.get(path).status_code==403
     assert client.post(path+'/answers',headers=headers,json={'question_id':'spicy','option_id':'yes'}).status_code==422
@@ -246,7 +279,9 @@ def test_concurrent_refresh_is_one_use(environment):
 
 def test_bilingual_substitutions_and_region_photos(environment):
     from app.entities import Ingredient,FoodIngredient,IngredientSubstitution,RegionFood
-    client,engine,_=environment
+    client,engine,tmp=environment
+    public=tmp/'storage/public';public.mkdir(parents=True)
+    (public/'approved.jpg').write_bytes(image())
     with Session(engine) as db:
         rice=Ingredient(name_ko='밥',name_en='Cooked rice');brown=Ingredient(name_ko='현미밥',name_en='Cooked brown rice')
         db.add_all([rice,brown]);db.flush()
@@ -280,7 +315,9 @@ def test_heldout_photos_are_not_public_or_mission_references(environment):
 def test_hidden_search_food_cannot_be_confirmed(environment,monkeypatch):
     client,engine,_=environment
     monkeypatch.setattr('app.search.rank_foods',lambda *a,**k:[{'food_id':1,'name_ko':'비빔밥','name_en':'Bibimbap','category':'rice','spicy':False,'score':80}])
-    result=client.post('/api/searches',data={'description':'rice'}).json()
+    response=client.post('/api/searches',data={'description':'비빔밥'})
+    assert response.status_code==201,response.text
+    result=response.json()
     headers={'X-Search-Token':result['search_token']};path=f"/api/searches/{result['search_id']}"
     with Session(engine) as db:db.get(Food,1).verified=False;db.commit()
     state=client.get(path,headers=headers).json()

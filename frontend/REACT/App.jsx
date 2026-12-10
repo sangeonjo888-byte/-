@@ -1,9 +1,12 @@
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { lazy, Suspense, useDeferredValue, useEffect, useRef } from 'react';
+import { lazy, Suspense, useDeferredValue, useEffect, useRef, useSyncExternalStore } from 'react';
+import { getPrivateViewVersion, subscribeSession } from '../JS/공통/backendApi.js';
 import ChallengePage from './챌린지/ChallengePage.jsx';
 import GlobalHelpTooltip from './공통/GlobalHelpTooltip.jsx';
+import { SharedNavigationProvider } from './공통/BottomNavigation.jsx';
 
 const HomePage = lazy(() => import('./로딩_시작_홈/HomePage.jsx'));
+const FoodJournalPage = lazy(() => import('./음식기록/FoodJournalPage.jsx'));
 const EncyclopediaPage = lazy(() => import('./음식도감/EncyclopediaPage.jsx'));
 const FoodEncyclopediaPage = lazy(() => import('./음식찾기/FoodEncyclopediaPage.jsx'));
 const FoodFinderPage = lazy(() => import('./음식찾기/FoodFinderPage.jsx'));
@@ -119,13 +122,25 @@ function RouteSwipeBack() {
         window.kfoodHandlePageBack();
         return;
       }
-      if (location.key !== 'default' && Number(window.history.state?.idx) > 0) {
-        navigate(-1);
-        return;
-      }
+      const routeRoots = [
+        [/^\/encyclopedia\//, '/encyclopedia'],
+        [/^\/food-encyclopedia\/?$/, '/encyclopedia'],
+        [/^\/food-finder\/?$/, '/?openSearch=1'],
+        [/^\/menu-translation\/?$/, '/?openSearch=1'],
+        [/^\/challenge(?:\/.*)?$/, '/challenge'],
+        [/^\/store-combos\/?$/, '/store-combos'],
+        [/^\/map\/?$/, '/map'],
+        [/^\/reviews\/?$/, '/reviews'],
+        [/^\/profile\/edit\/?$/, '/profile'],
+        [/^\/profile\/?$/, '/profile']
+      ];
       const fallback = location.state?.returnTo
-        || (location.pathname === '/profile/edit' ? '/profile' : '/');
-      if (fallback !== location.pathname) navigate(fallback, { replace: true });
+        || routeRoots.find(([pattern]) => pattern.test(location.pathname))?.[1];
+      if (fallback && fallback !== location.pathname + location.search) {
+        navigate(fallback, { replace: true });
+      } else if (!fallback && location.key !== 'default' && Number(window.history.state?.idx) > 0) {
+        navigate(-1);
+      }
     }
 
     function handleTouchCancel() { touchStart.current = null; }
@@ -145,32 +160,53 @@ function RouteSwipeBack() {
 
 export default function App() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const privateViewVersion = useSyncExternalStore(subscribeSession, getPrivateViewVersion);
   // Keep the current route visible while a code-split destination is loading.
   const visibleLocation = useDeferredValue(location);
+
+  useEffect(() => {
+    let backgroundedAt = null;
+    function handleVisibilityChange() {
+      if (document.visibilityState === 'hidden') {
+        backgroundedAt = Date.now();
+        return;
+      }
+      if (backgroundedAt === null) return;
+      const wasAwayLongEnough = Date.now() - backgroundedAt >= 5 * 60 * 1000;
+      backgroundedAt = null;
+      if (wasAwayLongEnough) navigate('/?screen=loading', { replace: true });
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [navigate]);
 
   return (
     <>
       <SideScrollFrameSizer />
       <RouteSwipeBack />
       <GlobalHelpTooltip />
-      <Suspense fallback={null}>
-        <Routes location={visibleLocation}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/food-finder" element={<FoodFinderRoute />} />
-          <Route path="/menu-translation" element={<MenuTranslationPage />} />
-          <Route path="/encyclopedia/:category" element={<EncyclopediaPage />} />
-          <Route path="/encyclopedia" element={<EncyclopediaPage />} />
-          <Route path="/food-encyclopedia" element={<FoodEncyclopediaPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/profile/edit" element={<ProfileEditPage />} />
-          <Route path="/reviews" element={<ReviewsPage />} />
-            <Route path="/challenge/records" element={<ChallengePage />} />
-            <Route path="/challenge" element={<ChallengePage />} />
-          <Route path="/store-combos" element={<StoreComboPage />} />
-          <Route path="/map" element={<MapPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+      <SharedNavigationProvider location={visibleLocation}>
+        <Suspense fallback={null}>
+          <Routes key={privateViewVersion} location={visibleLocation}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/food-finder" element={<FoodFinderRoute />} />
+            <Route path="/food-journal" element={<FoodJournalPage />} />
+            <Route path="/menu-translation" element={<MenuTranslationPage />} />
+            <Route path="/encyclopedia/:category" element={<EncyclopediaPage />} />
+            <Route path="/encyclopedia" element={<EncyclopediaPage />} />
+            <Route path="/food-encyclopedia" element={<FoodEncyclopediaPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile/edit" element={<ProfileEditPage />} />
+            <Route path="/reviews" element={<ReviewsPage />} />
+              <Route path="/challenge/records" element={<ChallengePage />} />
+              <Route path="/challenge" element={<ChallengePage />} />
+            <Route path="/store-combos" element={<StoreComboPage />} />
+            <Route path="/map" element={<MapPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </SharedNavigationProvider>
     </>
   );
 }

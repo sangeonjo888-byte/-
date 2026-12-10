@@ -1,6 +1,7 @@
 """계정, 검색, 활동 기록과 데이터 소유권을 저장하는 모델입니다."""
 import time
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, Float, ForeignKey, Integer, JSON, String, Text, UniqueConstraint, true
+from datetime import date
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, Float, ForeignKey, Index, Integer, JSON, LargeBinary, String, Text, UniqueConstraint, text, true
 from sqlalchemy.orm import Mapped, mapped_column
 from .db import Base
 
@@ -92,6 +93,17 @@ class FoodPhoto(Base):
     challenge_level: Mapped[str] = mapped_column(String(16),default='beginner')
     sha256: Mapped[str] = mapped_column(String(64), unique=True)
 
+class FoodPhotoCutout(Base):
+    """도감에서 보여줄 투명 PNG를 원본 사진 해시와 함께 보관합니다."""
+    __tablename__ = 'food_photo_cutouts'
+    image_id: Mapped[int] = mapped_column(ForeignKey('food_images.image_id', ondelete='CASCADE'), primary_key=True)
+    source_sha256: Mapped[str] = mapped_column(String(64))
+    sha256: Mapped[str] = mapped_column(String(64))
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    png: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+
+
 class Ingredient(Base):
     __tablename__ = 'ingredients'
     ingredient_id: Mapped[int] = mapped_column(primary_key=True)
@@ -143,7 +155,7 @@ class Review(Base):
     review_id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey('users.user_id'), index=True)
     food_id: Mapped[int] = mapped_column(ForeignKey('foods.food_id'), index=True)
-    rating: Mapped[int]
+    rating: Mapped[int | None]
     memo: Mapped[str] = mapped_column(Text)
     public: Mapped[bool] = mapped_column(default=False)
     photo_key: Mapped[str | None] = mapped_column(String(80))
@@ -151,13 +163,16 @@ class Review(Base):
 
 class ReviewReport(Base):
     __tablename__ = 'review_reports'
-    __table_args__ = (UniqueConstraint('user_id', 'review_id', name='uq_review_report_user_review'),)
+    __table_args__ = (Index(
+        'uq_review_report_pending_user_review', 'user_id', 'review_id', unique=True,
+        postgresql_where=text("status = 'pending'"), sqlite_where=text("status = 'pending'"),
+    ),)
 
     report_id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey('users.user_id', ondelete='CASCADE'), index=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey('users.user_id', ondelete='SET NULL'), index=True)
     review_id: Mapped[int] = mapped_column(ForeignKey('reviews.review_id', ondelete='CASCADE'), index=True)
     reason: Mapped[str] = mapped_column(String(24))
-    details: Mapped[str] = mapped_column(String(300), default='')
+    details: Mapped[str] = mapped_column(Text, default='')
     status: Mapped[str] = mapped_column(String(16), default='pending')
     created_at: Mapped[int] = mapped_column(default=now)
 
@@ -196,6 +211,30 @@ class TravelPhoto(Base):
     storage_key: Mapped[str] = mapped_column(String(80), unique=True)
     created_at: Mapped[int] = mapped_column(BigInteger, default=lambda:int(time.time()*1000))
 
+class TravelJournalEntry(Base):
+    """지도에서 같은 지역을 여러 번 방문한 기록을 계정에 연결합니다."""
+    __tablename__ = 'travel_journal_entries'
+    __table_args__ = (CheckConstraint("ate_signature IN ('yes', 'no')", name='ck_travel_journal_signature'),)
+    entry_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.user_id', ondelete='CASCADE'), index=True)
+    province_name: Mapped[str] = mapped_column(String(30))
+    region_id: Mapped[str] = mapped_column(String(80), default='')
+    visited_on: Mapped[str] = mapped_column(String(10))
+    title: Mapped[str] = mapped_column(String(60))
+    memo: Mapped[str] = mapped_column(Text)
+    ate_signature: Mapped[str] = mapped_column(String(3))
+    marker_photo_id: Mapped[str | None] = mapped_column(String(36))
+    updated_at: Mapped[int] = mapped_column(BigInteger, default=now)
+
+
+class TravelJournalPhoto(Base):
+    __tablename__ = 'travel_journal_photos'
+    photo_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    entry_id: Mapped[str] = mapped_column(ForeignKey('travel_journal_entries.entry_id', ondelete='CASCADE'), index=True)
+    position: Mapped[int] = mapped_column(Integer)
+    jpeg: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+
+
 class Product(Base):
     __tablename__ = 'convenience_products'
     catalog_key: Mapped[str | None] = mapped_column(String(150), unique=True)
@@ -211,6 +250,29 @@ class Product(Base):
     image_key: Mapped[str | None] = mapped_column(String(80))
     is_demo: Mapped[bool] = mapped_column(default=True)
 
+class ProductPhotoCutout(Base):
+    """레시피에서 사용하는 상품 사진의 투명 PNG를 저장합니다."""
+    __tablename__ = 'recipe_product_photo_cutouts'
+    product_id: Mapped[int] = mapped_column(ForeignKey('convenience_products.product_id', ondelete='CASCADE'), primary_key=True)
+    filename: Mapped[str] = mapped_column(String(255), primary_key=True)
+    source_sha256: Mapped[str] = mapped_column(String(64))
+    sha256: Mapped[str] = mapped_column(String(64))
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    png: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+
+
+class RecipeIngredientPhotoCutout(Base):
+    """원자료의 재료 사진 ID와 해시에 연결되는 레시피용 투명 PNG입니다."""
+    __tablename__ = 'recipe_ingredient_photo_cutouts'
+    ingredient_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    source_sha256: Mapped[str] = mapped_column(String(64))
+    sha256: Mapped[str] = mapped_column(String(64))
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    png: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+
+
 class Combination(Base):
     __tablename__ = 'combinations'
     catalog_data: Mapped[dict | None] = mapped_column(JSON)
@@ -224,6 +286,30 @@ class Combination(Base):
     description: Mapped[str] = mapped_column(Text)
     steps: Mapped[list] = mapped_column(JSON)
     caution: Mapped[str] = mapped_column(Text)
+
+class CombinationPhotoCutout(Base):
+    """꿀조합의 촬영 원본과 이전에 사용한 누끼를 저장합니다."""
+    __tablename__ = 'combination_photo_cutouts'
+    combination_id: Mapped[int] = mapped_column(ForeignKey('combinations.combination_id', ondelete='CASCADE'), primary_key=True)
+    filename: Mapped[str] = mapped_column(String(255), primary_key=True)
+    source_url: Mapped[str] = mapped_column(Text)
+    source_sha256: Mapped[str] = mapped_column(String(64))
+    sha256: Mapped[str] = mapped_column(String(64))
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    png: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+    original: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
+    original_media_type: Mapped[str | None] = mapped_column(String(32))
+
+
+class DailyCombinationRecommendation(Base):
+    """한국 날짜별 추천 한 건을 기록합니다."""
+    __tablename__ = 'daily_combination_recommendations'
+    recommendation_date: Mapped[date] = mapped_column(Date, primary_key=True)
+    combination_id: Mapped[int | None] = mapped_column(
+        ForeignKey('combinations.combination_id', ondelete='SET NULL'),
+    )
+
 
 class CombinationItem(Base):
     __tablename__ = 'combination_items'
@@ -242,6 +328,7 @@ class CombinationReview(Base):
     rating: Mapped[int]
     memo: Mapped[str] = mapped_column(Text)
     public: Mapped[bool] = mapped_column(default=True)
+    photo_key: Mapped[str | None] = mapped_column(String(80))
     created_at: Mapped[int] = mapped_column(default=now)
     updated_at: Mapped[int] = mapped_column(default=now)
 
@@ -310,3 +397,14 @@ class CommunityComment(Base):
     body: Mapped[str] = mapped_column(Text)
     created_at: Mapped[int] = mapped_column(BigInteger, default=now)
     updated_at: Mapped[int] = mapped_column(BigInteger, default=now)
+
+
+class ReviewTrash(Base):
+    __tablename__ = 'review_trash'
+
+    trash_id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.user_id', ondelete='CASCADE'), index=True)
+    kind: Mapped[str] = mapped_column(String(12))
+    target_id: Mapped[int]
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    expires_at: Mapped[int] = mapped_column(BigInteger)

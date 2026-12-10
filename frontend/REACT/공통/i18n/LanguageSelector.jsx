@@ -4,7 +4,7 @@ import { nativeNames } from './locales.js';
 import LanguageFlag from './LanguageFlag.jsx';
 import './language.css';
 
-export default function LanguageSelector() {
+export default function LanguageSelector({ showCurrentLanguage = false }) {
   const language = useLanguage();
   const menu = useRef(null);
   useEffect(() => {
@@ -30,6 +30,9 @@ export default function LanguageSelector() {
     <details className="header-language-menu" ref={menu}>
       <summary key="language-current" aria-label="언어 선택" title={nativeNames[language]}>
         <span className="language-flag-icon"><LanguageFlag code={language} /></span>
+        {showCurrentLanguage && (
+          <span className="sidebar-language-name" lang={language} translate="no">{nativeNames[language]}</span>
+        )}
       </summary>
       <div key="language-options" className="language-options" role="group" aria-label="언어 선택">
         {Object.entries(nativeNames).map(([code, label]) => (

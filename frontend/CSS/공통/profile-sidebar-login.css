@@ -18,7 +18,7 @@
   position: fixed;
   inset: max(16px, var(--app-safe-top)) calc(var(--frame-right) + 12px) max(16px, var(--app-safe-bottom)) auto;
   width: calc(var(--login-drawer-width) - 24px);
-  max-height: calc(100dvh - var(--app-safe-top) - var(--app-safe-bottom) - 24px);
+  max-height: calc(var(--app-frame-height, 100dvh) - var(--app-safe-top) - var(--app-safe-bottom) - 24px);
   margin: auto 0;
   box-sizing: border-box;
   overflow-y: auto;

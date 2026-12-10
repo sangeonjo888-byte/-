@@ -9,7 +9,63 @@ from PIL import Image
 from app import ai
 from app.config import settings
 from app.food_preprocessing import restore_food_exposure
-from app.food_prototypes import add_prototype_scores, load_food_prototypes
+from app.food_prototypes import FoodPrototypeIndex, add_prototype_scores, load_food_prototypes
+from app.search_text import foods_matching_description
+
+
+def test_description_ranking_prioritizes_exact_names_and_supported_ingredients(monkeypatch):
+    foods = [
+        SimpleNamespace(food_id=1, name_ko='순두부찌개', name_en='Sundubu jjigae', category='stew',
+                        description_ko='순두부와 달걀을 끓인 찌개', ingredient_summary_ko=['순두부', '달걀'],
+                        ingredient_summary_en=[], verified=True),
+        SimpleNamespace(food_id=2, name_ko='해물순두부찌개', name_en='Seafood sundubu jjigae', category='stew',
+                        description_ko='새우와 순두부를 끓인 찌개', ingredient_summary_ko=['순두부', '새우'],
+                        ingredient_summary_en=[], verified=True),
+        SimpleNamespace(food_id=3, name_ko='생선전', name_en='Fish jeon', category='other',
+                        description_ko='달걀옷을 입혀 부친 생선', ingredient_summary_ko=['달걀'],
+                        ingredient_summary_en=[], verified=True),
+    ]
+    db = SimpleNamespace(execute=lambda _: [])
+
+    def model_scores(candidates, *_):
+        scores = {1: 56, 2: 83, 3: 91}
+        return [(scores[food.food_id], {'food_id': food.food_id, 'score': scores[food.food_id]})
+                for food in candidates]
+
+    monkeypatch.setattr(ai, 'score_foods', model_scores)
+    for description, expected in [
+        ('순두부찌개', 1),
+        ('해물 순두부찌개', 2),
+        ('빨간 국물에 순두부와 계란이 들어 있는 찌개예요.', 1),
+    ]:
+        evidence = foods_matching_description(db, foods, description)
+        candidates = [food for food in foods if food.food_id in evidence]
+        ranked = ai.rank_foods(candidates, [], description=description, description_matches=evidence)
+        assert ranked[0]['food_id'] == expected
+
+
+def test_default_clip_loads_the_safetensors_snapshot_locally(monkeypatch, tmp_path):
+    import huggingface_hub
+
+    calls = []
+    config = object()
+    weights = tmp_path / 'snapshot' / 'model.safetensors'
+
+    def download(model, name, *, revision, **options):
+        assert model == 'openai/clip-vit-base-patch32' and name == 'model.safetensors'
+        assert revision == 'c237dc49a33fc61debc9276459120b7eac67e7ef'
+        assert options['local_files_only'] is True
+        return str(weights)
+
+    def load(path, **options):
+        calls.append((path, options))
+        return 'loaded'
+
+    monkeypatch.setattr(huggingface_hub, 'hf_hub_download', download)
+    kind = SimpleNamespace(config_class=SimpleNamespace(from_pretrained=lambda *a, **k: config),
+                           from_pretrained=load)
+    assert ai.load_encoder_model('clip', kind, 'openai/clip-vit-base-patch32', local_files_only=True) == 'loaded'
+    assert calls == [(weights.parent, {'config': config, 'use_safetensors': True, 'local_files_only': True})]
 
 
 def test_photo_and_description_use_separate_embedding_spaces(monkeypatch, tmp_path):
@@ -51,6 +107,44 @@ def test_food_preprocessing_keeps_aspect_ratio_and_lifts_dark_exposure():
     assert prepared.size == (32, 32)
     assert prepared.getpixel((16, 16))[0] > 45
     assert prepared.getpixel((0, 0)) != prepared.getpixel((16, 16))
+
+
+def test_missing_reference_index_can_rank_from_training_prototypes(monkeypatch):
+    monkeypatch.setattr(settings, 'ai_photo_encoder', 'siglip')
+    monkeypatch.setattr(settings, 'food_prototypes_path', 'fixture.npz')
+    monkeypatch.setattr(settings, 'food_prototype_weight', 2)
+    monkeypatch.setattr(settings, 'food_prototype_daylight_factor', 1)
+    monkeypatch.setattr(settings, 'food_prototype_exposure_mix', 0)
+    monkeypatch.setattr(settings, 'food_classifier_path', '')
+    monkeypatch.setattr(ai, 'validate_photo_input', lambda *args: None)
+    monkeypatch.setattr(ai, 'food_vectors', lambda *args: np.array([[0., 1.]]))
+    monkeypatch.setattr(ai, 'text_vectors', lambda *_: np.array([[0., 1.], [1., 0.]]))
+    index = FoodPrototypeIndex(((1, '비빔밥'), (2, '김밥')), np.array([0, 1, 2]), np.eye(2))
+    monkeypatch.setattr(ai, 'load_food_prototypes', lambda *_: index)
+
+    def rank_with_reference(*args):
+        pytest.fail('기준 사진 캐시가 비어 있을 때 전체 음식 설명을 계산했습니다.')
+
+    monkeypatch.setattr(ai, 'food_photo_scores', rank_with_reference)
+    foods = [
+        SimpleNamespace(food_id=1, name_ko='비빔밥', name_en='Bibimbap', description_en='', category='rice', spice_level=0),
+        SimpleNamespace(food_id=2, name_ko='김밥', name_en='Gimbap', description_en='', category='rice', spice_level=0),
+    ]
+    assert ai.rank_foods(foods, [], b'food-image')[0]['food_id'] == 2
+
+
+def test_catalog_label_index_is_reused_and_invalidated_when_labels_change(monkeypatch, tmp_path):
+    monkeypatch.setattr(settings, 'ai_cache_dir', str(tmp_path))
+    labels = ('old label', 'another label')
+    expected = np.array([[.2, .4], [.7, .9]])
+    monkeypatch.setattr(ai, 'text_vectors', lambda *_: expected)
+    try:
+        np.testing.assert_array_equal(ai.catalog_label_vectors(labels, 'siglip'), expected)
+        ai.catalog_label_vectors.cache_clear()
+        np.testing.assert_array_equal(ai.ready_label_index(labels, 'siglip'), expected)
+        assert ai.ready_label_index(('updated label', 'another label'), 'siglip') is None
+    finally:
+        ai.catalog_label_vectors.cache_clear()
 
 
 def test_challenge_embeds_both_photos_with_configured_encoder(monkeypatch):

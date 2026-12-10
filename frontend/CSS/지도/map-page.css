@@ -75,9 +75,24 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
 #mapScreen .map-area{fill:var(--province-fill,#657653);stroke:#4d5040;stroke-width:.65;vector-effect:non-scaling-stroke;cursor:default;transition:fill .12s ease}
 #mapScreen .map-area.is-selectable{cursor:pointer}
 #mapScreen #koreaSvg.province-map .map-area{fill:transparent!important;stroke:none!important;pointer-events:all}
+#mapScreen #koreaSvg.province-map .map-area.dokdo-island{fill:var(--province-fill,#657653)!important;stroke:#4d5040!important;stroke-width:.65px!important;pointer-events:none!important;cursor:default!important}
 #mapScreen #koreaSvg.province-map :is(.dong-boundary-layer,.map-label){display:none!important}
 #mapScreen #koreaSvg.province-map .map-label{display:none!important}
-#mapScreen #koreaSvg.province-map .province-label-city{display:none!important}
+#mapScreen #koreaSvg.province-map .map-area.map-area-city {
+  stroke: #514a36 !important;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+#mapScreen #koreaSvg.province-map .map-area.map-area-city.province-marked {
+  stroke: #fff1d1 !important;
+  stroke-width: 2px;
+}
+#mapScreen #provinceLabelLeaderLayer line {
+  stroke: #e9d5af;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
 #mapScreen #koreaSvg.province-map .map-area.province-marked{stroke:none!important}
 #mapScreen #koreaSvg.province-map .map-area.has-gold-record:not(.selected){fill:transparent!important;stroke:none!important;filter:none!important;vector-effect:non-scaling-stroke}
 #mapScreen #koreaSvg.province-map .province-fill{fill:var(--province-fill,#657653);stroke:none;pointer-events:none}
@@ -203,7 +218,7 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
   box-sizing: border-box;
   width: min(340px, calc(100vw - 32px));
   max-width: calc(var(--app-frame-max, 430px) - 24px);
-  max-height: calc(100dvh - 32px);
+  max-height: calc(var(--app-frame-height, 100dvh) - 32px);
   margin: auto;
   padding: 0;
   overflow: visible;
@@ -275,7 +290,7 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
 
 /* Give the Korea map the full content width and let its frame unfold around selected-region details. */
 #mapScreen .map-panel { box-sizing:border-box; width:100%; margin:0 0 12px; }
-#mapScreen .korea-map.real-map { box-sizing:border-box; width:100%; height:clamp(320px,calc(100dvh - 470px),430px); min-height:0; margin:7px 0 0; background:radial-gradient(ellipse at 50% 42%,#385657 0%,#263b3e 80%); }
+#mapScreen .korea-map.real-map { box-sizing:border-box; width:100%; height:clamp(320px,calc(var(--app-frame-height, 100dvh) - 470px),430px); min-height:0; margin:7px 0 0; background:radial-gradient(ellipse at 50% 42%,#385657 0%,#263b3e 80%); }
 #mapScreen .korea-map.real-map .sea-label { display: none; }
 #mapScreen .region-inline-view { margin-top: 14px; scroll-margin-top: 10px; }
 #mapScreen .map-region-expansion { display: grid; grid-template-rows: 1fr; }
@@ -505,7 +520,7 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
   padding: 8px 7px;
   border: 1px solid #9b805e;
   border-radius: 8px;
-  background: #ead8ba;
+  background: #f4ead8;
   color: #382417;
   text-align: left;
   box-shadow: none;
@@ -914,8 +929,8 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
   padding: 9px 11px;
   border: 1px solid #625c50;
   border-radius: 10px;
-  background: #161714;
-  color: var(--text);
+  background: #f4ead8;
+  color: #382417;
   font: 400 13px/1.45 var(--font);
   text-align: left;
   cursor: pointer;
@@ -1571,5 +1586,9 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
   margin-inline: auto;
   color: #87543a;
   text-align: center;
+}
+
+#root .map-app-shell:has(#mapScreen .map-page-view .map-panel:not(.has-selected-region)) > .app-header .app-back-button {
+  display: none;
 }
 

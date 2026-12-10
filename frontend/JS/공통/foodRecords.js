@@ -1,4 +1,4 @@
-import { api, asFood, assertSessionVersion, getSessionVersion, hasSession, loadFood } from './backendApi.js';
+import { api, asFood, getSessionVersion, hasSession, loadFood } from './backendApi.js';
 import { getFoodCategoryName } from '../음식 도감/foodCatalog.js';
 
 const actions = { '먹고 싶어요': 'wanted', '먹어봤어요': 'eaten' };
@@ -7,7 +7,9 @@ const queue = new Map();
 function queueFoodRecord(id, action) {
   const version = getSessionVersion();
   const key = version + ':' + id;
-  const checkSession = () => assertSessionVersion(version);
+  const checkSession = () => {
+    if (getSessionVersion() !== version) throw new DOMException('로그인 세션이 변경됐어요.', 'AbortError');
+  };
   const operation = (queue.get(key) || Promise.resolve()).catch(() => {}).then(() => {
     checkSession();
     return action(checkSession);
@@ -22,7 +24,7 @@ function changeFoodRecord(record, value) {
   const key = actions[record.action];
   if (!key) return Promise.reject(new Error('기록 종류를 확인해 주세요.'));
   return queueFoodRecord(id, async checkSession => {
-    const items = await api('/users/me/foods', { auth: true, sessionGuard: true });
+    const items = await api('/users/me/foods', { auth: true });
     const current = items.find(item => item.food_id === id);
     const flags = { wanted: Boolean(current?.wanted), eaten: Boolean(current?.eaten), favorite: Boolean(current?.favorite) };
     if (value) {
@@ -32,13 +34,13 @@ function changeFoodRecord(record, value) {
       flags[key] = false;
     }
     checkSession();
-    await api('/users/me/foods/' + id, { auth: true, sessionGuard: true, method: 'PUT', json: flags });
+    await api('/users/me/foods/' + id, { auth: true, method: 'PUT', json: flags });
   });
 }
 
 export async function readSavedRecords() {
   if (!hasSession()) return [];
-  const items = await api('/users/me/foods', { auth: true, sessionGuard: true });
+  const items = await api('/users/me/foods', { auth: true });
   return items.flatMap(item => {
     const food = asFood(item);
     return Object.entries(actions).filter(([, flag]) => item[flag]).map(([action]) => ({
@@ -63,14 +65,14 @@ export function updateFoodRecord(record, nextAction) {
   if (!Number.isInteger(id) || id < 1) return Promise.reject(new Error('음식 정보가 필요합니다.'));
   if (!currentKey || !nextKey) return Promise.reject(new Error('기록 종류를 확인해 주세요.'));
   return queueFoodRecord(id, async checkSession => {
-    const items = await api('/users/me/foods', { auth: true, sessionGuard: true });
+    const items = await api('/users/me/foods', { auth: true });
     const current = items.find(item => Number(item.food_id) === id);
     if (!current) throw new Error('저장된 기록을 찾을 수 없습니다.');
     const flags = { wanted: Boolean(current?.wanted), eaten: Boolean(current?.eaten), favorite: Boolean(current?.favorite) };
     flags[currentKey] = false;
     flags[nextKey] = true;
     checkSession();
-    await api('/users/me/foods/' + id, { auth: true, sessionGuard: true, method: 'PUT', json: flags });
+    await api('/users/me/foods/' + id, { auth: true, method: 'PUT', json: flags });
   });
 }
 
@@ -86,8 +88,8 @@ export async function readSavedReviews() {
 
 }
 
-export function saveFoodReview({ foodId, review, rating }) {
+export function saveFoodReview({ foodId, review, rating, photoAction }) {
   return api('/foods/' + foodId + '/review', {
-    auth: true, sessionGuard: true, method: 'PUT', json: { memo: review, rating: rating || null, public: true }
+    auth: true, method: 'PUT', json: { memo: review, rating: rating || null, public: true, photo_action: photoAction || null }
   });
 }

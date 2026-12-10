@@ -69,9 +69,9 @@ body.global-help-open .home-search-tooltip {
 .global-help-tooltip {
   position: fixed;
   display: block;
-  width: min(275px, calc(100vw - 24px));
-  max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 24px);
+  width: min(275px, calc(var(--app-frame-width, 100vw) - 24px));
+  max-width: calc(var(--app-frame-width, 100vw) - 24px);
+  max-height: calc(var(--app-frame-height, 100dvh) - 24px);
   overflow: auto;
   margin: 0;
   padding: 8px 10px;

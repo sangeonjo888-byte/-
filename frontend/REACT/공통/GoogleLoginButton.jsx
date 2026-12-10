@@ -4,6 +4,8 @@ import { translate, useLanguage } from './i18n/language.js';
 
 const authPath = '/api/auth/google';
 const loginTimeout = 5 * 60 * 1000;
+const standalone = import.meta.env.VITE_DISHCOVERY_STANDALONE === '1';
+const desktopGoogle = import.meta.env.VITE_DISHCOVERY_DESKTOP_GOOGLE === '1';
 
 async function authRequest(path, options) {
   const response = await fetch(authPath + path, options);
@@ -21,8 +23,30 @@ export default function GoogleLoginButton({ onSuccess, onMessage, label = '계�
 
   useEffect(() => () => attempt.current?.abort(), []);
 
+  async function signInLocally() {
+    const controller = new AbortController();
+    const sessionVersion = getSessionVersion();
+    attempt.current = controller;
+    setPending(true);
+    onMessage('');
+    try {
+      const response = await fetch('/api/standalone/login', { method: 'POST', signal: controller.signal });
+      const session = await response.json();
+      if (!response.ok) throw new Error(session.message || '시연 계정을 열지 못했어요.');
+      if (sessionVersion !== getSessionVersion() || controller.signal.aborted) return;
+      storeSession(session);
+      onSuccess();
+    } catch (error) {
+      if (!controller.signal.aborted) onMessage(error.message);
+    } finally {
+      attempt.current = null;
+      setPending(false);
+    }
+  }
+
   async function signIn() {
     if (attempt.current) return;
+    if (standalone) return signInLocally();
     const sessionVersion = getSessionVersion();
 
     const popup = window.open('about:blank', '_blank', 'popup,width=500,height=650');
@@ -35,9 +59,8 @@ export default function GoogleLoginButton({ onSuccess, onMessage, label = '계�
     const controller = new AbortController();
     const { signal } = controller;
     attempt.current = controller;
-    signal.addEventListener('abort', () => popup.close(), { once: true });
     const popupMonitor = window.setInterval(() => {
-      if (popup.closed && attempt.current === controller) {
+      if (!desktopGoogle && popup.closed && attempt.current === controller) {
         onMessage('');
         controller.abort();
       }
@@ -69,10 +92,7 @@ export default function GoogleLoginButton({ onSuccess, onMessage, label = '계�
             signal,
           });
           signal.throwIfAborted();
-          if (sessionVersion !== getSessionVersion()) {
-            onMessage('');
-            return;
-          }
+          if (sessionVersion !== getSessionVersion()) return;
           storeSession(session);
           onMessage('');
           onSuccess();
@@ -94,8 +114,9 @@ export default function GoogleLoginButton({ onSuccess, onMessage, label = '계�
 
   return (
     <button className={`kf-entry__primary${pending ? ' is-pending' : ''}`} type="button" onClick={signIn} disabled={pending}>
-      {icon && <span className="kf-entry__google" aria-hidden="true"><img src={icon} alt="" /></span>}
-      {pending ? translate('계정 확인 중…', language) : translate(label, language)}
+      {!standalone && icon && <span className="kf-entry__google" aria-hidden="true"><img src={icon} alt="" /></span>}
+      {pending ? <span>{translate('계정 확인 중…', language)}</span>
+        : standalone ? (language === 'ko' ? '시연 계정으로 시작' : 'Open local demo') : translate(label, language)}
     </button>
   );
 }

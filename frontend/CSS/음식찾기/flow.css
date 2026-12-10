@@ -441,6 +441,40 @@
   gap: 8px;
 }
 
+/* 검색 결과가 없을 때 보이는 요소 사이의 세로 여백을 일정하게 유지합니다. */
+.finder-matches--empty {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.finder-matches--empty > :is(.stage-description, .candidate-input-summary, .inline-result) {
+  margin-block: 0;
+}
+
+.finder-matches--empty > .inline-result:not(:empty) {
+  padding-block-start: 0;
+  text-wrap: pretty;
+}
+
+.finder-matches--empty > .inline-result:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+#root .app-shell .finder-matches--empty > .finder-retry-button {
+  justify-self: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding-inline: 16px;
+  white-space: normal;
+}
+
+.finder-matches--empty > .match-list:empty {
+  display: none;
+}
+
 .match-card {
   position: relative;
   display: grid;

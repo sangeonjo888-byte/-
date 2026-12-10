@@ -1,5 +1,6 @@
 """메뉴 원문 보존, 오연결 방지, 사진 공개 조건을 검사합니다."""
 import pytest
+from PIL import Image
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from fastapi.testclient import TestClient
@@ -13,7 +14,7 @@ from app import localization, menu
 
 
 @pytest.fixture
-def client(monkeypatch):
+def client(monkeypatch, tmp_path):
     engine = create_engine('sqlite://', poolclass=StaticPool, connect_args={'check_same_thread': False})
     Base.metadata.create_all(engine)
     with Session(engine) as db:
@@ -35,6 +36,12 @@ def client(monkeypatch):
     app.dependency_overrides[get_session] = override
     monkeypatch.setattr(settings, 'demo_data', False)
     monkeypatch.setattr(settings, 'rate_limit_enabled', False)
+    monkeypatch.setattr(settings, 'catalog_source_media', False)
+    monkeypatch.setattr(settings, 'storage_dir', str(tmp_path))
+    public_photos = tmp_path / 'public'
+    public_photos.mkdir()
+    for number in range(1, 4):
+        Image.new('RGB', (32, 32), 'orange').save(public_photos / f'{number}.jpg')
     monkeypatch.setattr(menu, 'translate_names', lambda names: ['machine translation' for _ in names])
     with TestClient(app) as value:
         yield value
@@ -363,6 +370,18 @@ def test_known_menu_does_not_disappear_when_price_ocr_fails(client):
     assert item['price']==''
 
 
+@pytest.mark.parametrize('price', ['', ' 9,000원'])
+def test_menu_typo_keeps_original_line_and_candidate_with_or_without_price(client, price):
+    body = client.post('/api/menu/translate', json={'text': f'비빛밥{price}\n김치찌개 8,000원'}).json()
+    typo, known = body['items']
+    assert typo['original'] == f'비빛밥{price}'
+    assert typo['price_original'] == price.strip()
+    assert typo['match_status'] == 'needs_confirmation'
+    assert typo['translation'] == ''
+    assert [candidate['name_ko'] for candidate in typo['candidates']] == ['비빔밥']
+    assert known['translation'] == 'Kimchi jjigae'
+
+
 def test_unrecognized_set_is_not_given_a_made_up_translation(client):
     item=client.post('/api/menu/translate',json={'text':'사장님세트 12000원'}).json()['items'][0]
     assert item['translation']==''
@@ -442,3 +461,19 @@ def test_hoe_naengmyeon_glossary_preserves_menu_name(client, monkeypatch, langua
     assert item['translation'] == translation
     assert item['price_original'] == '12,000원'
     assert item['candidates'] == []
+
+
+def test_typed_menu_keeps_full_notices_and_translates_each_line(client, monkeypatch):
+    notices = {
+        '반찬은 손님 요청에 따라 달라집니다': 'Side dishes vary on request',
+        '주말 오후 4시부터 주차장 입구가 바뀝니다': 'On weekends the parking entrance changes at 4 p.m.',
+    }
+    monkeypatch.setattr(menu, 'short_translations', lambda db, texts, language:
+                        {text: notices[text] for text in texts if text in notices})
+    originals = [note.replace('오후 4시', '오후 네 시') for note in notices]
+    value = '비빔밥 10,000원\n' + '\n'.join(originals)
+    response = client.post('/api/menu/translate', json={'text': value, 'language': 'en'})
+    assert response.status_code == 200
+    item = response.json()['items'][0]
+    assert item['notes'] == originals
+    assert item['notes_translation'] == list(notices.values())

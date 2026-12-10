@@ -1,0 +1,136 @@
+.review-list-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 8px;
+  padding-block: 8px;
+  border-block-end: 1px solid var(--front-rule, #dccbbe);
+}
+
+.review-list-actions .button,
+.my-review-delete-dialog .button,
+.review-trash-panel .button {
+  min-width: 0;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.review-list-action-message,
+.review-trash-summary {
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.review-list-action-message {
+  grid-column: 1 / -1;
+}
+
+.review-list-action-message[role="alert"] {
+  color: var(--front-accent, #8b2535);
+}
+
+.my-review-more {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--front-accent, #8b2535);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.my-review-delete-dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(340px, calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  border: 1px solid #dccbbe;
+  border-radius: 14px;
+  background: #fffcf7;
+  color: #493528;
+}
+
+.my-review-delete-dialog[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.my-review-delete-dialog::backdrop {
+  background: rgb(31 21 12 / 48%);
+}
+
+.my-review-delete-dialog p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.my-review-delete-dialog .button {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.my-review-card:focus-visible {
+  outline: 2px solid var(--front-accent, #8b2535);
+  outline-offset: 2px;
+}
+
+.review-trash-entry {
+  min-height: 44px;
+  margin-block: 0 10px;
+}
+
+.review-trash-panel {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--front-rule, #dccbbe);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.review-trash-panel h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.review-trash-items {
+  display: grid;
+  gap: 8px;
+}
+
+.review-trash-items article {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--front-rule, #dccbbe);
+  border-radius: 8px;
+  background: var(--front-card, #fff9ef);
+}
+
+.review-trash-items p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.review-bulk-delete-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}

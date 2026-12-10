@@ -1,4 +1,4 @@
-import { createElement, isValidElement, useEffect, useSyncExternalStore } from 'react';
+import { createContext, createElement, isValidElement, useContext, useEffect, useSyncExternalStore } from 'react';
 import { jsx as reactJsx, jsxs as reactJsxs } from 'react/jsx-runtime';
 import { messages } from './messages.js';
 import { nativeNames, sharedTranslation } from './locales.js';
@@ -9,6 +9,7 @@ const eventName = 'kfood-language-change';
 const translationEventName = 'kfood-translations-ready';
 const storageKey = 'kfoodLanguage';
 const defaultLanguage = 'en';
+const LanguageScopeContext = createContext(null);
 let currentLanguage = defaultLanguage;
 const generatedTranslations = new Map();
 const generatedStaticTranslations = new Map();
@@ -90,8 +91,13 @@ function subscribeLanguage(listener) {
 }
 
 export function useLanguage() {
+  const override = useContext(LanguageScopeContext);
   useSyncExternalStore(subscribeLanguage, readLanguageRevision, () => `${defaultLanguage}:0`);
-  return currentLanguage;
+  return override ?? currentLanguage;
+}
+
+export function LanguageScope({ language, children }) {
+  return createElement(LanguageScopeContext.Provider, { value: language }, children);
 }
 
 function scheduleTranslationRetry(id, key, language, error) {

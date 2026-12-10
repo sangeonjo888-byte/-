@@ -155,7 +155,9 @@ const currentMapProvinceNamesByLanguage = {
 };
 
 export function provinceOptionName(name, language = readLanguage()) {
-  return fullProvinceNamesByLanguage[language]?.[name] || name;
+  return fullProvinceNamesByLanguage[language]?.[name]
+    || (language !== 'ko' ? provinceLabelsByLanguage[language]?.[name] : undefined)
+    || name;
 }
 
 export function provinceMapLabelName(name, language = readLanguage()) {
@@ -206,6 +208,10 @@ export function localizeMap(root, language) {
       if (original.label) input.setAttribute('aria-label', translate(original.label, language));
       if (original.alt) input.setAttribute('alt', translate(original.alt, language));
       if (original.title) input.setAttribute('title', translate(original.title, language));
+    }
+    for (const option of root.querySelectorAll('option[data-map-region-name]')) {
+      const localized = provinceOptionName(option.value, language);
+      if (option.textContent !== localized) option.textContent = localized;
     }
     for (const label of root.querySelectorAll('.province-label[data-sido]')) {
       const localized = provinceShortMapLabelName(label.dataset.sido, language);

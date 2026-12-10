@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -9,7 +9,7 @@ const configFolder = path.dirname(fileURLToPath(import.meta.url));
 const projectFolder = path.resolve(configFolder, '..');
 
 const appRoutes = new Set([
-  '/', '/challenge', '/challenge/records', '/food-finder', '/menu-translation', '/encyclopedia', '/food-encyclopedia',
+  '/', '/challenge', '/challenge/records', '/food-finder', '/food-journal', '/menu-translation', '/encyclopedia', '/food-encyclopedia',
   '/profile', '/profile/edit', '/store-combos', '/map', '/reviews'
 ]);
 
@@ -52,15 +52,37 @@ const localTranslationRuntime = {
   }
 };
 
-const backend = process.env.KFOOD_BACKEND_URL || 'http://127.0.0.1:8000';
-const proxy = Object.fromEntries(['/api', '/media'].map(prefix => [
-  prefix, { target: backend, changeOrigin: true }
-]));
+const localEnvironment = loadEnv('development', projectFolder, 'KFOOD_');
+const configuredBackend = process.env.KFOOD_BACKEND_URL || localEnvironment.KFOOD_BACKEND_URL;
+const localBackend = 'http://127.0.0.1:8000';
+const sharedMobileBackend = 'https://daydream-clamshell-papaya.ngrok-free.dev';
+// Give each distributable build a fresh guide preference namespace so an older
+// copy's "don't show again" choice cannot suppress onboarding in a new ZIP.
+const guideReleaseId = process.env.VITE_GUIDE_RELEASE_ID || new Date().toISOString();
+function backendProxy(target) {
+  return Object.fromEntries(['/api', '/media'].map(prefix => [
+    prefix, { target, changeOrigin: true, headers: { 'ngrok-skip-browser-warning': '1' } }
+  ]));
+}
+
+const proxy = backendProxy(configuredBackend || localBackend);
+const mobileBackendRoute = {
+  name: 'dishcovery-mobile-backend',
+  configureServer(server) {
+    // 팀 실행 배치의 모바일 포트만 공용 서버를 기본값으로 사용합니다.
+    if (!configuredBackend && server.config.server.port === 5175) {
+      server.config.server.proxy = backendProxy(sharedMobileBackend);
+    }
+  }
+};
 
 export default defineConfig({
   root: projectFolder,
   envDir: projectFolder,
-  plugins: [react({ jsxImportSource: '@kfood/i18n' }), htmlEntryRoute, localTranslationRuntime],
+  define: {
+    __KFOOD_GUIDE_RELEASE_ID__: JSON.stringify(guideReleaseId)
+  },
+  plugins: [react({ jsxImportSource: '@kfood/i18n' }), mobileBackendRoute, htmlEntryRoute, localTranslationRuntime],
   optimizeDeps: {
     exclude: ['@kfood/i18n/jsx-runtime', '@kfood/i18n/jsx-dev-runtime']
   },

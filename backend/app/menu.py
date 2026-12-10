@@ -1,6 +1,7 @@
 """메뉴판을 로컬에서 인식하고 음식 후보와 선택 언어 번역을 연결합니다."""
 from functools import lru_cache
 from io import BytesIO
+import logging
 import re
 import unicodedata
 from difflib import SequenceMatcher
@@ -19,11 +20,11 @@ from .db import get_session
 from .images import InputError, MAX_BYTES, sanitize_image
 from .models import Food
 from .food_names import FOOD_NAMES, food_name_en, known_food_name, short_food_name
-from .entities import FoodPhoto
-from .catalog import visible_foods, usable_photos, photo_info
+from .catalog import food_display_photos, visible_foods
 from .localization import TranslationLanguage, short_translations
 
 router = APIRouter(prefix='/api/menu', tags=['menu'])
+logger = logging.getLogger(__name__)
 inference_lock = Lock()
 MODEL = 'Helsinki-NLP/opus-mt-ko-en'
 REVISION = 'e42d1f41b66194e6d10512f8a27bebc1f4f5097e'
@@ -221,14 +222,17 @@ MENU_TRANSLATIONS = {
 
 
 
-def meaningful_note(value):
+def meaningful_note(value, *, typed=False):
     """메뉴 안내 근거가 없는 짧은 글자·문장부호·워터마크는 숨깁니다."""
     letters = re.findall(r'[가-힣A-Za-z]', value)
     if len(letters) < 3:
         return False
     if ORIGIN.search(value):
         return True
-    return bool(re.search(r'제공|포함|추가|포장|셀프|리필|주문|알레르기|매운맛|곱빼기|영업시간|[0-9]+\s*(?:개|인분|그램|ml|cc)|\b(?:included|extra|takeout|allergen|refill)\b',value,re.I))
+    # 직접 입력한 문장은 허용하되 OCR 숫자 조각과 잘못 붙은 워터마크는 계속 거릅니다.
+    if typed and re.search(r'(?:[가-힣]{2,}\s+){2}[가-힣]{2,}|(?:[A-Za-z]{2,}\s+){2}[A-Za-z]{2,}', value):
+        return True
+    return bool(re.search(r'제공|포함|추가|포장|셀프|리필|주문|알레르기|매운맛|곱빼기|영업|휴무|주차|반찬|브레이크\s*타임|라스트\s*오더|[0-9]+\s*(?:개|인분|그램|ml|cc)|\b(?:included|extra|takeout|allergen|refill)\b',value,re.I))
 
 
 def origin_english(value):
@@ -376,11 +380,9 @@ def menu_lines(value, layout=None):
     return lines, notes
 
 
-def resolve_menu(db, value, layout=None):
+def resolve_menu(db, value, layout=None, *, typed=False):
     foods = db.scalars(select(Food).where(visible_foods()).order_by(Food.food_id)).all()
-    photos = {}
-    for p in db.scalars(select(FoodPhoto).where(usable_photos()).order_by(FoodPhoto.image_id)):
-        photos.setdefault(p.food_id, [photo_info(p)])
+    photos = food_display_photos(db, [food.food_id for food in foods])
     items = []
     lines, notes = menu_lines(value, layout)
     for line in lines:
@@ -391,8 +393,22 @@ def resolve_menu(db, value, layout=None):
             continue
         known_translation = MENU_TRANSLATIONS.get(key) or known_food_name(name)
         matches = [f for f in foods if key in (normalize(f.name_ko), normalize(food_name_en(f)))]
-        # 가격도 정확한 음식명도 없는 문구는 설명으로 분리하고 사진을 붙이지 않습니다.
-        if not price and not matches and not known_translation:
+        status = 'exact' if len(matches) == 1 else 'needs_confirmation' if matches else 'unmatched'
+        if not matches and not any(word in key for word in ('모둠', '세트', '정식', '추천')):
+            matches = sorted([f for f in foods if normalize(f.name_ko) in key and compatible_food(key,normalize(f.name_ko))], key=lambda f: -len(f.name_ko))[:3]
+            if matches:
+                status = 'related' if len(matches) == 1 else 'needs_confirmation'
+            elif len(key) >= 3 and not known_translation:
+                # OCR 오타 후보는 정확한 연결로 확정하지 않고 따로 표시합니다.
+                nearby = [(SequenceMatcher(None, key, normalize(f.name_ko)).ratio(), f) for f in foods if compatible_food(key,normalize(f.name_ko))]
+                matches = [f for score, f in sorted(nearby, key=lambda pair: -pair[0]) if score >= .65 and (
+                    price or (re.fullmatch('[가-힣]+', name) and len(key) == len(normalize(f.name_ko))
+                              and sum(a != b for a, b in zip(key, normalize(f.name_ko))) == 1)
+                )][:3]
+                if matches:
+                    status = 'needs_confirmation'
+        # 가격이 없어도 오타의 음식 후보가 있으면 메뉴 항목으로 남깁니다.
+        if not price and not known_translation and status not in ('exact', 'needs_confirmation'):
             if items:
                 items[-1]['notes'].append(original)
                 items[-1]['origin'].extend(line['origin'])
@@ -400,17 +416,6 @@ def resolve_menu(db, value, layout=None):
                 notes.append(original)
                 notes.extend(line['origin'])
             continue
-        status = 'exact' if len(matches) == 1 else 'needs_confirmation' if matches else 'unmatched'
-        if not matches and not any(word in key for word in ('모둠', '세트', '정식', '추천')):
-            matches = sorted([f for f in foods if normalize(f.name_ko) in key and compatible_food(key,normalize(f.name_ko))], key=lambda f: -len(f.name_ko))[:3]
-            if matches:
-                status = 'related' if len(matches) == 1 else 'needs_confirmation'
-            elif len(key) >= 3 and not known_translation:
-                # OCR 오타 후보는 정확한 연결로 확정하지 않고 사용자가 선택하게 합니다.
-                nearby = [(SequenceMatcher(None, key, normalize(f.name_ko)).ratio(), f) for f in foods if compatible_food(key,normalize(f.name_ko))]
-                matches = [f for score, f in sorted(nearby, key=lambda pair: -pair[0]) if score >= .65][:3]
-                if matches:
-                    status = 'needs_confirmation'
         item = {'original': original, 'name': name, 'price': price, 'origin': line['origin'], 'notes': line['notes'], 'translation': '',
                 'recognized_name':recognized_name, 'name_status':'ocr_corrected' if name!=recognized_name else 'read',
                 'bbox':span_box(line['span'],layout), 'price_original':line['price_original'], 'price_status':line['price_status'],
@@ -437,31 +442,43 @@ def resolve_menu(db, value, layout=None):
         elif status == 'needs_confirmation':
             # 오인식 가능성이 있는 이름을 억지로 번역하지 않습니다.
             item['translation_status'] = 'needs_confirmation'
-        elif not re.search('[가-힣]', name):
+        elif any(char.isalpha() for char in name) and not re.search('[가-힣ㄱ-ㅎㅏ-ㅣᄀ-ᇿ]', name):
             item['translation'], item['translation_status'] = name, 'original'
         else:
             item['translation_status'] = 'unavailable'
         items.append(item)
-    if not items:
+    notes = [note for note in notes if meaningful_note(note, typed=typed)]
+    if not items and not (typed and notes):
         raise InputError(422, 'MENU_EMPTY', '메뉴명과 가격을 찾지 못했어요. 메뉴 부분이 잘 보이게 다시 촬영해 주세요.')
     for item in items:
-        item['notes'] = [note for note in item['notes'] if meaningful_note(note)]
+        item['notes'] = [note for note in item['notes'] if meaningful_note(note, typed=typed)]
         item['origin'] = [note for note in item['origin'] if meaningful_note(note)]
         item['origin_en'] = [origin_english(note) for note in item['origin']]
         item['notes_en'] = [note_english(note) for note in item['notes']]
         item['short_translation'] = short_food_name(item['name'],item['translation'])
-    notes = [note for note in notes if meaningful_note(note)]
     return {'text': value if isinstance(value, str) else '', 'items': items, 'notes': notes, 'notes_en':[note_english(note) for note in notes]}
+
+
+KOREAN_CLOCK_HOURS = {
+    word: number for number, word in enumerate(
+        ('한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두'), 1
+    )
+}
+KOREAN_CLOCK = re.compile(r'(오전|오후)\s*(열한|열두|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*시')
+
+
+def menu_note_source(note):
+    # 원문 표시는 보존하고 번역 입력의 시각은 숫자로 통일해 수량 검사에서 같은 시각으로 비교합니다.
+    return KOREAN_CLOCK.sub(lambda match: f'{match[1]} {KOREAN_CLOCK_HOURS[match[2]]}시', note)
 
 
 def localize_menu(db, result, language):
     """문구만 번역하고 인식 위치, 가격, 원문과 음식 후보는 유지합니다."""
     result['language'] = language
-    if language == 'en':
-        return result
-
     names = []
-    texts = list(result['notes'])
+    notes = result['notes'] + [note for item in result['items'] for note in item['notes']]
+    note_sources = {note: menu_note_source(note) if language != 'ko' else note for note in notes}
+    texts = list(note_sources.values())
     origins = set()
     for item in result['items']:
         source = item['name']
@@ -470,11 +487,11 @@ def localize_menu(db, result, language):
         if item['translation_status'] == 'needs_confirmation':
             source = None
         names.append(source)
-        if source:
+        if source and language != 'en':
             texts.append(source)
         origins.update(item['origin'])
-        texts.extend(item['notes'])
-        texts.extend(candidate['name_ko'] for candidate in item['candidates'])
+        if language != 'en':
+            texts.extend(candidate['name_ko'] for candidate in item['candidates'])
     origins.update(text for text in texts if ORIGIN.search(text))
 
     reviewed = {}
@@ -483,24 +500,26 @@ def localize_menu(db, result, language):
         reviewed = {text: translations[index] for text, translations in MENU_LOCALIZED_TEXT.items()}
     translations = short_translations(db, [text for text in texts if text not in reviewed and text not in origins], language)
     translations.update(reviewed)
-    translations.update({text: localized_origin(text, language) for text in origins})
+    translations.update({text: origin_english(text) if language == 'en' else localized_origin(text, language)
+                         for text in origins})
 
-    result['notes_translation'] = [translations.get(note) for note in result['notes']]
+    result['notes_translation'] = [translations.get(note_sources[note]) for note in result['notes']]
     for item, source in zip(result['items'], names):
-        target = translations.get(source) or ''
-        item['translation'] = item['short_translation'] = target
-        if target == source:
-            item['translation_status'] = 'original'
-        elif source in reviewed:
-            item['translation_status'] = 'glossary'
-        elif target:
-            item['translation_status'] = 'machine'
-        elif source:
-            item['translation_status'] = 'unavailable'
+        if language != 'en':
+            target = translations.get(source) or ''
+            item['translation'] = item['short_translation'] = target
+            if target == source:
+                item['translation_status'] = 'original'
+            elif source in reviewed:
+                item['translation_status'] = 'glossary'
+            elif target:
+                item['translation_status'] = 'machine'
+            elif source:
+                item['translation_status'] = 'unavailable'
         item['origin_translation'] = [translations.get(note) for note in item['origin']]
-        item['notes_translation'] = [translations.get(note) for note in item['notes']]
+        item['notes_translation'] = [translations.get(note_sources[note]) for note in item['notes']]
         for candidate in item['candidates']:
-            candidate['name_localized'] = translations.get(candidate['name_ko'])
+            candidate['name_localized'] = candidate['name_en'] if language == 'en' else translations.get(candidate['name_ko'])
     return result
 
 
@@ -511,12 +530,7 @@ class MenuText(BaseModel):
 
 @router.post('/translate')
 def translate_menu(body: MenuText, db: Annotated[Session, Depends(get_session)]):
-    if not inference_lock.acquire(blocking=False):
-        raise InputError(429, 'MENU_BUSY', '다른 메뉴를 처리 중입니다. 잠시 후 다시 시도해 주세요.')
-    try:
-        result = resolve_menu(db, body.text)
-    finally:
-        inference_lock.release()
+    result = resolve_menu(db, body.text, typed=True)
     return localize_menu(db, result, body.language)
 
 
@@ -527,7 +541,7 @@ def scan_menu(db: Annotated[Session, Depends(get_session)], image_file: UploadFi
         raw = sanitize_image(image_file.file.read(MAX_BYTES+1))
     finally:
         image_file.file.close()
-    if not inference_lock.acquire(blocking=False):
+    if not inference_lock.acquire(timeout=8):
         raise InputError(429, 'MENU_BUSY', '다른 메뉴를 처리 중입니다. 잠시 후 다시 시도해 주세요.')
     try:
         try:
@@ -535,6 +549,7 @@ def scan_menu(db: Annotated[Session, Depends(get_session)], image_file: UploadFi
             layout = recognized if isinstance(recognized, dict) else None
             value = layout['text'] if layout else recognized
         except (OSError, ImportError, RuntimeError):
+            logger.exception('menu_ocr_unavailable')
             raise InputError(503, 'MENU_OCR_UNAVAILABLE', '문자 인식을 사용할 수 없어요. 잠시 후 다시 시도해 주세요.') from None
         if len(value) > 4000:
             raise InputError(422, 'MENU_TOO_LONG', '메뉴판 부분을 나눠서 촬영해 주세요.')
