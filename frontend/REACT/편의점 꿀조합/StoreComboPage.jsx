@@ -215,7 +215,7 @@ export function CombinationReviews({
     </label>
   );
   const reviewForm = (
-    <form onSubmit={submitReview}>
+    <form className={sheetDetail ? "store-sheet-review-editor" : undefined} onSubmit={submitReview}>
             {externalComposer && <h2>{translate(mine ? '리뷰 수정' : '리뷰 작성', language)}</h2>}
             <ReviewRatingInput value={rating} onChange={setRating} disabled={saving} required showRequirement={!sheetDetail} />
             {groupedLayout ? <div className="store-grouped-review-content">
@@ -232,16 +232,19 @@ export function CombinationReviews({
           </form>
   );
 
+  const reviewLogin = <>
+    <h3 className="store-combination-review-title">{translate('리뷰 작성', language)}</h3>
+    <div className="store-combination-review-login">
+      <ReviewLoginButton onClick={() => setLoginOpen(true)} />
+      <span>{translate('후 이용할 수 있어요.', language)}</span>
+    </div>
+  </>;
+
   return (
     <section className="store-combination-reviews">
       {expanded && <div className="store-combination-review-body">
-        {!readOnly && !loggedIn && (!loading || sheetDetail) && <>
-          <h3 className="store-combination-review-title">{translate('리뷰 작성', language)}</h3>
-          <div className="store-combination-review-login">
-            <ReviewLoginButton onClick={() => setLoginOpen(true)} />
-            <span>{translate('후 이용할 수 있어요.', language)}</span>
-          </div>
-        </>}
+        {!readOnly && !loggedIn && (!loading || sheetDetail) &&
+          (sheetDetail ? <div className="store-sheet-review-editor">{reviewLogin}</div> : reviewLogin)}
         {loading ? <p role="status">{translate('불러오는 중…', language)}</p> : <>
           {!readOnly && loggedIn && reviewForm}
           {externalComposer && !reviewLoadFailed && <PublicReviewOverview key={combinationId} reviews={reviews}
@@ -503,19 +506,19 @@ function TodayRecommendationBanner({ recipes, dialogOpen, onSelect }) {
           </button>;
         })}
       </div>
-      {recipes.length > 1 && <>
-        <button type="button" className="store-today-banner-arrow is-previous"
-          aria-label={translate('이전 조합 보기', language)}
-          onClick={() => setIndex((activeIndex + recipes.length - 1) % recipes.length)}><span aria-hidden="true">‹</span></button>
-        <button type="button" className="store-today-banner-arrow is-next"
-          aria-label={translate('다음 조합 보기', language)}
-          onClick={() => setIndex((activeIndex + 1) % recipes.length)}><span aria-hidden="true">›</span></button>
-      </>}
     </div>
-    {recipes.length > 1 && <div className="store-today-banner-dots">
-      {recipes.map((recipe, slideIndex) => <button key={recipe.combination_id} type="button"
-        aria-label={names.text(localized(recipe.name, recipe.name_en))}
-        aria-pressed={slideIndex === activeIndex} onClick={() => setIndex(slideIndex)} />)}
+    {recipes.length > 1 && <div className="store-today-banner-controls">
+      <button type="button" className="store-today-banner-arrow is-previous"
+        aria-label={translate('이전 조합 보기', language)}
+        onClick={() => setIndex((activeIndex + recipes.length - 1) % recipes.length)}><span aria-hidden="true">‹</span></button>
+      <div className="store-today-banner-dots">
+        {recipes.map((recipe, slideIndex) => <button key={recipe.combination_id} type="button"
+          aria-label={names.text(localized(recipe.name, recipe.name_en))}
+          aria-pressed={slideIndex === activeIndex} onClick={() => setIndex(slideIndex)} />)}
+      </div>
+      <button type="button" className="store-today-banner-arrow is-next"
+        aria-label={translate('다음 조합 보기', language)}
+        onClick={() => setIndex((activeIndex + 1) % recipes.length)}><span aria-hidden="true">›</span></button>
     </div>}
   </div>;
 }
@@ -1104,10 +1107,8 @@ export default function StoreComboPage() {
             <button className="store-overview-feature-card" type="button" onClick={openPhotoStep}>
               <span className="store-overview-feature-icon store-overview-feature-icon--product" aria-hidden="true">
                 <svg viewBox="0 0 48 48" focusable="false">
-                  <path d="m10 16 13-7 13 7v16l-13 7-13-7z" />
-                  <path d="m10 16 13 7 13-7M23 23v16M16.5 12.5l13 7" />
-                  <circle cx="33" cy="32" r="6" />
-                  <path d="m37.5 36.5 4 4" />
+                  <path d="M7 20h34l-5 17H12L7 20Z" />
+                  <path d="m13 20 7-11m15 11L28 9M17 26l1 5m6-5v5m7-5-1 5" />
                 </svg>
               </span>
               <span className="store-overview-feature-copy">
@@ -1123,10 +1124,9 @@ export default function StoreComboPage() {
                 }}>
                 <span className="store-overview-feature-icon store-overview-feature-icon--all" aria-hidden="true">
                   <svg viewBox="0 0 48 48" focusable="false">
-                    <circle cx="10" cy="13" r="2" />
-                    <circle cx="10" cy="24" r="2" />
-                    <circle cx="10" cy="35" r="2" />
-                    <path d="M18 13h21M18 24h21M18 35h21" />
+                    <path d="M9 32a15 15 0 0 1 30 0Z" />
+                    <path d="M5 37h38" />
+                    <circle cx="24" cy="13" r="2" />
                   </svg>
                 </span>
                 <span className="store-overview-feature-copy store-overview-all-copy">

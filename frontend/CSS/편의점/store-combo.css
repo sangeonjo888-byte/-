@@ -1573,10 +1573,6 @@
   fill: rgb(140 75 30 / 8%);
 }
 
-.store-combo-screen .store-overview-feature-icon--product svg circle {
-  fill: #ead7b9;
-}
-
 .store-combo-screen .store-overview-feature-icon--all svg circle {
   fill: #8c4b1e;
 }
@@ -2141,6 +2137,32 @@
   justify-content: flex-end;
 }
 
+#root .store-combo-screen .store-combination-review-body > .store-sheet-review-editor {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--store-grouped-card-rule, var(--front-rule));
+  border-radius: 8px;
+  background: var(--store-grouped-review-surface, var(--front-inset));
+}
+
+#root .store-combo-screen .store-combination-review-body .store-sheet-review-editor > :is(.review-rating-input, .store-grouped-review-content) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+#root .store-combo-screen .store-sheet-review-editor textarea {
+  padding-inline: 8px;
+  border: 1px solid var(--store-grouped-card-rule, var(--front-rule));
+  background: var(--front-card, #fffcf7);
+}
+
+.store-combo-screen .store-sheet-review-editor > .store-combination-review-login {
+  margin-bottom: 0;
+}
+
 /* 편의점 콘텐츠를 하단 탭 뒤까지 스크롤하고, 마지막 항목은 탭 위로 올라오게 합니다. */
 #root .app-shell.common-design-layout.common-design-page.store-combo-screen > main:is(.store-detail-main, .store-photo-main).common-design-content {
   bottom: var(--common-navigation-edge) !important;
@@ -2244,22 +2266,17 @@
 
 .store-combo-screen .store-today-banner-slide > span:last-child {
   position: absolute;
-  inset-block-start: 50%;
-  inset-inline: 0 12px;
-  translate: 0 -50%;
-  padding: 8px 12px;
-  background: linear-gradient(to right, rgb(34 19 11 / 90%), rgb(34 19 11 / 70%) 62%, transparent);
+  inset: auto 0 0;
+  padding: 18px 12px 10px;
+  background: linear-gradient(transparent, rgb(34 19 11 / 90%));
   font-weight: 700;
   text-align: start;
   overflow-wrap: anywhere;
 }
 
 .store-combo-screen .store-today-banner-arrow {
-  position: absolute;
-  inset-block-start: 50%;
-  translate: 0 -50%;
   display: grid;
-  width: 36px;
+  width: 44px;
   min-height: 44px;
   place-items: center;
   padding: 0;
@@ -2271,12 +2288,10 @@
   cursor: pointer;
 }
 
-.store-today-banner-arrow.is-previous { inset-inline-start: 6px; }
-.store-today-banner-arrow.is-next { inset-inline-end: 6px; }
-
-.store-today-banner:has(.store-today-banner-dots) .store-today-banner-slide > span:last-child {
-  inset-inline: 46px;
-  padding-inline-start: 6px;
+.store-today-banner-controls {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: start;
 }
 
 .store-today-banner-dots {
@@ -2440,6 +2455,12 @@
   line-height: 1;
 }
 
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-combo-recipe {
+  container-type: inline-size;
+  /* 상품 목록의 좌우 여백·테두리 14px, 열 간격 8px, 상품 카드의 여백·테두리 10px을 반영합니다. */
+  --store-sheet-product-photo-height: calc((100cqi - 14px - 8px) / 2 - 10px);
+}
+
 .store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-needed-products .store-ingredient-list {
   display: grid;
   grid-template-columns: none;
@@ -2501,9 +2522,15 @@
   width: min(100%, 180px);
 }
 
-.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-step-photo:not(.store-step-photo-empty) > img {
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-making-steps .store-step-photo {
+  box-sizing: border-box;
+  height: var(--store-sheet-product-photo-height);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-making-steps .store-step-photo > img {
   width: 100%;
-  max-height: 128px;
+  height: 100%;
   object-fit: contain;
 }
 
