@@ -1,0 +1,158 @@
+.account-drawer-login-popover::backdrop {
+  background: transparent;
+}
+
+.account-drawer-login-scrim {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  border-radius: 16px 0 0 16px;
+  pointer-events: none;
+  background: rgb(35 22 12 / 42%);
+  animation: account-drawer-login-scrim-in 180ms ease-out both;
+}
+
+.app-shell .account-drawer-login-popover {
+  --login-drawer-width: min(68vw, 292px);
+  --frame-right: max(var(--app-safe-right), calc((100vw - var(--app-frame-max) + var(--app-safe-right) - var(--app-safe-left)) / 2));
+  position: fixed;
+  inset: max(16px, var(--app-safe-top)) calc(var(--frame-right) + 12px) max(16px, var(--app-safe-bottom)) auto;
+  width: calc(var(--login-drawer-width) - 24px);
+  max-height: calc(100dvh - var(--app-safe-top) - var(--app-safe-bottom) - 24px);
+  margin: auto 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  padding: 16px 16px 14px;
+  border: 1px solid #a87336;
+  border-radius: 18px;
+  background: #fbefd8;
+  color: #442712;
+  text-align: center;
+  box-shadow: 0 14px 32px rgb(30 18 8 / 34%), inset 0 0 0 3px rgb(255 249 233 / 78%);
+  animation: account-drawer-login-pop-in 220ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@media (max-width: 340px) {
+  .app-shell .account-drawer-login-popover { --login-drawer-width: min(75vw, 292px); }
+}
+
+.account-drawer-login-handle {
+  display: block;
+  width: 34px;
+  height: 3px;
+  margin: 0 auto 12px;
+  border-radius: 99px;
+  background: #8c4a24;
+}
+
+.account-drawer-login-popover h2 {
+  margin: 0 0 6px;
+  color: #452712;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.account-drawer-login-popover > p {
+  margin: 0 0 14px;
+  color: #71543a;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#root .app-shell .account-drawer-login-popover > p {
+  color: #71543a;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 1;
+}
+
+.account-drawer-login-popover .kf-entry__primary {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #984e32;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: none;
+  transition: color 160ms ease;
+}
+
+.account-drawer-login-popover .kf-entry__primary:hover:not(:disabled) {
+  color: #71380f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.account-drawer-login-popover .kf-entry__primary:disabled {
+  cursor: wait;
+  opacity: .72;
+}
+
+.account-drawer-login-popover .kf-entry__primary:is(:hover, :active, :focus, :focus-visible, :disabled, .is-pending) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #984e32 !important;
+}
+
+.account-drawer-login-popover .kf-entry__google {
+  display: inline-grid;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+}
+
+.account-drawer-login-popover .kf-entry__google img {
+  display: block;
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+}
+
+.account-drawer-login-popover .account-drawer-login-message {
+  margin: 10px 0 0;
+  color: #9b3f2c;
+  font-size: 12px;
+}
+
+.account-drawer-login-popover :is(button):focus-visible {
+  outline: 2px solid #8b4c22;
+  outline-offset: 3px;
+}
+
+@keyframes account-drawer-login-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes account-drawer-login-pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-drawer-login-scrim,
+  .account-drawer-login-popover {
+    animation-duration: 1ms;
+  }
+}

@@ -18,7 +18,7 @@ import FoodReviews from '../공통/FoodReviews.jsx';
 import FoodReviewReport from '../공통/FoodReviewReport.jsx';
 import '../../CSS/프로필/profile.css';
 import '../../CSS/프로필/reviews-page.css';
-import '../../CSS/프로필/review-trash.css';
+import '../../CSS/프로필/review-actions.css';
 import { useSwipePagination } from '../공통/useSwipePagination.js';
 import PageTurnArrows from '../공통/PageTurnArrows.jsx';
 import { ProfileAvatar, useProfileIcon } from '../공통/ProfileIcon.jsx';
@@ -56,6 +56,9 @@ function ReviewPagination({ page, pageCount, onChange, className, label }) {
           if (!event.currentTarget.closest('nav')?.contains(event.relatedTarget)) applyPage();
         }} />
       <span aria-live="polite">/ {pageCount}</span>
+      <button type="submit" className="page-jump-submit" aria-label={label}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3.2 3.2L13 4.5" /></svg>
+      </button>
     </form>
     <PageTurnArrows direction="next" page={page} pageCount={pageCount} onChange={onChange} />
   </nav>;
@@ -206,8 +209,7 @@ export default function ReviewsPage() {
   const [combinationsError, setCombinationsError] = useState('');
   const [selectedCombination, setSelectedCombination] = useState(() => location.state?.returnState?.selectedCombination || null);
   const [combinationPage, setCombinationPage] = useState(1);
-  const [openingCombinationFood, setOpeningCombinationFood] = useState(false);
-  const [comboReviewCategory, setComboReviewCategory] = useState('meals');
+  const [comboReviewCategory, setComboReviewCategory] = useState(() => location.state?.returnState?.comboReviewCategory || 'meals');
   const [foods, setFoods] = useState([]);
   const [foodPage, setFoodPage] = useState(1);
   const [foodLoading, setFoodLoading] = useState(false);
@@ -251,7 +253,6 @@ export default function ReviewsPage() {
   const suppressReviewClick = useRef(null);
   const [reviewActionError, setReviewActionError] = useState('');
   const [reviewActionBusy, setReviewActionBusy] = useState(false);
-  const [undoIds, setUndoIds] = useState(null);
   const [myFoodReviewRevision, setMyFoodReviewRevision] = useState(0);
   const refreshMyFoodReviewsSilently = useRef(false);
   const [myCombinationReviewRevision, setMyCombinationReviewRevision] = useState(0);
@@ -436,7 +437,6 @@ export default function ReviewsPage() {
 
   useEffect(() => {
     setReviewToDelete(null);
-    setUndoIds(null);
     setReviewActionError('');
     setReviewActionBusy(false);
     reviewAction.current = false;
@@ -461,12 +461,6 @@ export default function ReviewsPage() {
       dialog.close();
     }
   }, [reviewToDelete]);
-
-  useEffect(() => {
-    if (!undoIds) return undefined;
-    const timer = window.setTimeout(() => setUndoIds(null), 10000);
-    return () => window.clearTimeout(timer);
-  }, [undoIds]);
 
   const foodPageCount = Math.max(1, Math.ceil(foods.length / 10));
   const visibleFoods = foods.slice((foodPage - 1) * 10, foodPage * 10);
@@ -566,10 +560,7 @@ export default function ReviewsPage() {
       await action(stillSignedIn);
     } catch (error) {
       if (!stillSignedIn()) return;
-      const message = error.code === 'REVIEW_RESTORE_CONFLICT'
-        ? '새 리뷰가 있어요. 휴지통에서 복원할 리뷰를 선택해 주세요.'
-        : error.code === 'REVIEW_SELECTION_CHANGED' ? '리뷰 목록이 바뀌었어요. 다시 시도해 주세요.'
-        : error.status === 503 || error.status === 404 ? '지금은 리뷰 휴지통을 사용할 수 없어요.'
+      const message = error.code === 'REVIEW_SELECTION_CHANGED' ? '리뷰 목록이 바뀌었어요. 다시 시도해 주세요.'
         : '리뷰를 변경하지 못했어요.';
       if (error.code === 'REVIEW_SELECTION_CHANGED') {
         setMyReviewRevision(value => value + 1);
@@ -637,23 +628,14 @@ export default function ReviewsPage() {
   function confirmReviewDelete() {
     if (reviewToDelete === null) return;
     return runReviewAction(async stillSignedIn => {
-      const { ids } = await api('/users/me/review-trash', {
-        auth: true, method: 'POST', json: { kind: myReviewKind, ids: [reviewToDelete.id] },
-      });
+      const path = reviewToDelete.combinationId
+        ? `/combinations/${reviewToDelete.combinationId}/reviews/mine`
+        : `/reviews/${reviewToDelete.id}`;
+      await api(path, { auth: true, method: 'DELETE' });
       if (!stillSignedIn()) return;
       setReviewToDelete(null);
-      setUndoIds(ids);
       refreshReviewLists();
-    });
-  }
-
-  function undoReviewDelete() {
-    return runReviewAction(async stillSignedIn => {
-      await api('/users/me/review-trash/restore', { auth: true, method: 'POST', json: { ids: undoIds } });
-      if (!stillSignedIn()) return;
-      setUndoIds(null);
-      setNotice(translate('리뷰를 복원했어요.', language));
-      refreshReviewLists();
+      setNotice(translate('리뷰를 삭제했어요.', language));
     });
   }
 
@@ -693,7 +675,12 @@ export default function ReviewsPage() {
       }
       return;
     }
-    navigate('/reviews', { replace: true });
+    const historyIndex = Number(window.history.state?.idx);
+    if (Number.isInteger(historyIndex) && historyIndex > 0) {
+      navigate(-1);
+    } else {
+      navigate('/?return=home', { replace: true });
+    }
   }
 
   function openCategory(category) {
@@ -703,43 +690,18 @@ export default function ReviewsPage() {
     setReviewPage(1);
   }
 
-  async function openCombinationFood(combination) {
-    if (openingCombinationFood) return;
-    setOpeningCombinationFood(true);
-    try {
-      const id = combination.food_id ?? combination.food?.food_id ?? combination.food?.id;
-      let food = id ? await loadFood(id) : null;
-      if (!food) {
-        const foodName = combination.name_ko || combination.name || combination.name_en || '';
-        if (!foodName.trim()) {
-          setNotice(translate('음식 정보를 찾을 수 없어요.', language));
-          return;
-        }
-        const result = await loadCatalogPage('', 1, foodName, 100);
-        const candidates = (result.items || []).map(asFood);
-        const normalize = value => String(value || '').toLocaleLowerCase().replace(/[\s·ㆍ_-]+/gu, '');
-        const expected = normalize(foodName);
-        food = candidates.find(candidate => [candidate.nameKo, candidate.nameEn, candidate.name]
-          .some(name => normalize(name) === expected))
-          || candidates.find(candidate => [candidate.nameKo, candidate.nameEn, candidate.name]
-            .some(name => normalize(name).includes(expected) || expected.includes(normalize(name))));
-      }
-      if (!food?.id) {
-        setNotice(translate('음식 정보를 찾을 수 없어요.', language));
-        return;
-      }
-      navigate('/food-encyclopedia', {
-        state: {
-          food,
-          returnTo: '/reviews',
-          returnState: { reviewArea: 'combinations', selectedCombination: combination },
+  function openStoreCombination(combination) {
+    navigate('/store-combos', {
+      state: {
+        openCombinationId: combination.combination_id,
+        returnTo: '/reviews',
+        returnState: {
+          reviewArea: 'combinations',
+          selectedCombination: combination,
+          comboReviewCategory,
         },
-      });
-    } catch (openError) {
-      setNotice(openError.message || translate('음식 정보를 불러오지 못했어요.', language));
-    } finally {
-      setOpeningCombinationFood(false);
-    }
+      },
+    });
   }
 
   const isLoggedIn = sessionStorage.getItem('kfoodLoggedIn') === 'true';
@@ -806,16 +768,7 @@ export default function ReviewsPage() {
                 }} />
             }
           </div>
-          {apiSession && (undoIds || reviewActionError) && (
-            <div className="review-list-actions">
-              {undoIds && <>
-                <p className="review-list-action-message" role="status">{translate('리뷰를 휴지통으로 옮겼어요.', language)}</p>
-                <button className="button button-outline" type="button" disabled={reviewActionBusy}
-                  onClick={undoReviewDelete}>{translate('실행 취소', language)}</button>
-              </>}
-              {reviewActionError && <p className="review-list-action-message" role="alert">{translate(reviewActionError, language)}</p>}
-            </div>
-          )}
+          {apiSession && reviewActionError && <p className="review-list-action-message" role="alert">{translate(reviewActionError, language)}</p>}
           {apiSession && incompleteCombinationReviews && (
             <p className="review-browser-state is-error" role="alert">{translate('일부 리뷰를 불러오지 못했어요.', language)}</p>
           )}
@@ -839,7 +792,7 @@ export default function ReviewsPage() {
                     ? review.combination_id ? review.combination_name : review.food_name_ko || review.foodInfo?.nameKo || review.foodInfo?.name
                     : review.combination_id ? localized(review.combination_name, review.combination_name_en) : translatedMyReviewNames.text(review.food_name_en || review.food_name_ko || review.foodInfo?.name || '');
                 const displayName = name || `#${review.combination_id || review.food_id}`;
-                const deleteTarget = { id: review.review_id, name: displayName };
+                const deleteTarget = { id: review.review_id, combinationId: review.combination_id, name: displayName };
                 const memo = review.memo
                   ? (review.combination_id ? translatedMyCombinationMemos : translatedMyReviewMemos).text(review.memo).trimStart()
                   : '';
@@ -924,7 +877,6 @@ export default function ReviewsPage() {
                 setError('');
               }}>
               {translate('음식 도감', language)}
-              <span className="review-area-chevron" aria-hidden="true" />
             </button>
             <button type="button" className={reviewArea === 'combinations' ? 'is-active' : ''} aria-expanded={reviewArea === 'combinations'}
               onClick={() => {
@@ -938,7 +890,6 @@ export default function ReviewsPage() {
                 setCombinationPage(1);
               }}>
               {translate('편의점 꿀조합', language)}
-              <span className="review-area-chevron" aria-hidden="true" />
             </button>
           </nav>
 
@@ -964,11 +915,8 @@ export default function ReviewsPage() {
                         onClick={() => { setReviewPage(1); setSelectedFood(food); }} />
                     ))}
                   </div> : <p className="review-browser-state">{translate('이 분류에 등록된 음식이 없어요.', language)}</p>}
-              {!foodLoading && foodPageCount > 1 && <nav className="review-food-pagination" aria-label={translate('음식 목록 페이지', language)}>
-                <PageTurnArrows direction="previous" page={foodPage} pageCount={foodPageCount} onChange={setFoodPage} />
-                <span><strong>{foodPage}</strong> / {foodPageCount}</span>
-                <PageTurnArrows direction="next" page={foodPage} pageCount={foodPageCount} onChange={setFoodPage} />
-              </nav>}
+              {!foodLoading && foodPageCount > 1 && <ReviewPagination page={foodPage} pageCount={foodPageCount}
+                onChange={setFoodPage} className="review-food-pagination" label={translate('음식 목록 페이지', language)} />}
             </section>
           ) : (
             <section className="review-browser-section" {...publicReviewSwipeHandlers}>
@@ -981,7 +929,10 @@ export default function ReviewsPage() {
                   }}>
                   <FoodImage key={selectedFood.id} food={selectedFood} className="review-subject-photo"
                     fallbackLabel="" alt="" />
-                  <span translate="no">{translatedFoodNames.text(selectedFoodName || '')}</span>
+                  <span className="review-subject-name-row">
+                    <span translate="no">{translatedFoodNames.text(selectedFoodName || '')}</span>
+                    {!reviewLoading && !error && <span className="review-subject-count">{translate(`${reviews.length}개`, language)}</span>}
+                  </span>
                 </Link>
               </h2>
               {!reviewLoading && !error && <PublicReviewOverview key={selectedFood.id} reviews={reviews}
@@ -1009,11 +960,8 @@ export default function ReviewsPage() {
                       </article>
                     ))}
                   </div> : <p className="review-browser-state" role="status">{translate(publicRating ? '이 별점의 리뷰가 없어요.' : '등록된 리뷰가 없어요', language)}</p>}
-              {!reviewLoading && !error && reviewPageCount > 1 && <nav className="review-page-controls" aria-label={translate('리뷰 페이지 이동', language)}>
-                <PageTurnArrows direction="previous" page={reviewPage} pageCount={reviewPageCount} onChange={setReviewPage} />
-                <span>{reviewPage} / {reviewPageCount}</span>
-                <PageTurnArrows direction="next" page={reviewPage} pageCount={reviewPageCount} onChange={setReviewPage} />
-              </nav>}
+              {!reviewLoading && !error && reviewPageCount > 1 && <ReviewPagination page={reviewPage} pageCount={reviewPageCount}
+                onChange={setReviewPage} className="review-page-controls" label={translate('리뷰 페이지 이동', language)} />}
               <button ref={reviewComposerTrigger} className="review-open-composer" type="button"
                 disabled={reviewLoading} onClick={openReviewComposer}>
                 {translate(hasOwnFoodReview ? '리뷰 수정' : '리뷰 작성', language)}
@@ -1023,8 +971,8 @@ export default function ReviewsPage() {
           {reviewArea === 'combinations' && <section className="review-combo-browser review-browser-section" {...combinationSwipeHandlers}>
             {selectedCombination ? <>
               <h2 className="review-subject-heading">
-                <button type="button" className="review-subject-link review-combo-food-link" disabled={openingCombinationFood}
-                  onClick={() => openCombinationFood(selectedCombination)}>
+                <button type="button" className="review-subject-link review-combo-food-link"
+                  onClick={() => openStoreCombination(selectedCombination)}>
                   <PhotoImage key={selectedCombination.combination_id} sources={combinationReviewPhotos(selectedCombination)}
                     className="review-subject-photo" alt="" />
                   <span translate="no">{translatedCombinationNames.text(selectedCombinationName || '')}</span>
@@ -1052,11 +1000,8 @@ export default function ReviewsPage() {
                         photos={combinationReviewPhotos(combo)} onClick={() => setSelectedCombination(combo)} />;
                     })}
                   </div> : <p className="review-browser-state">{translate('등록된 조합이 없어요.', language)}</p>}
-              {!combinationsLoading && combinationPageCount > 1 && <nav className="review-page-controls" aria-label={translate('조합 목록 페이지', language)}>
-                <PageTurnArrows direction="previous" page={combinationPage} pageCount={combinationPageCount} onChange={setCombinationPage} />
-                <span>{combinationPage} / {combinationPageCount}</span>
-                <PageTurnArrows direction="next" page={combinationPage} pageCount={combinationPageCount} onChange={setCombinationPage} />
-              </nav>}
+              {!combinationsLoading && combinationPageCount > 1 && <ReviewPagination page={combinationPage} pageCount={combinationPageCount}
+                onChange={setCombinationPage} className="review-page-controls" label={translate('조합 목록 페이지', language)} />}
             </>}
           </section>}
           </section>

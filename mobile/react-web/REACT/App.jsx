@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useDeferredValue, useEffect, useRef, useSyncExternalStore } from 'react';
+import { getPrivateViewVersion, subscribeSession } from '../JS/공통/backendApi.js';
 import ChallengePage from './챌린지/ChallengePage.jsx';
 import GlobalHelpTooltip from './공통/GlobalHelpTooltip.jsx';
 
@@ -9,6 +10,7 @@ const FoodEncyclopediaPage = lazy(() => import('./음식찾기/FoodEncyclopediaP
 const FoodFinderPage = lazy(() => import('./음식찾기/FoodFinderPage.jsx'));
 const ProfilePage = lazy(() => import('./프로필/ProfilePage.jsx'));
 const ReviewsPage = lazy(() => import('./프로필/ReviewsPage.jsx'));
+const ReviewModerationPage = lazy(() => import('./프로필/ReviewModerationPage.jsx'));
 const ProfileEditPage = lazy(() => import('./프로필/ProfileEditPage.jsx'));
 const StoreComboPage = lazy(() => import('./편의점 꿀조합/StoreComboPage.jsx'));
 const MenuTranslationPage = lazy(() => import('./음식찾기/MenuTranslationPage.jsx'));
@@ -124,8 +126,8 @@ function RouteSwipeBack() {
         return;
       }
       const fallback = location.state?.returnTo
-        || (location.pathname === '/profile/edit' ? '/profile' : '/');
-      if (fallback !== location.pathname) navigate(fallback, { replace: true });
+        || (location.pathname === '/profile/edit' ? '/profile' : undefined);
+      if (fallback && fallback !== location.pathname) navigate(fallback, { replace: true });
     }
 
     function handleTouchCancel() { touchStart.current = null; }
@@ -145,30 +147,26 @@ function RouteSwipeBack() {
 
 export default function App() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const privateViewVersion = useSyncExternalStore(subscribeSession, getPrivateViewVersion);
+  // Keep the current route visible while a code-split destination is loading.
+  const visibleLocation = useDeferredValue(location);
 
   useEffect(() => {
-    let transition;
-    try {
-      transition = JSON.parse(sessionStorage.getItem('kfoodBottomNavSlide') || 'null');
-    } catch {
-      transition = null;
+    let backgroundedAt = null;
+    function handleVisibilityChange() {
+      if (document.visibilityState === 'hidden') {
+        backgroundedAt = Date.now();
+        return;
+      }
+      if (backgroundedAt === null) return;
+      const wasAwayLongEnough = Date.now() - backgroundedAt >= 5 * 60 * 1000;
+      backgroundedAt = null;
+      if (wasAwayLongEnough) navigate('/?screen=loading', { replace: true });
     }
-    sessionStorage.removeItem('kfoodBottomNavSlide');
-    if (!transition || transition.pathname !== location.pathname || transition.expiresAt < Date.now()) return undefined;
-
-    const animationFrame = window.requestAnimationFrame(() => {
-      const page = document.querySelector('#root > .app-shell');
-      if (!page) return;
-
-      const animationClass = `route-slide-${transition.direction === 'back' ? 'back' : 'forward'}`;
-      page.classList.remove('route-slide-forward', 'route-slide-back');
-      void page.offsetWidth;
-      page.classList.add(animationClass);
-      page.addEventListener('animationend', () => page.classList.remove(animationClass), { once: true });
-    });
-
-    return () => window.cancelAnimationFrame(animationFrame);
-  }, [location.pathname]);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [navigate]);
 
   return (
     <>
@@ -176,7 +174,7 @@ export default function App() {
       <RouteSwipeBack />
       <GlobalHelpTooltip />
       <Suspense fallback={null}>
-        <Routes location={location} key={location.state?.screenRefreshKey || 'app-route'}>
+        <Routes key={privateViewVersion} location={visibleLocation}>
           <Route path="/" element={<HomePage />} />
           <Route path="/food-finder" element={<FoodFinderRoute />} />
           <Route path="/menu-translation" element={<MenuTranslationPage />} />
@@ -186,7 +184,9 @@ export default function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/profile/edit" element={<ProfileEditPage />} />
           <Route path="/reviews" element={<ReviewsPage />} />
-          <Route path="/challenge" element={<ChallengePage />} />
+          <Route path="/moderation/reviews" element={<ReviewModerationPage />} />
+            <Route path="/challenge/records" element={<ChallengePage />} />
+            <Route path="/challenge" element={<ChallengePage />} />
           <Route path="/store-combos" element={<StoreComboPage />} />
           <Route path="/map" element={<MapPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,7 +1,7 @@
 import { useTranslatedContent } from '../공통/i18n/content.js';
 import { HanjiCard, HanjiButton } from '../공통/HanjiControls.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import FloatingScrollButton from '../공통/FloatingScrollButton.jsx';
 import BottomNavigation from '../공통/BottomNavigation.jsx';
 import ProfileSidebar from '../공통/ProfileSidebar.jsx';
@@ -11,7 +11,7 @@ import RelatedFoodCard from '../공통/RelatedFoodCard.jsx';
 import { readSavedRecords, removeFoodRecord, saveFoodRecord } from '../../JS/공통/foodRecords.js';
 import AppHeader from '../공통/AppHeader.jsx';
 import '../../CSS/음식찾기/food-finder.css';
-import { asFood, foodSearchAction, loadFood, startFoodSearch } from '../../JS/공통/backendApi.js';
+import { asFood, foodSearchAction, loadCatalogPage, loadFood, loadSearchCandidatePhotos, startFoodSearch } from '../../JS/공통/backendApi.js';
 import { useLanguage, translate } from '../공통/i18n/language.js';
 import { nativeNames } from '../공통/i18n/locales.js';
 import { getFoodCategoryName } from '../../JS/음식 도감/foodCatalog.js';
@@ -19,13 +19,12 @@ import LoginConfirmDialog from '../공통/LoginConfirmDialog.jsx';
 import { useSwipePagination } from '../공통/useSwipePagination.js';
 import PageTurnArrows from '../공통/PageTurnArrows.jsx';
 import FoodImage from '../공통/FoodImage.jsx';
+import PhotoCredit, { creditForSource } from '../공통/PhotoCredit.jsx';
 
 const koreanLanguageLabels = {
   en: 'Korean', ja: '韓国語', 'zh-CN': '韩语', 'zh-TW': '韓語',
   vi: 'Tiếng Hàn', th: 'ภาษาเกาหลี', id: 'Bahasa Korea'
 };
-
-const photoRetakeCodes = new Set(['EMPTY_TABLEWARE', 'FOOD_PHOTO_UNCLEAR', 'FOOD_NOT_DETECTED']);
 
 function BilingualFoodDescription({ korean, translated, language, fallback }) {
   const source = language === 'ko' ? (korean || fallback)
@@ -50,6 +49,56 @@ function ResultEmptyMessage({ children }) {
   return <p className="result-empty-message" role="status">{children}</p>;
 }
 
+const catalogSearchPageSize = 6;
+
+function CatalogSearchFallback({ description, onBack }) {
+  const language = useLanguage();
+  const navigate = useNavigate();
+  const initialName = description.trim().slice(0, 100);
+  const [name, setName] = useState(initialName);
+  const [request, setRequest] = useState(() => ({ name: initialName, page: 1 }));
+  const [result, setResult] = useState(null);
+
+  useEffect(() => {
+    if (!request.name) return;
+    let active = true;
+    loadCatalogPage(null, request.page, request.name, catalogSearchPageSize)
+      .then(data => { if (active) setResult({ request, data }); })
+      .catch(() => { if (active) setResult({ request, failed: true }); });
+    return () => { active = false; };
+  }, [request]);
+
+  const currentResult = result?.request === request ? result : null;
+  const pageCount = Math.ceil((currentResult?.data?.total ?? 0) / catalogSearchPageSize);
+
+  function submit(event) {
+    event.preventDefault();
+    setRequest({ name: name.trim(), page: 1 });
+  }
+
+  return (
+    <HanjiCard className="finder-stage finder-matches">
+      <h2>{translate('음식 검색을 잠시 사용할 수 없어요.', language)}</h2>
+      <p className="stage-description">{translate('음식 이름을 알고 있다면 도감에서 찾아볼 수 있어요.', language)}</p>
+      <form className="finder-catalog-search" onSubmit={submit}>
+        <label htmlFor="finder-catalog-name">{translate('음식 이름 검색하기', language)}</label>
+        <input id="finder-catalog-name" type="search" maxLength={100} value={name}
+          onChange={event => setName(event.target.value)} required />
+        <HanjiButton variant="red" type="submit">{translate('음식 이름 검색하기', language)}</HanjiButton>
+      </form>
+      {request.name && !currentResult && <ResultEmptyMessage>{translate('음식 정보를 불러오는 중입니다.', language)}</ResultEmptyMessage>}
+      {currentResult?.failed && <p role="alert">{translate('요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.', language)}</p>}
+      {currentResult?.data?.items.length === 0 && <ResultEmptyMessage>{translate('검색 결과가 없습니다.', language)}</ResultEmptyMessage>}
+      {currentResult?.data?.items.map(row => {
+        const food = asFood(row);
+        return <HanjiButton key={food.id} type="button" onClick={() => navigate('/food-encyclopedia', { state: { food } })}>{food.name}</HanjiButton>;
+      })}
+      {pageCount > 1 && <ResultPageNavigation currentPage={request.page} pageCount={pageCount} onChange={page => setRequest({ ...request, page })} />}
+      <HanjiButton type="button" onClick={onBack}>{translate('검색 내용 수정하기', language)}</HanjiButton>
+    </HanjiCard>
+  );
+}
+
 function ResultPageNavigation({ currentPage, pageCount = 2, onChange }) {
   return (
     <div className="result-page-navigation">
@@ -65,13 +114,20 @@ function ResultPageNavigation({ currentPage, pageCount = 2, onChange }) {
 }
 
 export default function FoodFinderPage() {
+  const [loadedPhoto, setLoadedPhoto] = useState('');
   const navigate = useNavigate();
   const language = useLanguage();
   const location = useLocation();
   const mainRef = useRef(null);
   const scrollRestoreRef = useRef(null);
   const homeSearch = useRef(null);
-  const [photo, setPhoto] = useState(sessionStorage.getItem('kfoodPhotoDraft') || '');
+  const [photo, setPhoto] = useState(() => {
+    const query = new URLSearchParams(location.search);
+    const isDescriptionOnlySearch = query.get('from') === 'home'
+      && query.get('start') === 'candidates'
+      && sessionStorage.getItem('kfoodSearchMode') === 'description';
+    return isDescriptionOnlySearch ? '' : sessionStorage.getItem('kfoodPhotoDraft') || '';
+  });
   const [description, setDescription] = useState(sessionStorage.getItem('kfoodSearchDraft') || '');
   const [phase, setPhase] = useState(() => {
     const query = new URLSearchParams(location.search);
@@ -94,9 +150,29 @@ export default function FoodFinderPage() {
   });
   const resultSwipeHandlers = useSwipePagination(resultPage, 2, setResultPage);
   const [search, setSearch] = useState(null);
+  const [searchPhotos, setSearchPhotos] = useState(null);
+  const photoLookups = useRef(new Map());
   const [resultFood, setResultFood] = useState(null);
   const [busy, setBusy] = useState(false);
-  const candidates = (search?.candidates || []).map(asFood);
+  const searchRows = search?.candidates || [];
+  const candidates = searchRows.map(row => asFood(
+    (searchPhotos?.search === search && searchPhotos.rows.get(row.food_id)) || row
+  ));
+
+  useEffect(() => {
+    let active = true;
+    for (const row of search?.candidates || []) {
+      loadSearchCandidatePhotos(row, photoLookups.current).then(food => {
+        if (!active || food === row) return;
+        setSearchPhotos(current => {
+          const rows = new Map(current?.search === search ? current.rows : []);
+          rows.set(row.food_id, food);
+          return { search, rows };
+        });
+      });
+    }
+    return () => { active = false; };
+  }, [search]);
   const candidateIds = candidates.map(candidate => candidate.id);
   const foodGuide = Object.fromEntries(candidates.map(candidate => [candidate.id, candidate]));
   const question = search?.question;
@@ -140,6 +216,14 @@ export default function FoodFinderPage() {
   const [savedAction, setSavedAction] = useState('');
 
   useEffect(() => {
+    function syncLogin(event) {
+      setIsLoggedIn(Boolean(event.detail?.loggedIn));
+    }
+    window.addEventListener('kfood:auth-state-change', syncLogin);
+    return () => window.removeEventListener('kfood:auth-state-change', syncLogin);
+  }, []);
+
+  useEffect(() => {
     if (!toast) return undefined;
     const timer = window.setTimeout(() => setToast(''), 2200);
     return () => window.clearTimeout(timer);
@@ -157,7 +241,8 @@ export default function FoodFinderPage() {
 
     if (query.get('start') !== 'candidates') return;
 
-    const savedPhoto = sessionStorage.getItem('kfoodPhotoDraft') || '';
+    const searchMode = sessionStorage.getItem('kfoodSearchMode') === 'description' ? 'description' : 'photo';
+    const savedPhoto = searchMode === 'description' ? '' : sessionStorage.getItem('kfoodPhotoDraft') || '';
     if (savedPhoto || savedDescription.trim()) {
       setPhoto(savedPhoto);
       let active = true;
@@ -169,11 +254,13 @@ export default function FoodFinderPage() {
       request.then(result => {
         if (!active) return;
         setSearch(result);
+        setSearchErrorCode('');
         setSearchMessage('');
         setPhase('candidates');
       }).catch(error => {
         if (!active) return;
-        setSearchErrorCode(error.code || 'SEARCH_FAILED');
+        setSearch(null);
+        setSearchErrorCode(error.code || '');
         setSearchMessage(error.message);
       })
         .finally(() => {
@@ -212,7 +299,7 @@ export default function FoodFinderPage() {
         scrollRestoreRef.current = Number.isFinite(result.scrollTop) ? result.scrollTop : null;
         setSelectedFoodId(result.foodId);
         if (Array.isArray(result.searchCandidates)) {
-          setSearch({ candidates: result.searchCandidates });
+          setSearch(result.searchState || { candidates: result.searchCandidates });
         }
         setPhoto(result.photo);
         setDescription(result.description || '');
@@ -269,18 +356,33 @@ export default function FoodFinderPage() {
     return () => { active = false; };
   }, [selectedFoodId, phase, isLoggedIn]);
 
-  function selectCandidate(foodId) {
+  async function selectCandidate(foodId) {
+    if (busy) return;
+    let currentSearch = search;
+    if (currentSearch?.final_food_id || !currentSearch?.search_token) {
+      setBusy(true);
+      try {
+        currentSearch = await startFoodSearch(photo, description, { autoCrop: true });
+        setSearch(currentSearch);
+        if (!currentSearch.candidates.some(candidate => String(candidate.food_id) === String(foodId))) return;
+      } catch (error) {
+        setToast(error.message);
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
     setSelectedFoodId(foodId);
     setAnswers({});
     setReviewText('');
     sessionStorage.removeItem('kfoodReviewDraft');
-    if (question) setPhase('questions');
-    else confirmFood(foodId);
+    if (currentSearch.question) setPhase('questions');
+    else confirmFood(foodId, currentSearch);
   }
 
   async function finalizeFoodSelection(foodId, searchState = search) {
     const detail = await loadFood(foodId);
-    await foodSearchAction(searchState, '/confirm', { food_id: foodId });
+    setSearch(await foodSearchAction(searchState, '/confirm', { food_id: foodId }));
     setSelectedFoodId(foodId);
     setResultFood(detail);
     setSavedAction('');
@@ -288,11 +390,11 @@ export default function FoodFinderPage() {
     setPhase('result');
   }
 
-  async function confirmFood(foodId) {
+  async function confirmFood(foodId, searchState = search) {
     if (busy) return;
     setBusy(true);
     try {
-      await finalizeFoodSelection(foodId);
+      await finalizeFoodSelection(foodId, searchState);
     } catch (error) {
       setToast(error.message);
     } finally {
@@ -330,19 +432,6 @@ export default function FoodFinderPage() {
     }
   }
 
-  function openLoginPrompt() {
-    sessionStorage.setItem('kfoodResumeFoodId', selectedFoodId);
-    sessionStorage.setItem('kfoodResumeSourcePhoto', photo);
-    sessionStorage.setItem('kfoodResumeResultPage', String(resultPage));
-    sessionStorage.removeItem('kfoodResumeReviewDraft');
-
-    if (reviewText.trim()) {
-      sessionStorage.setItem('kfoodResumeReviewDraft', reviewText);
-    }
-
-    setLoginDialogOpen(true);
-  }
-
   function openFoodEncyclopedia(similarFood) {
     sessionStorage.setItem('kfoodFoodFinderSnapshot', JSON.stringify({
       foodId: selectedFoodId,
@@ -355,6 +444,7 @@ export default function FoodFinderPage() {
       answers,
       savedAction,
       searchCandidates: search?.candidates || [],
+      searchState: search,
       scrollTop: mainRef.current?.scrollTop || 0
     }));
     const detailedFood = {
@@ -367,7 +457,7 @@ export default function FoodFinderPage() {
       state: {
         food: detailedFood,
         returnTo: location.pathname + location.search,
-        returnState: { restoreFoodSearchResult: true, resultPage: 2 }
+        returnState: { restoreFoodSearchResult: true, resultPage: 1 }
       }
     });
   }
@@ -379,7 +469,7 @@ export default function FoodFinderPage() {
     }
 
     if (!isLoggedIn) {
-      openLoginPrompt();
+      setLoginDialogOpen(true);
       return;
     }
 
@@ -405,27 +495,6 @@ export default function FoodFinderPage() {
     }
   }
 
-  function goToLogin() {
-    sessionStorage.setItem('kfoodFoodFinderSnapshot', JSON.stringify({
-      foodId: selectedFoodId,
-      photo,
-      description,
-      resultPage,
-      isLoggedIn,
-      phase: 'result',
-      reviewText,
-      answers,
-      savedAction
-    }));
-    sessionStorage.setItem('kfoodReturnToFinder', 'true');
-    navigate('/?screen=login', {
-      state: {
-        returnTo: '/food-finder',
-        returnState: { restoreFoodSearchResult: true }
-      }
-    });
-  }
-
   async function returnToCandidatesFromQuestions() {
     if (busy || !search) return;
     setBusy(true);
@@ -437,6 +506,7 @@ export default function FoodFinderPage() {
         : search;
       setSearch(reopenedSearch);
       setAnswers(reopenedSearch.answers || {});
+      if (hasAnswers) return;
       setSelectedFoodId('');
       setResultFood(null);
       setSavedAction('');
@@ -449,29 +519,23 @@ export default function FoodFinderPage() {
     }
   }
 
-  async function returnToCandidatesFromResult() {
+  async function returnToPreviousSearchStep() {
     if (busy) return;
-    setBusy(true);
-    setSearchMessage(translate('음식 정보를 살펴보고 있어요…', language));
-    try {
-      // The completed search is locked by the API, so create a fresh candidate
-      // session from the same inputs before allowing the user to choose again.
-      const reopenedSearch = await startFoodSearch(photo, description, { autoCrop: true });
-      setSearch(reopenedSearch);
-      setAnswers({});
-      setSelectedFoodId('');
-      setResultFood(null);
-      setSavedAction('');
-      setReviewText('');
-      sessionStorage.removeItem('kfoodReviewDraft');
-      setResultPage(1);
-      setPhase('candidates');
-    } catch (error) {
-      setToast(error.message);
-    } finally {
-      setSearchMessage('');
-      setBusy(false);
+    if (search?.search_token && Object.keys(search.answers || {}).length) {
+      setBusy(true);
+      try {
+        const previous = await foodSearchAction(search, '/answers/latest?reopen=true', undefined, 'DELETE');
+        setSearch(previous);
+        setAnswers(previous.answers || {});
+        setPhase('questions');
+      } catch (error) {
+        setToast(error.message);
+      } finally {
+        setBusy(false);
+      }
+      return;
     }
+    setPhase('candidates');
   }
 
   function goBackToPreviousPage() {
@@ -485,11 +549,12 @@ export default function FoodFinderPage() {
       return;
     }
     if (phase === 'result') {
-      returnToCandidatesFromResult();
+      returnToPreviousSearchStep();
       return;
     }
     if (phase === 'candidates') {
-      navigate('/?openSearch=1');
+      if (Number(window.history.state?.idx) > 0) navigate(-1);
+      else navigate('/?openSearch=1', { replace: true });
       return;
     }
 
@@ -532,15 +597,30 @@ export default function FoodFinderPage() {
     ...candidates.map(candidateNameSource),
     ...candidates.map(candidateDescriptionSource),
     ...candidates.map(candidateReasonSource),
-    ...foodSteps
-  ], (phase === 'result' && Boolean(food?.id)) || phase === 'candidates');
+    ...foodSteps,
+    ...questions.flatMap(question => [question.prompt, ...(question.options || []).map(option => option.label)])
+  ], (phase === 'result' && Boolean(food?.id)) || phase === 'candidates' || phase === 'questions');
   const similarFoods = candidates.filter(item => String(item.id) !== String(selectedFoodId));
+  const invalidDescription = ['EMPTY_SEARCH', 'FOOD_TEXT_NOT_RECOGNIZED'].includes(searchErrorCode);
+  const invalidPhoto = [
+    'FOOD_NOT_DETECTED', 'FOOD_PHOTO_UNCLEAR', 'EMPTY_TABLEWARE', 'PACKAGED_FOOD',
+    'INVALID_IMAGE', 'IMAGE_TOO_LARGE', 'UNSUPPORTED_IMAGE', 'ANIMATED_IMAGE', 'INVALID_CROP'
+  ].includes(searchErrorCode);
+  const noSearchCandidates = !busy && Boolean(search) && candidateIds.length === 0;
+  const searchFailed = !busy && Boolean(searchMessage);
+  const retryTarget = invalidDescription || (noSearchCandidates && !photo)
+    ? 'description' : invalidPhoto || (noSearchCandidates && photo) ? 'photo' : '';
+  const failureTitle = retryTarget === 'description'
+    ? '글로 음식을 찾을 수 없어요'
+    : retryTarget === 'photo'
+      ? '사진으로 음식을 찾을 수 없어요'
+      : '검색을 완료하지 못했어요';
 
   return (
     <div className="app-shell finder-shell has-sticky-header">
       <AppHeader
         onBack={goBackToPreviousPage}
-        onProfileClick={() => setSidebarOpen(open => !open)}
+
       />
 
       <main
@@ -549,56 +629,67 @@ export default function FoodFinderPage() {
           : 'finder-main'}
         ref={mainRef}
       >
-        {phase === 'candidates' && (
-          <HanjiCard className="finder-stage finder-matches">
-            <div className="stage-title"><span className="finder-step">02</span><div><h2>이 음식들과 비슷한가요?</h2></div></div>
-            <p className="stage-description">등록한 사진이나 설명으로 찾은 후보예요. 가장 비슷한 음식을 골라보세요.</p>
-            <div className="candidate-input-summary">{photo && <img src={photo} alt="검색에 사용한 음식 사진" />}{description.trim() ? <p><span>입력한 특징:</span> <span translate="no">{description}</span></p> : <p>사진으로 검색한 결과입니다.</p>}</div>
-            {searchMessage && <p className="inline-result" role={searchErrorCode ? 'alert' : 'status'}>{searchMessage}</p>}
-            {searchErrorCode === 'PACKAGED_FOOD' && (
-              <Link className="button button-outline" to="/store-combos">{translate('편의점 상품 검색', language)}</Link>
+        {phase === 'candidates' && searchErrorCode === 'MODEL_UNAVAILABLE' && (
+          <CatalogSearchFallback description={description} onBack={returnToSearch} />
+        )}
+        {phase === 'candidates' && searchErrorCode !== 'MODEL_UNAVAILABLE' && (
+          <HanjiCard className={`finder-stage finder-matches${searchFailed || noSearchCandidates ? ' finder-matches--empty' : ''}`}>
+            <div className="stage-title"><span className="finder-step">02</span><div><h2>{searchFailed || noSearchCandidates
+              ? translate(failureTitle, language) : translate('이 음식들과 비슷한가요?', language)}</h2></div></div>
+            {!searchFailed && !noSearchCandidates && (
+              <p className="stage-description">{translate('등록한 사진이나 설명으로 찾은 후보예요. 가장 비슷한 음식을 골라보세요.', language)}</p>
             )}
-            {photoRetakeCodes.has(searchErrorCode) && (
-              <HanjiButton onClick={returnToSearch}>{translate('다른 사진 선택', language)}</HanjiButton>
+            <div className="candidate-input-summary">{photo && <img src={photo} alt="" />}{description.trim() ? <p><span>{translate('입력한 특징:', language)}</span> <span translate="no">{description}</span></p> : <p>{searchFailed || noSearchCandidates ? translate('검색에 사용한 사진', language) : translate('사진으로 검색한 결과입니다.', language)}</p>}</div>
+            {searchMessage && <p className="inline-result" role={searchFailed ? 'alert' : 'status'}>{searchMessage}</p>}
+            {noSearchCandidates && !searchMessage && (
+              <p className="inline-result" role="status">{translate(photo
+                ? '도감에서 이 사진과 비슷한 음식을 찾지 못했어요.'
+                : '도감에서 이 설명과 비슷한 음식을 찾지 못했어요.', language)}</p>
             )}
-            <div className="match-list">
-              {candidateIds.map((foodId, index) => {
-                const candidate = foodGuide[foodId];
-                return (
-                  <button className="match-card" key={foodId} type="button" disabled={busy} onClick={() => selectCandidate(foodId)}>
-                    <FoodImage food={candidate} alt={candidateNameSource(candidate) || '음식 후보 사진'} />
-                    <em className="match-index">후보 {index + 1}</em>
-                    <strong className="match-food-name" translate="no">{language === 'ko' ? candidateNameSource(candidate) : translated.text(candidateNameSource(candidate))}</strong>
-                  </button>
-                );
-              })}
-              {candidateIds.length === 0 && !searchMessage && (
-                <>
-                  <ResultEmptyMessage>아직 표시할 수 있는 음식 후보가 없어요. 후보 정보가 준비되면 이곳에서 확인할 수 있어요.</ResultEmptyMessage>
-                </>
-              )}
-            </div>
+            {searchFailed || noSearchCandidates ? (
+              <HanjiButton onClick={() => navigate(retryTarget ? `/?openSearch=1&focusSearch=${retryTarget}` : '/?openSearch=1')}>
+                {translate(retryTarget === 'description' ? '설명 다시 쓰기'
+                  : retryTarget === 'photo' ? '다른 사진 선택' : '검색 내용 수정하기', language)}
+              </HanjiButton>
+            ) : (
+              <div className="match-list">
+                {candidateIds.map((foodId, index) => {
+                  const candidate = foodGuide[foodId];
+                  return (
+                    <button className="match-card" key={foodId} type="button" disabled={busy} onClick={() => selectCandidate(foodId)}>
+                      <FoodImage
+                        food={candidate}
+                        alt={candidateNameSource(candidate) || '음식 후보 사진'}
+                        fallbackLabel={language === 'ko' ? candidateNameSource(candidate) : translated.text(candidateNameSource(candidate))}
+                      />
+                      <em className="match-index">{translate('후보', language)} {index + 1}</em>
+                      <strong className="match-food-name" translate="no">{language === 'ko' ? candidateNameSource(candidate) : translated.text(candidateNameSource(candidate))}</strong>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </HanjiCard>
         )}
 
         {phase === 'questions' && (
           <HanjiCard className="finder-stage finder-questions">
-            <div className="stage-title"><span className="finder-step">03</span><div><h2>음식에서 보이는 특징을 알려주세요</h2></div></div>
-            <p className="stage-description">선택한 후보를 더 정확히 찾기 위한 질문이에요. 모르는 내용은 ‘모르겠어요’를 골라도 괜찮아요.</p>
+            <div className="stage-title"><span className="finder-step">03</span><div><h2>{translate('음식에서 보이는 특징을 알려주세요', language)}</h2></div></div>
+            <p className="stage-description">{translate('선택한 후보를 더 정확히 찾기 위한 질문이에요. 모르는 내용은 ‘모르겠어요’를 골라도 괜찮아요.', language)}</p>
             <div className="question-list">
               {questions.map((question, index) => (
                 <fieldset className="question-card" key={question.id}>
-                  <legend><small>QUESTION 0{index + 1}</small><strong>{question.prompt}</strong></legend>
+                  <legend><small>{translate('질문', language)} 0{index + 1}</small><strong>{translated.text(question.prompt)}</strong></legend>
                   <div className="answer-options">
                     {question.options.map(({ option_id: value, label }) => (
-                      <button className={[answers[question.id] === value ? 'selected' : '', value === 'unknown' ? 'answer-unknown' : ''].filter(Boolean).join(' ')} key={value} type="button" disabled={busy || question.id !== search?.question?.question_id} aria-pressed={answers[question.id] === value} onClick={() => answerQuestion(question.id, value)}>{label}</button>
+                      <button className={[answers[question.id] === value ? 'selected' : '', value === 'unknown' ? 'answer-unknown' : ''].filter(Boolean).join(' ')} key={value} type="button" disabled={busy || question.id !== search?.question?.question_id} aria-pressed={answers[question.id] === value} onClick={() => answerQuestion(question.id, value)}>{translated.text(label)}</button>
                     ))}
                   </div>
                 </fieldset>
               ))}
-              {questions.length === 0 && <ResultEmptyMessage>확인 질문이 준비되면 이곳에 표시됩니다.</ResultEmptyMessage>}
+              {questions.length === 0 && <ResultEmptyMessage>{translate('확인 질문이 준비되면 이곳에 표시됩니다.', language)}</ResultEmptyMessage>}
             </div>
-            {busy && <p className="question-submit-status" role="status">답변을 반영하고 있어요…</p>}
+            {busy && <p className="question-submit-status" role="status">{translate('답변을 반영하고 있어요…', language)}</p>}
           </HanjiCard>
         )}
 
@@ -607,82 +698,84 @@ export default function FoodFinderPage() {
             {translated.status && <p role="status">{translated.status}</p>}
             {resultPage === 1 ? (
               <div className="result-page" {...resultSwipeHandlers}>
-                <div className="result-page-label">FOOD DETAIL · PAGE 01</div>
                 <h2 className="result-page-title">{foodNameSource && <span translate="no">{(language === 'ko' ? foodNameSource : translated.text(foodNameSource)) + ' '}</span>}{translate('검색 결과', language)}</h2>
                 <div className="found-food-card">
                   <figure className="found-food-photo result-source-photo">
-                    <figcaption>등록한 사진</figcaption>
+                    <figcaption>{translate('등록한 사진', language)}</figcaption>
                     {photo
                       ? <img src={photo} alt={translate('등록한 사진', language)} />
-                      : <div className="empty-food-image">등록한 사진이 없어요.</div>}
+                      : <div className="empty-food-image">{translate('등록한 사진이 없어요.', language)}</div>}
                   </figure>
                   <figure className="found-food-photo">
-                    <figcaption>검색 결과 음식 사진</figcaption>
-                    {food?.image
-                      ? <FoodImage food={food} alt={food.nameKo || food.name || '찾은 음식'} />
-                      : <div className="empty-food-image" role="status">음식 사진이 등록되면 표시됩니다.</div>}
+                    <figcaption>{translate('검색 결과 음식 사진', language)}</figcaption>
+                    {food
+                      ? <FoodImage food={food} onLoad={event => setLoadedPhoto(event.currentTarget.getAttribute('src'))} alt={food.nameKo || food.name || '찾은 음식'} fallbackLabel={language === 'ko' ? foodNameSource : translated.text(foodNameSource)} />
+                      : <div className="empty-food-image" role="status">{translate('음식 사진이 등록되면 표시됩니다.', language)}</div>}
                   </figure>
-                  <section className="found-food-copy" aria-label="음식 이름과 설명">
-                    <h3 translate="no">{foodNameSource ? (language === 'ko' ? foodNameSource : translated.text(foodNameSource)) : '찾은 음식'}</h3>
+                  <section className="found-food-copy" aria-label={translate('음식 이름과 설명', language)}>
+                    <PhotoCredit photo={creditForSource(food?.photos, loadedPhoto)} />
+                    <h3 translate="no">{foodNameSource ? (language === 'ko' ? foodNameSource : translated.text(foodNameSource)) : translate('찾은 음식', language)}</h3>
                     {foodDescriptionSource
                       ? <BilingualFoodDescription korean={food.descriptionKo || food.description} translated={translated.text(foodDescriptionSource)} fallback={foodDescriptionSource} language={language} />
-                      : <ResultEmptyMessage>음식 설명이 등록되면 표시됩니다.</ResultEmptyMessage>}
+                      : <ResultEmptyMessage>{translate('음식 설명이 등록되면 표시됩니다.', language)}</ResultEmptyMessage>}
                     {foodSteps.length > 0 && (
                       <section className="result-recipe">
-                        <h4>조리법</h4>
+                        <h4>{translate('조리법', language)}</h4>
                         <ol>{foodSteps.map((step, index) => <li key={index}>{translated.text(step)}</li>)}</ol>
                       </section>
                     )}
+                    <section className="similar-food-section">
+                      <h3>{translate('외형이 비슷한 음식', language)}</h3>
+                      <p className="stage-description">{translate('음식을 선택하면 같은 구성의 상세 페이지를 볼 수 있어요.', language)}</p>
+                      <div className="similar-food-list">{similarFoods.length > 0
+                        ? similarFoods.map(item => (
+                          <RelatedFoodCard
+                            key={item.nameKo || item.name}
+                            food={{ ...item, name: candidateNameSource(item) ? (language === 'ko' ? candidateNameSource(item) : translated.text(candidateNameSource(item))) : item.name, description: candidateReasonSource(item) }}
+                            keepKoreanName
+                            descriptionContent={candidateReasonSource(item) ? (
+                              <BilingualFoodDescription
+                                korean={item.visualReason}
+                                translated={translated.text(candidateReasonSource(item))}
+                                fallback={candidateReasonSource(item)}
+                                language={language}
+                              />
+                            ) : undefined}
+                            onClick={() => openFoodEncyclopedia(item)}
+                          />
+                        ))
+                        : <ResultEmptyMessage>{translate('비슷한 음식 정보가 등록되면 표시됩니다.', language)}</ResultEmptyMessage>}</div>
+                    </section>
                   </section>
                 </div>
-                <section className="record-section">
-                  <h3>나의 음식 기록</h3>
-                  <p>이 음식에 대한 나의 관심과 경험을 기록해 보세요.</p>
-                <div className="record-actions">{['먹고 싶어요', '먹어봤어요'].map((action, index) => <button className={`record-action-${index === 0 ? 'wanted' : 'eaten'}${savedAction === action ? ` recorded recorded-${index === 0 ? 'wanted' : 'eaten'}` : ''}`} key={action} type="button" aria-pressed={savedAction === action} onClick={() => recordFood(action)}>{['♡', '⊙'][index]} {action}</button>)}</div>
-                  <FoodRecordActions food={food} showReviews={false} onLogin={goToLogin} />
-                </section>
                 <ResultPageNavigation currentPage={1} onChange={setResultPage} />
               </div>
             ) : (
               <div className="result-page" {...resultSwipeHandlers}>
-                <div className="result-page-label">FOOD DETAIL · PAGE 02</div>
                 <h2 className="result-page-title">{foodNameSource && <span translate="no">{(language === 'ko' ? foodNameSource : translated.text(foodNameSource)) + ' '}</span>}{translate('더 알아보기', language)}</h2>
-                <section className="result-block similar-food-section">
-                  <h3>외형이 비슷한 음식</h3>
-                  <p className="stage-description">음식을 선택하면 같은 구성의 상세 페이지를 볼 수 있어요.</p>
-                  <div className="similar-food-list">{similarFoods.length > 0
-                    ? similarFoods.map(item => (
-                      <RelatedFoodCard
-                        key={item.nameKo || item.name}
-                        food={{ ...item, name: candidateNameSource(item) ? (language === 'ko' ? candidateNameSource(item) : translated.text(candidateNameSource(item))) : item.name, description: candidateReasonSource(item) }}
-                        keepKoreanName
-                        descriptionContent={candidateReasonSource(item) ? (
-                          <BilingualFoodDescription
-                            korean={item.visualReason}
-                            translated={translated.text(candidateReasonSource(item))}
-                            fallback={candidateReasonSource(item)}
-                            language={language}
-                          />
-                        ) : undefined}
-                        onClick={() => openFoodEncyclopedia(item)}
-                      />
-                    ))
-                    : <ResultEmptyMessage>비슷한 음식 정보가 등록되면 표시됩니다.</ResultEmptyMessage>}</div>
-                </section>
-                <FoodReviews
-                  food={food}
-                  onLogin={goToLogin}
-                  initialDraft={reviewText}
-                  onDraftChange={value => {
-                    setReviewText(value);
-                    if (value) sessionStorage.setItem('kfoodReviewDraft', value);
-                    else sessionStorage.removeItem('kfoodReviewDraft');
-                  }}
-                />
+                <div className="finder-result-more-content">
+                  <section className="record-section">
+                    <h3>{translate('나의 음식 기록', language)}</h3>
+                    <p>{translate('이 음식에 대한 나의 관심과 경험을 기록해 보세요.', language)}</p>
+                    <div className="record-actions">{['먹고 싶어요', '먹어봤어요'].map((action, index) => <button className={`record-action-${index === 0 ? 'wanted' : 'eaten'}${savedAction === action ? ` recorded recorded-${index === 0 ? 'wanted' : 'eaten'}` : ''}`} key={action} type="button" aria-pressed={savedAction === action} onClick={() => recordFood(action)}>{['♡', '⊙'][index]} {action}</button>)}</div>
+                    <FoodRecordActions food={food} showReviews={false}
+                      onOpenInterestList={() => isLoggedIn ? setSidebarOpen(true) : setLoginDialogOpen(true)} />
+                  </section>
+                  <FoodReviews
+                    food={food}
+                    hideGuestComposer
+                    initialDraft={reviewText}
+                    onDraftChange={value => {
+                      setReviewText(value);
+                      if (value) sessionStorage.setItem('kfoodReviewDraft', value);
+                      else sessionStorage.removeItem('kfoodReviewDraft');
+                    }}
+                  />
+                </div>
                 <ResultPageNavigation currentPage={2} onChange={setResultPage} />
               </div>
             )}
-            <HanjiButton className="detail-search-again" type="button" onClick={returnToSearch}>다른 음식 찾아보기</HanjiButton>
+            <HanjiButton className="detail-search-again" type="button" onClick={returnToSearch}>{translate('다른 음식 찾아보기', language)}</HanjiButton>
           </HanjiCard>
         )}
       </main>
@@ -690,9 +783,9 @@ export default function FoodFinderPage() {
       <BottomNavigation className="finder-nav" />
 
       <FloatingScrollButton />
-      <ProfileSidebar isOpen={sidebarOpen} isLoggedIn={isLoggedIn} onClose={() => setSidebarOpen(false)} onMessage={showToast} />
+      <ProfileSidebar onOpen={() => setSidebarOpen(true)} isOpen={sidebarOpen} isLoggedIn={isLoggedIn} onClose={() => setSidebarOpen(false)} onMessage={showToast} />
       {toast && <div className="toast show" role="status">{toast}</div>}
-      <LoginConfirmDialog open={loginDialogOpen} onConfirm={goToLogin} onCancel={() => setLoginDialogOpen(false)} />
+      <LoginConfirmDialog open={loginDialogOpen} onCancel={() => setLoginDialogOpen(false)} />
     </div>
   );
 }

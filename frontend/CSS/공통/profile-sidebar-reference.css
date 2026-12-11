@@ -166,6 +166,14 @@
   color: #332214;
 }
 
+#root .app-shell .account-drawer--reference .account-drawer-user .profile-avatar > .profile-icon-glyph {
+  position: static;
+  inset: auto;
+  width: 70%;
+  height: 70%;
+  transform: none;
+}
+
 .app-shell .account-drawer--reference .account-drawer-user strong {
   color: #27190f;
   font-size: clamp(17px, 4.4vw, 21px);
@@ -490,3 +498,4 @@
   align-self: center;
   margin: 0;
 }
+

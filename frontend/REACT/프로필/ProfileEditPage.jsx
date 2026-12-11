@@ -1,15 +1,13 @@
 import CommonDesignLayout from '../공통/CommonDesignLayout.jsx';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api, getSessionVersion, hasSession, storeSession, subscribeSession } from '../../JS/공통/backendApi.js';
+import { api, hasSession, storeSession } from '../../JS/공통/backendApi.js';
 import { translate, useLanguage } from '../공통/i18n/language.js';
 import ProfileSidebar from '../공통/ProfileSidebar.jsx';
 import BottomNavigation from '../공통/BottomNavigation.jsx';
 import AppHeader from '../공통/AppHeader.jsx';
 import { ProfileIconGlyph, PROFILE_ICON_COLORS, PROFILE_ICON_OPTIONS, saveProfileIcon, useProfileIcon } from '../공통/ProfileIcon.jsx';
 import '../../CSS/프로필/profile-edit.css';
-import ReviewTrashPanel from './ReviewTrashPanel.jsx';
-import '../../CSS/프로필/review-trash.css';
 
 const nicknameKey = 'kfoodNickname';
 
@@ -30,8 +28,6 @@ export default function ProfileEditPage() {
   const [withdrawing, setWithdrawing] = useState(false);
   const [withdrawError, setWithdrawError] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const sessionVersion = useSyncExternalStore(subscribeSession, getSessionVersion);
-  const [trashSession, setTrashSession] = useState(null);
   const t = value => translate(value, language);
 
   function goBackToPreviousPage() {
@@ -174,15 +170,6 @@ export default function ProfileEditPage() {
             </button>
           </div>
 
-          {hasSession() && (
-            <button className="button button-outline review-trash-entry" type="button"
-              aria-expanded={trashSession === sessionVersion}
-              aria-controls={trashSession === sessionVersion ? 'review-trash-panel' : undefined}
-              onClick={() => setTrashSession(trashSession === sessionVersion ? null : sessionVersion)}>{t('휴지통')}</button>
-          )}
-          {trashSession === sessionVersion && hasSession() && (
-            <ReviewTrashPanel language={language} />
-          )}
         </main>
       </section>
       <BottomNavigation />

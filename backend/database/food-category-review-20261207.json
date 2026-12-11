@@ -1,0 +1,782 @@
+{
+  "changes": [
+    {
+      "food_id": 53,
+      "name_ko": "갈비찜",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 54,
+      "name_ko": "감자전",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 55,
+      "name_ko": "고기만두",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 57,
+      "name_ko": "고추잡채",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 60,
+      "name_ko": "군만두",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 63,
+      "name_ko": "김치찜",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 70,
+      "name_ko": "돼지갈비찜",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 72,
+      "name_ko": "돼지고기수육",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 80,
+      "name_ko": "매운갈비찜",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 88,
+      "name_ko": "소갈비찜",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 90,
+      "name_ko": "소고기장조림",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 92,
+      "name_ko": "수육",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 95,
+      "name_ko": "장조림",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 97,
+      "name_ko": "찐만두",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 124,
+      "name_ko": "강정",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 129,
+      "name_ko": "경단",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 130,
+      "name_ko": "계만두",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 131,
+      "name_ko": "고구마경단",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 136,
+      "name_ko": "고추튀김",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 138,
+      "name_ko": "곤약잡채",
+      "before": "other",
+      "category": "noodles"
+    },
+    {
+      "food_id": 139,
+      "name_ko": "골뱅이무침과삼겹살수육",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 144,
+      "name_ko": "과일갈비찜",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 147,
+      "name_ko": "구기자모듬장조림",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 149,
+      "name_ko": "김치만두",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 152,
+      "name_ko": "깨강정",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 157,
+      "name_ko": "꿀떡",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 160,
+      "name_ko": "냉채족발",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 162,
+      "name_ko": "누룽지새우튀김",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 164,
+      "name_ko": "다식",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 165,
+      "name_ko": "단호박경단",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 170,
+      "name_ko": "단호박전",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 171,
+      "name_ko": "단호박제육볶음",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 180,
+      "name_ko": "닭고기편육",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 182,
+      "name_ko": "닭볶음탕",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 184,
+      "name_ko": "닭순대",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 186,
+      "name_ko": "대구전",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 190,
+      "name_ko": "동그랑땡",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 191,
+      "name_ko": "동래파전",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 192,
+      "name_ko": "동태전",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 194,
+      "name_ko": "돼지고기장조림",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 195,
+      "name_ko": "된장숙성저수분수육",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 197,
+      "name_ko": "두부샐러드메밀김밥",
+      "before": "rice",
+      "category": "noodles"
+    },
+    {
+      "food_id": 205,
+      "name_ko": "떠먹는송편",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 207,
+      "name_ko": "떡갈비찜",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 213,
+      "name_ko": "마감자전",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 217,
+      "name_ko": "매실소스를곁들인돼지고기만두",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 218,
+      "name_ko": "매실입은가지닭볶음탕",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 229,
+      "name_ko": "물만두",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 248,
+      "name_ko": "불족발",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 255,
+      "name_ko": "산자",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 257,
+      "name_ko": "삼겹가지볶음",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 260,
+      "name_ko": "삼색소고기만두",
+      "before": "other",
+      "category": "stew"
+    },
+    {
+      "food_id": 265,
+      "name_ko": "새우두부만두",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 268,
+      "name_ko": "새우튀김",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 269,
+      "name_ko": "생선전",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 270,
+      "name_ko": "설렁탕쑥떡볶이",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 272,
+      "name_ko": "소고기수육",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 273,
+      "name_ko": "소고기찜과검은콩수제비",
+      "before": "noodles",
+      "category": "grill"
+    },
+    {
+      "food_id": 275,
+      "name_ko": "소시지볶음",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 276,
+      "name_ko": "송편",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 285,
+      "name_ko": "쌀강정",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 292,
+      "name_ko": "약과",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 293,
+      "name_ko": "약식",
+      "before": "other",
+      "category": "rice"
+    },
+    {
+      "food_id": 295,
+      "name_ko": "양념치킨",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 296,
+      "name_ko": "양배추감자전",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 297,
+      "name_ko": "양지머리편육",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 300,
+      "name_ko": "어묵잡채",
+      "before": "other",
+      "category": "noodles"
+    },
+    {
+      "food_id": 312,
+      "name_ko": "오징어순대",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 313,
+      "name_ko": "오징어오곡밥순대",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 316,
+      "name_ko": "오징어콩순대",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 317,
+      "name_ko": "오징어튀김",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 323,
+      "name_ko": "유과",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 328,
+      "name_ko": "육회",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 331,
+      "name_ko": "인삼정과",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 350,
+      "name_ko": "카레감자전",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 355,
+      "name_ko": "콩강정",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 365,
+      "name_ko": "토마토소고기장조림",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 367,
+      "name_ko": "토마토시금치닭볶음탕",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 370,
+      "name_ko": "편육",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 373,
+      "name_ko": "프라이드치킨",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 375,
+      "name_ko": "한과",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 382,
+      "name_ko": "해초갈비찜",
+      "before": "other",
+      "category": "grill"
+    },
+    {
+      "food_id": 384,
+      "name_ko": "호박만두",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 386,
+      "name_ko": "호박전",
+      "before": "other",
+      "category": "street"
+    },
+    {
+      "food_id": 415,
+      "name_ko": "감자채전",
+      "before": "other",
+      "category": "street"
+    }
+  ],
+  "pending_review": [
+    {
+      "food_id": 39,
+      "name_ko": "어묵",
+      "category": "street",
+      "alternatives": [
+        "stew"
+      ],
+      "reason": "도감 항목은 어묵이고 수록된 사진·조리 예시는 국물에 끓인 형태입니다."
+    },
+    {
+      "food_id": 63,
+      "name_ko": "김치찜",
+      "category": "grill",
+      "alternatives": [
+        "other",
+        "stew"
+      ],
+      "reason": "묵은지와 돼지 목살을 함께 익히는 찜입니다. 제공 시 고기와 김치 중 강조하는 재료에 따라 분류가 갈립니다."
+    },
+    {
+      "food_id": 84,
+      "name_ko": "물회",
+      "category": "other",
+      "alternatives": [
+        "stew"
+      ],
+      "reason": "차가운 국물을 함께 내지만 생선회 중심의 음식이어서 기타에 두었습니다."
+    },
+    {
+      "food_id": 112,
+      "name_ko": "가지탕수육",
+      "category": "other",
+      "alternatives": [
+        "street"
+      ],
+      "reason": "가지에 돼지고기와 두부로 만든 소를 채워 튀긴 뒤 탕수 소스를 곁들입니다."
+    },
+    {
+      "food_id": 139,
+      "name_ko": "골뱅이무침과삼겹살수육",
+      "category": "grill",
+      "alternatives": [
+        "other"
+      ],
+      "reason": "수육과 골뱅이무침을 한 접시에 제공합니다. 수육을 기준으로 분류했습니다."
+    },
+    {
+      "food_id": 147,
+      "name_ko": "구기자모듬장조림",
+      "category": "grill",
+      "alternatives": [
+        "other"
+      ],
+      "reason": "돼지사태와 메추리알·곤약을 함께 조립니다. 장조림의 고기 재료를 기준으로 분류했습니다."
+    },
+    {
+      "food_id": 163,
+      "name_ko": "누룽지피자",
+      "category": "other",
+      "alternatives": [
+        "rice",
+        "street"
+      ],
+      "reason": "누룽지 밑판을 쓰면서 피자 형태로 제공합니다."
+    },
+    {
+      "food_id": 166,
+      "name_ko": "단호박된장매쉬와해물굴림만두",
+      "category": "other",
+      "alternatives": [
+        "street"
+      ],
+      "reason": "만두피가 없는 완자를 단호박·고구마 매쉬에 넣는 복합 요리입니다."
+    },
+    {
+      "food_id": 172,
+      "name_ko": "단호박피자",
+      "category": "other",
+      "alternatives": [
+        "street",
+        "grill"
+      ],
+      "reason": "호박을 그릇처럼 쓰고 고기와 치즈를 채운 오븐 요리입니다."
+    },
+    {
+      "food_id": 190,
+      "name_ko": "동그랑땡",
+      "category": "grill",
+      "alternatives": [
+        "street"
+      ],
+      "reason": "돼지고기·두부 완자를 달걀옷에 부칩니다. 고기 요리와 전의 성격이 겹칩니다."
+    },
+    {
+      "food_id": 196,
+      "name_ko": "두부김치",
+      "category": "other",
+      "alternatives": [
+        "grill"
+      ],
+      "reason": "두부와 돼지고기 김치볶음을 함께 제공합니다. 전체 음식은 두부와 김치 중심으로 보았습니다."
+    },
+    {
+      "food_id": 197,
+      "name_ko": "두부샐러드메밀김밥",
+      "category": "noodles",
+      "alternatives": [
+        "rice"
+      ],
+      "reason": "김밥 모양으로 말지만 실제로는 밥 대신 메밀면을 사용합니다."
+    },
+    {
+      "food_id": 205,
+      "name_ko": "떠먹는송편",
+      "category": "street",
+      "alternatives": [
+        "other"
+      ],
+      "reason": "송편을 기본으로 하지만 버섯 크림소스와 함께 내는 변형 요리입니다."
+    },
+    {
+      "food_id": 208,
+      "name_ko": "라이스버거떡갈비",
+      "category": "grill",
+      "alternatives": [
+        "rice"
+      ],
+      "reason": "팽이버섯을 넣은 밥과 소고기·돼지고기 패티를 함께 냅니다. 패티를 기준으로 분류했습니다."
+    },
+    {
+      "food_id": 261,
+      "name_ko": "삼합잡채",
+      "category": "other",
+      "alternatives": [
+        "grill"
+      ],
+      "reason": "당면 없이 주꾸미·바지락과 소고기·닭고기를 버무리는 혼합 요리입니다."
+    },
+    {
+      "food_id": 273,
+      "name_ko": "소고기찜과검은콩수제비",
+      "category": "grill",
+      "alternatives": [
+        "noodles"
+      ],
+      "reason": "소고기말이 찜과 검은콩 수제비를 함께 냅니다. 소고기말이 찜을 기준으로 분류했습니다."
+    },
+    {
+      "food_id": 278,
+      "name_ko": "수정과",
+      "category": "other",
+      "alternatives": [
+        "street"
+      ],
+      "reason": "전통 음료입니다. 별도 음료 코드가 없어 기타에 두었습니다."
+    },
+    {
+      "food_id": 284,
+      "name_ko": "식혜",
+      "category": "other",
+      "alternatives": [
+        "street"
+      ],
+      "reason": "쌀을 사용한 전통 음료입니다. 별도 음료 코드가 없어 기타에 두었습니다."
+    },
+    {
+      "food_id": 290,
+      "name_ko": "애호박순대",
+      "category": "other",
+      "alternatives": [
+        "street"
+      ],
+      "reason": "애호박 속에 해산물과 두부 등을 채워 찐 변형 순대입니다."
+    },
+    {
+      "food_id": 341,
+      "name_ko": "주꾸미머리순대",
+      "category": "other",
+      "alternatives": [
+        "street"
+      ],
+      "reason": "주꾸미 몸통에 주꾸미 다리와 채소를 채워 찌는 해산물 요리입니다."
+    },
+    {
+      "food_id": 345,
+      "name_ko": "찬밥김치달걀찜",
+      "category": "other",
+      "alternatives": [
+        "rice"
+      ],
+      "reason": "밥을 섞어 찌지만 제공 형태는 달걀찜입니다."
+    },
+    {
+      "food_id": 367,
+      "name_ko": "토마토시금치닭볶음탕",
+      "category": "grill",
+      "alternatives": [
+        "noodles",
+        "stew"
+      ],
+      "reason": "닭과 채소를 매운 양념에 익히고 스파게티 면을 곁들입니다. 닭 요리를 기준으로 분류했습니다."
+    },
+    {
+      "food_id": 371,
+      "name_ko": "포두부채소잡채",
+      "category": "other",
+      "alternatives": [
+        "noodles"
+      ],
+      "reason": "포두부를 면처럼 썰어 볶습니다. 포두부 중심의 채소 요리로 보았습니다."
+    },
+    {
+      "food_id": 391,
+      "name_ko": "황태탕수육",
+      "category": "other",
+      "alternatives": [
+        "street"
+      ],
+      "reason": "황태튀김에 탕수 소스를 따로 곁들이는 해산물 요리입니다."
+    },
+    {
+      "food_id": 395,
+      "name_ko": "두부두루치기",
+      "category": "stew",
+      "alternatives": [
+        "other"
+      ],
+      "reason": "육수에 두부를 넣고 자작하게 졸여 국물과 조림의 경계에 있습니다."
+    },
+    {
+      "food_id": 401,
+      "name_ko": "감자옹심이",
+      "category": "stew",
+      "alternatives": [
+        "noodles"
+      ],
+      "reason": "감자 경단을 밀가루 면 없이 육수에 익힙니다. 도감에 경단국으로 설명돼 있습니다."
+    },
+    {
+      "food_id": 403,
+      "name_ko": "도리뱅뱅이",
+      "category": "other",
+      "alternatives": [
+        "grill",
+        "street"
+      ],
+      "reason": "민물생선을 팬에 기름으로 지진 뒤 양념장을 바르는 해산물 요리입니다."
+    },
+    {
+      "food_id": 405,
+      "name_ko": "꼬막정식",
+      "category": "rice",
+      "alternatives": [
+        "other"
+      ],
+      "reason": "꼬막 반찬과 밥을 함께 내는 정식입니다. 한 끼 식사 형태를 기준으로 분류했습니다."
+    },
+    {
+      "food_id": 406,
+      "name_ko": "홍어삼합",
+      "category": "other",
+      "alternatives": [
+        "grill"
+      ],
+      "reason": "홍어·돼지고기·묵은지를 함께 먹는 요리여서 한 재료에 우선순위를 주기 어렵습니다."
+    }
+  ]
+}

@@ -80,12 +80,12 @@ function EncyclopediaPagination({ page, pageCount, onChange }) {
 
   function submitPage(event) {
     event.preventDefault();
-    const nextPage = Number(pageInput);
-    if (Number.isInteger(nextPage) && nextPage >= 1 && nextPage <= pageCount) {
-      onChange(nextPage);
-      return;
-    }
-    setPageInput(String(page));
+    const parsedPage = Number(pageInput);
+    const nextPage = pageInput.trim() && Number.isFinite(parsedPage)
+      ? Math.min(pageCount, Math.max(1, Math.trunc(parsedPage)))
+      : page;
+    setPageInput(String(nextPage));
+    if (nextPage !== page) onChange(nextPage);
   }
 
   return (
@@ -102,9 +102,12 @@ function EncyclopediaPagination({ page, pageCount, onChange }) {
           aria-label={`페이지 번호 입력, 전체 ${pageCount}페이지`}
           title="숫자를 눌러 페이지 번호를 바꿀 수 있어요"
           value={pageInput}
-          onChange={event => setPageInput(event.target.value)}
+          onChange={event => setPageInput(event.target.value.replace(/[^0-9]/g, ''))}
         />
         <span key="page-count" className="encyclopedia-page-count" aria-live="polite">/ {pageCount}</span>
+        <button type="submit" className="page-jump-submit" aria-label="페이지 이동">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3.2 3.2L13 4.5" /></svg>
+        </button>
       </form>
       <PageTurnArrows direction="next" page={page} pageCount={pageCount} onChange={onChange} />
     </nav>
@@ -394,7 +397,7 @@ export default function EncyclopediaPage() {
       <AppHeader
         onBack={goBackToPreviousPage}
         showBack={!isCategoryHome}
-
+        
       />
       {!isCategoryHome && <CategorySlider activeCategory={category} />}
       <main ref={mainRef}>
@@ -442,3 +445,5 @@ export default function EncyclopediaPage() {
     </CommonDesignLayout>
   );
 }
+
+

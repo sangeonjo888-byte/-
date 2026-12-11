@@ -1,5 +1,4 @@
 """사진의 직접 접근과 조리·성분 정보의 표시 수준을 검증합니다."""
-from hashlib import sha256
 from io import BytesIO
 
 from PIL import Image
@@ -88,7 +87,7 @@ def test_public_store_keeps_database_catalog_ids_without_demo_rows(environment, 
     assert [row['combination_id'] for row in client.get('/api/users/me/combinations', headers=headers).json()] == [21]
 
 
-def test_combo_uses_original_from_db_and_checks_current_source_and_rights(environment, monkeypatch):
+def test_combo_cutout_uses_db_and_checks_current_source_and_rights(environment, monkeypatch):
     client, engine, tmp = environment
     monkeypatch.setattr(convenience_preview, 'ROOT', tmp / 'no-local-media')
     monkeypatch.setattr(settings, 'demo_data', True)
@@ -96,30 +95,22 @@ def test_combo_uses_original_from_db_and_checks_current_source_and_rights(enviro
     buffer = BytesIO()
     Image.new('RGBA', (10, 10), (255, 0, 0, 128)).save(buffer, 'PNG')
     png = buffer.getvalue()
-    original = image()
     source = {'file': 'combo.jpg', 'source_url': 'https://example.com/recipe'}
     with Session(engine) as db:
         db.add(Combination(combination_id=8, source_combination_id=15, name='Idea',
                            description='', steps=[], caution='', catalog_data={'photos': [source]}))
         db.flush()
         db.add(CombinationPhotoCutout(combination_id=8, filename='combo.jpg', source_url=source['source_url'],
-                                      source_sha256=sha256(original).hexdigest(), sha256='b' * 64,
-                                      width=10, height=10, png=png))
+                                      source_sha256='a' * 64, sha256='b' * 64, width=10, height=10, png=png))
         db.commit()
     row = client.get('/api/combinations').json()[0]
     assert row['combination_id'] == 15
     url = row['photos'][0]['url']
     assert url == '/media/convenience/combinations/15/combo.jpg'
-    assert client.get(url).status_code == 404
-    with Session(engine) as db:
-        photo = db.get(CombinationPhotoCutout, (8, 'combo.jpg'))
-        photo.original = original
-        photo.original_media_type = 'image/jpeg'
-        db.commit()
     response = client.get(url)
     assert response.status_code == 200
-    assert response.headers['content-type'] == 'image/jpeg'
-    assert response.content == original
+    assert response.headers['content-type'] == 'image/png'
+    assert response.content == png
     assert client.get('/media/convenience/combinations/8/combo.jpg').status_code == 404
 
     monkeypatch.setattr(settings, 'allow_unreviewed_media', False)

@@ -49,7 +49,7 @@ const provinceLabelsByLanguage = {
   ko: {
     '서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천',
     '광주광역시':'광주','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종',
-    '경기도':'경기도','강원특별자치도':'강원','충청북도':'충북','충청남도':'충남',
+    '경기도':'경기','강원특별자치도':'강원','충청북도':'충북','충청남도':'충남',
     '전북특별자치도':'전북','전라남도':'전남','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주'
   },
   ja: {
@@ -73,8 +73,8 @@ const provinceLabelsByLanguage = {
   vi: {
     '서울특별시':'Seoul','부산광역시':'Busan','대구광역시':'Daegu','인천광역시':'Incheon',
     '광주광역시':'Gwangju','대전광역시':'Daejeon','울산광역시':'Ulsan','세종특별자치시':'Sejong',
-    '경기도':'Gyeonggi-do','강원특별자치도':'Gangwon-do','충청북도':'Chungbuk-do','충청남도':'Chungnam-do',
-    '전북특별자치도':'Jeonbuk-do','전라남도':'Jeonnam-do','경상북도':'Gyeongbuk-do','경상남도':'Gyeongnam-do','제주특별자치도':'Jeju-do'
+    '경기도':'Gyeonggi','강원특별자치도':'Gangwon','충청북도':'Chungbuk','충청남도':'Chungnam',
+    '전북특별자치도':'Jeonbuk','전라남도':'Jeonnam','경상북도':'Gyeongbuk','경상남도':'Gyeongnam','제주특별자치도':'Jeju'
   },
   th: {
     '서울특별시':'โซล','부산광역시':'ปูซาน','대구광역시':'แทกู','인천광역시':'อินชอน',
@@ -85,8 +85,8 @@ const provinceLabelsByLanguage = {
   id: {
     '서울특별시':'Seoul','부산광역시':'Busan','대구광역시':'Daegu','인천광역시':'Incheon',
     '광주광역시':'Gwangju','대전광역시':'Daejeon','울산광역시':'Ulsan','세종특별자치시':'Sejong',
-    '경기도':'Gyeonggi','강원특별자치도':'Gangwon','충청북도':'Chungcheong Utara','충청남도':'Chungcheong Selatan',
-    '전북특별자치도':'Jeonbuk','전라남도':'Jeonnam','경상북도':'Gyeongsang Utara','경상남도':'Gyeongsang Selatan','제주특별자치도':'Jeju'
+    '경기도':'Gyeonggi','강원특별자치도':'Gangwon','충청북도':'Chungbuk','충청남도':'Chungnam',
+    '전북특별자치도':'Jeonbuk','전라남도':'Jeonnam','경상북도':'Gyeongbuk','경상남도':'Gyeongnam','제주특별자치도':'Jeju'
   }
 };
 
@@ -143,12 +143,32 @@ const fullProvinceNamesByLanguage = {
   }
 };
 
+const currentMapProvinceNamesByLanguage = {
+  en: 'Jeonnam-Gwangju Integrated Special City',
+  ko: '전남광주통합특별시',
+  ja: '全南・光州統合特別市',
+  'zh-CN': '全南光州统合特别市',
+  'zh-TW': '全南光州統合特別市',
+  vi: 'Thành phố đặc biệt hợp nhất Jeonnam-Gwangju',
+  th: 'เมืองพิเศษบูรณาการช็อลลานัม-ควังจู',
+  id: 'Kota Khusus Terpadu Jeonnam-Gwangju',
+};
+
 export function provinceOptionName(name, language = readLanguage()) {
   return fullProvinceNamesByLanguage[language]?.[name] || name;
 }
 
 export function provinceMapLabelName(name, language = readLanguage()) {
-  return provinceLabelsByLanguage[language]?.[name] || name;
+  if (name === '전라남도') return currentMapProvinceNamesByLanguage[language] || currentMapProvinceNamesByLanguage.ko;
+  return fullProvinceNamesByLanguage[language]?.[name]
+    || provinceLabelsByLanguage[language]?.[name]
+    || name;
+}
+
+export function provinceShortMapLabelName(name, language = readLanguage()) {
+  return provinceLabelsByLanguage[language]?.[name]
+    || provinceLabelsByLanguage.en?.[name]
+    || name;
 }
 
 export function mapUiText(text, language = readLanguage()) {
@@ -159,6 +179,7 @@ export function mapUiText(text, language = readLanguage()) {
 export function localizeMap(root, language) {
   const originals = new WeakMap();
   const attributes = new WeakMap();
+  const localizedAttributes = new WeakMap();
   const skip = 'svg, textarea, script, style, [data-i18n="off"], [translate="no"], option:not([value=""]), .record-note, .record-memo';
   const document = root.ownerDocument;
 
@@ -187,12 +208,41 @@ export function localizeMap(root, language) {
       if (original.alt) input.setAttribute('alt', translate(original.alt, language));
       if (original.title) input.setAttribute('title', translate(original.title, language));
     }
+    // 지도 SVG는 본문 번역 대상에서 제외하되, 스크린 리더 설명은 현재 언어로 바꿉니다.
+    for (const image of root.querySelectorAll('svg[role="img"][aria-label]')) {
+      const currentLabel = image.getAttribute('aria-label');
+      const previousOutput = localizedAttributes.get(image);
+      const previous = attributes.get(image);
+      const original = !previous || (previousOutput !== undefined && currentLabel !== previousOutput)
+        ? {
+        placeholder: image.getAttribute('placeholder'),
+        label: currentLabel,
+        alt: image.getAttribute('alt'),
+        title: image.getAttribute('title'),
+        }
+        : previous;
+      attributes.set(image, original);
+      const localizedLabel = original.label ? translate(original.label, language) : '';
+      localizedAttributes.set(image, localizedLabel);
+      if (localizedLabel && currentLabel !== localizedLabel) image.setAttribute('aria-label', localizedLabel);
+    }
     for (const label of root.querySelectorAll('.province-label[data-sido]')) {
-      const localized = provinceMapLabelName(label.dataset.sido, language);
+      const localized = provinceShortMapLabelName(label.dataset.sido, language);
       if (label.textContent !== localized) {
         label.textContent = localized;
         provinceLabelsChanged = true;
       }
+    }
+    for (const label of root.querySelectorAll('[data-map-province-source], [data-map-region-source]')) {
+      const provinceSource = label.dataset.mapProvinceSource;
+      const source = provinceSource || label.dataset.mapRegionSource;
+      const textNode = [...label.childNodes].find(child => child.nodeType === Node.TEXT_NODE);
+      if (!source || !textNode) continue;
+      originals.set(textNode, source);
+      const next = provinceSource
+        ? provinceMapLabelName(provinceSource, language)
+        : localizedRegionName(source, language);
+      if (textNode.nodeValue !== next) textNode.nodeValue = next;
     }
     for (const label of root.querySelectorAll('.map-label')) {
       const textNode = [...label.childNodes].find(child => child.nodeType === Node.TEXT_NODE);
@@ -217,11 +267,12 @@ export function localizeMap(root, language) {
     }
     for (const item of root.querySelectorAll('[data-map-food-name], [data-map-food-description]')) {
       const field = item.hasAttribute('data-map-food-name') ? 'name' : 'description';
-      const localized = language === 'ko' ? item.dataset.ko
+      const reviewed = sharedTranslation(item.dataset.ko || '', item.dataset.en || '', language);
+      const localized = reviewed || (language === 'ko' ? item.dataset.ko
         : language === 'ja' ? item.dataset.ja || item.dataset.en || item.dataset.ko
           : language === 'zh-CN' ? item.dataset.zhCn || item.dataset.en || item.dataset.ko
             : language === 'zh-TW' ? item.dataset.zhTw || item.dataset.en || item.dataset.ko
-              : item.dataset.en || item.dataset.ko;
+              : item.dataset.en || item.dataset.ko);
       const next = translate(localized || item.dataset.ko || '', language);
       if (item.textContent !== next) item.textContent = next;
       if (field === 'name') {
@@ -238,7 +289,12 @@ export function localizeMap(root, language) {
     observer.takeRecords();
   }
   const observer = new MutationObserver(update);
-  observer.observe(root, { childList: true, subtree: true });
+  observer.observe(root, {
+    attributes: true,
+    attributeFilter: ['aria-label', 'placeholder', 'alt', 'title'],
+    childList: true,
+    subtree: true,
+  });
   window.addEventListener('kfood-translations-ready', update);
   update();
   return () => {

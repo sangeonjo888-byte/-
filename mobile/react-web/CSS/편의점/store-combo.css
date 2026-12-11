@@ -274,7 +274,7 @@
 }
 
 .store-combo-screen .store-photo-step .store-combo-photo {
-  height: clamp(130px, 28dvh, 210px);
+  height: clamp(260px, 40dvh, 360px);
 }
 
 .store-combo-screen .store-combo-photo img {
@@ -282,6 +282,18 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.store-combo-screen .store-combo-photo-name-fallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  place-items: center;
+  color: #382417;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .store-combo-screen .store-photo-placeholder {
@@ -374,11 +386,11 @@
   display: grid;
   box-sizing: border-box;
   width: 100%;
-  min-height: 116px;
+  min-height: 0;
   min-width: 0;
-  grid-template-rows: minmax(64px, 1fr) auto;
+  grid-template-rows: auto auto;
   align-items: center;
-  justify-items: center;
+  justify-items: stretch;
   gap: 5px;
   padding: 7px;
   border: 1px solid #c3a477;
@@ -397,7 +409,8 @@
   display: grid;
   box-sizing: border-box;
   width: 100%;
-  height: 68px;
+  height: auto;
+  aspect-ratio: 1;
   min-width: 0;
   place-items: center;
   overflow: hidden;
@@ -523,7 +536,7 @@
   min-width: 0;
   min-height: 38px;
   padding: 6px 8px;
-  border: 0;
+  border: 0 solid transparent;
   border-radius: 6px;
   background: transparent;
   color: #5e3b25;
@@ -533,7 +546,6 @@
   line-height: 1.35;
   overflow-wrap: anywhere;
   cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease;
 }
 
 .store-combo-screen .store-recipe-tabs button[aria-pressed="true"] {
@@ -568,12 +580,16 @@
 .store-combo-screen .store-home-recommendations .store-needed-products .store-ingredient-list {
   display: flex;
   width: 100%;
-  align-items: stretch;
-  gap: 6px;
+  gap: 8px;
   overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scroll-snap-type: inline mandatory;
-  scrollbar-width: thin;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.store-combo-screen .store-home-recommendations .store-needed-products .store-ingredient-list::-webkit-scrollbar {
+  display: none;
 }
 
 .store-combo-screen .store-home-recommendations .store-needed-products {
@@ -584,24 +600,40 @@
 
 .store-combo-screen .store-home-recommendations .store-needed-products .store-ingredient-item {
   box-sizing: border-box;
-  flex: 0 0 calc((100% - 12px) / 3);
-  min-height: 154px;
-  flex-direction: column;
+  flex: 0 0 166px;
+  width: 166px;
+  min-height: 170px;
+  display: grid;
+  grid-template-rows: auto auto;
   align-items: stretch;
-  gap: 7px;
+  justify-items: stretch;
+  gap: 5px;
   padding: 7px;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .store-combo-screen .store-home-recommendations .store-needed-products .store-ingredient-photo {
   box-sizing: border-box;
   width: 100%;
-  height: 86px;
-  flex: 0 0 86px;
+  height: auto;
+  aspect-ratio: 1;
+  flex: none;
+  padding: 0;
+  border-radius: 5px;
+  background: #f4e6ce;
+}
+
+#root .app-shell.store-combo-screen .store-home-recommendations .store-needed-products .store-ingredient-photo img {
+  object-fit: contain !important;
+  object-position: center;
+  mix-blend-mode: normal;
 }
 
 .store-combo-screen .store-home-recommendations .store-needed-products .store-ingredient-copy {
+  align-items: center;
   gap: 4px;
+  text-align: center;
 }
 
 .store-combo-screen .store-home-recommendations .store-needed-products .store-ingredient-copy b,
@@ -613,8 +645,16 @@
 
 .store-combo-screen .store-home-recommendations .store-needed-products .store-ingredient-copy b {
   display: grid;
+  width: 100%;
   gap: 2px;
-  line-height: 1.4;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.store-combo-screen .store-home-recommendations .store-needed-products .store-ingredient-copy small {
+  font-size: 12px;
+  text-align: center;
 }
 
 .store-combo-screen .store-home-recommendations .store-step-list {
@@ -775,15 +815,55 @@
 }
 
 .store-combo-screen .store-ingredient-photo img,
-.store-combo-screen .store-step-photo img {
+.store-combo-screen .store-step-photo img,
+.store-combo-screen .store-ingredient-photo .photo-name-fallback,
+.store-combo-screen .store-step-photo .photo-name-fallback {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+.store-combo-screen .photo-name-fallback {
+  box-sizing: border-box;
+  padding: 4px;
+  color: inherit;
+  font-size: 10px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
 .store-combo-screen .store-ingredient-photo img {
   object-fit: contain;
+}
+
+/* 레시피 대표 음식 사진은 원본 비율대로 전체 표시합니다. */
+.store-combo-screen .store-combo-photo {
+  height: auto;
+  min-height: 0;
+}
+
+.store-combo-screen .store-combo-photo img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+}
+
+.store-combo-screen .store-combo-recipe > .store-combo-photo {
+  aspect-ratio: 4 / 3;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.store-combo-screen .store-combo-recipe > .store-combo-photo img {
+  min-height: 0;
+  height: 100%;
+}
+
+.store-combo-screen .store-home-recommendations > :is(.store-combo-recipe, .store-empty-state, .store-recipe-pagination),
+.store-combo-screen .store-combo-recipe > :is(.store-recipe-section, .store-recipe-translation-status) {
+  overflow-anchor: none;
 }
 
 #root .app-shell.store-combo-screen .store-ingredient-photo img {
@@ -868,16 +948,21 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 70px;
+  min-height: 102px;
   padding: 7px;
   background: #ead7b9;
 }
 
 .store-combo-screen .store-photo-step .store-needed-products .store-ingredient-photo {
-  width: 56px;
-  height: 56px;
-  flex: 0 0 56px;
-  padding: 4px;
+  width: clamp(104px, 34vw, 124px);
+  height: clamp(104px, 34vw, 124px);
+  flex: 0 0 clamp(104px, 34vw, 124px);
+  padding: 0;
+}
+
+#root .app-shell.store-combo-screen .store-photo-step .store-needed-products .store-ingredient-photo img {
+  object-fit: cover !important;
+  object-position: center;
 }
 
 .store-combo-screen .store-photo-step .store-needed-products .store-ingredient-copy {
@@ -1136,6 +1221,24 @@
   cursor: pointer;
 }
 
+.store-combo-screen .store-combination-review-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.store-combo-screen .store-combination-review-login {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.store-combo-screen .store-combination-review-login > span {
+  color: #71583d;
+  font-size: 13px;
+}
+
 .store-combo-screen .store-combination-review-list {
   display: grid;
   gap: 7px;
@@ -1146,7 +1249,14 @@
   justify-content: space-between;
   margin: 2px 0;
   color: #513a28;
-  font-size: 13px;
+  font-size: 20px;
+}
+
+@media (max-width: 390px) {
+  .store-combo-screen .store-combination-review-title,
+  .store-combo-screen .store-combination-review-list h3 {
+    font-size: 18px;
+  }
 }
 
 .store-combo-screen .store-combination-review-list article {
@@ -1157,8 +1267,45 @@
   color: #513a28;
 }
 
-.store-combo-screen .store-combination-review-list article > strong {
+.store-combo-screen .store-combination-review-author > strong {
+  flex: 1;
+  min-width: 0;
   font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.store-combo-screen .store-combination-review-avatar {
+  inline-size: 32px;
+  block-size: 32px;
+  flex: 0 0 32px;
+}
+
+.store-combo-screen .store-combination-review-author {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.store-combo-screen .store-combination-review-report {
+  flex: none;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: #9c4930;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.store-combo-screen .store-combination-review-report:focus-visible {
+  outline: 2px solid #9c4930;
+  outline-offset: 2px;
+}
+
+.store-combo-screen .store-combination-review-list article > p {
+  white-space: pre-wrap;
 }
 
 .store-combo-screen .store-combination-review-list article > p,
@@ -1250,7 +1397,7 @@
   margin: 0;
   padding: 9px 4px;
   border: 0;
-  border-radius: 0;
+  border-radius: 9px;
   background: transparent;
   color: var(--reading-text);
   font: inherit;
@@ -1267,7 +1414,7 @@
 }
 
 .store-combo-screen .store-overview-feature-card:active {
-  background: rgb(151 73 47 / 7%);
+  background: #f1dec1;
 }
 
 .store-combo-screen .store-overview-feature-icon {
@@ -1275,9 +1422,6 @@
   width: 42px;
   height: 42px;
   place-items: center;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
   color: #783d2c;
   font-size: 22px;
 }
@@ -1374,17 +1518,18 @@
 }
 
 .store-combo-screen .store-category-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) 34px;
+  align-items: center;
+  gap: 4px;
   min-width: 0;
   margin-bottom: 10px;
 }
 
 .store-combo-screen .store-category-chips button {
   min-width: 0;
-  min-height: 34px;
-  padding: 6px 10px;
+  min-height: 42px;
+  padding: 4px 2px;
   border: 1px solid #ad835b;
   border-radius: 999px;
   background: #f7e9d2;
@@ -1394,11 +1539,11 @@
   font-weight: 600;
   line-height: 1.3;
   white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
 .store-combo-screen .store-category-chips button.is-active {
-  border-color: #97492f;
   background: #97492f;
   color: #fff5e8;
 }
@@ -1406,6 +1551,132 @@
 .store-combo-screen .store-category-chips button:focus-visible {
   outline: 2px solid #783d2c;
   outline-offset: 2px;
+}
+
+.store-combo-screen .store-category-chips .store-recipe-search-toggle {
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  min-height: 34px;
+  height: 34px;
+  margin-left: auto;
+  padding: 7px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f7e9d2;
+  color: #783d2c;
+}
+
+.store-combo-screen .store-recipe-search-toggle svg,
+.store-combo-screen .store-recipe-searchbox > svg,
+.store-combo-screen .store-recipe-search-clear svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.store-combo-screen .store-recipe-searchbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  margin: -2px 0 10px;
+  padding: 0 10px;
+  border: 1px solid #ad835b;
+  border-radius: 8px;
+  background: #f7e9d2;
+  color: #783d2c;
+}
+
+.store-combo-screen .store-recipe-searchbox:focus-within {
+  border-color: #783d2c;
+}
+
+.store-combo-screen .store-recipe-searchbox > svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.store-combo-screen .store-recipe-searchbox .store-recipe-search-submit {
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  min-height: 34px;
+  height: 34px;
+  padding: 8px;
+  place-items: center;
+  border: 1px solid #783d2c;
+  border-radius: 8px;
+  background: #9b4d35;
+  color: #fff5e8;
+  cursor: pointer;
+}
+
+.store-combo-screen .store-recipe-searchbox .store-recipe-search-submit svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+#root .app-shell.store-combo-screen .store-recipe-searchbox input[type="search"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  margin: 0;
+  padding: 6px 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #382417;
+  font-family: inherit;
+  font-size: 16px !important;
+  line-height: 1.4;
+  caret-color: #783d2c;
+}
+
+.store-combo-screen .store-recipe-searchbox input::placeholder {
+  color: #806448;
+  opacity: 1;
+}
+
+.store-combo-screen .store-recipe-searchbox input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.store-combo-screen .store-recipe-searchbox .store-recipe-search-clear {
+  display: grid;
+  flex: 0 0 24px;
+  width: 24px;
+  min-height: 24px;
+  height: 24px;
+  padding: 4px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #783d2c;
+}
+
+.store-combo-screen .store-recipe-searchbox .store-recipe-search-clear svg {
+  width: 16px;
+  height: 16px;
 }
 
 .store-combo-screen .store-home-recommendations .store-recipe-pagination {

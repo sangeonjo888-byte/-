@@ -1,0 +1,17 @@
+.food-photo-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: .75rem;
+  line-height: 1.55;
+  color: var(--text-secondary, #5b4737);
+  margin-block: 6px;
+}
+
+.food-photo-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .12em;
+  white-space: nowrap;
+}

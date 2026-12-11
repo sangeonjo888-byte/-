@@ -1,0 +1,101 @@
+.review-moderation {
+  width: min(100% - 2rem, 70rem);
+  margin: 2rem auto 4rem;
+  color: #27221a;
+}
+
+.moderation-heading, .moderation-pagination, .moderation-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+
+.moderation-heading {
+  justify-content: space-between;
+  border-bottom: 1px solid #d9cebb;
+  margin-bottom: 1.3rem;
+}
+
+.moderation-layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr);
+  gap: 1.25rem;
+}
+
+.moderation-accounts {
+  list-style: none;
+  padding: 0;
+}
+
+.moderation-accounts li + li {
+  margin-top: .5rem;
+}
+
+.review-moderation button {
+  border: 1px solid #b5a487;
+  border-radius: .5rem;
+  padding: .55rem .75rem;
+  color: inherit;
+  background: #fffaf0;
+  cursor: pointer;
+}
+
+.review-moderation button:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.moderation-accounts button {
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.moderation-accounts button[aria-pressed="true"] {
+  border-color: #684f27;
+  background: #f1e4ca;
+}
+
+.moderation-accounts span + span {
+  display: block;
+  margin-top: .2rem;
+}
+
+.moderation-review {
+  background: #fffdf8;
+  border: 1px solid #d9cebb;
+  border-radius: .65rem;
+  margin: .9rem 0;
+  padding: .8rem 1rem 1rem;
+}
+
+.moderation-content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.moderation-evidence {
+  border-left: 2px solid #b5a487;
+  margin: .55rem 0 .9rem;
+  padding-left: .75rem;
+}
+
+.moderation-photo {
+  display: block;
+  max-width: min(100%, 22rem);
+  max-height: 20rem;
+  object-fit: contain;
+  margin-block: .75rem;
+}
+
+.moderation-notice {
+  padding: .6rem .8rem;
+  background: #f1e4ca;
+}
+
+@media (max-width: 720px) {
+  .moderation-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

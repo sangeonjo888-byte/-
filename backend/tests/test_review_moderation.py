@@ -68,11 +68,10 @@ def test_review_moderation_groups_reports_and_controls_visibility(environment, m
     assert client.get('/api/foods/2/reviews').json()[0]['review_id'] == second
     assert client.post(decision, headers=staff, json={'decision': 'restore'}).json()['status'] == 'restored'
     assert client.get('/api/foods/1/reviews').json() == []
-    choice_required = client.put('/api/foods/1/review', headers=author, json=PUBLIC_REVIEW)
-    assert choice_required.status_code == 409
-    assert choice_required.json()['error_code'] == 'REVIEW_PHOTO_CHOICE_REQUIRED'
-    republish = {**PUBLIC_REVIEW, 'photo_action': 'publish'}
-    assert client.put('/api/foods/1/review', headers=author, json=republish).status_code == 200
+    assert client.put('/api/foods/1/review', headers=author, json=PUBLIC_REVIEW).status_code == 409
+    assert client.put('/api/foods/1/review', headers=author,
+                      json={**PUBLIC_REVIEW, 'photo_action': 'publish'}).status_code == 200
+    assert client.get(photo_url).status_code == 200
 
 
 def test_public_review_restriction_survives_removing_reported_review(environment, monkeypatch):

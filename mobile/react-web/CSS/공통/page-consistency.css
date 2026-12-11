@@ -11,6 +11,9 @@
   --font-brand: 30px;
   --font-brand-weight: 700;
   --font-brand-color: #ffefce;
+  --feature-action-fill: #873d2d;
+  --feature-action-hover: #713326;
+  --feature-action-text: #fff9ed;
   --font-page-title: 24px;
   --font-section-title: 22px;
   --font-label: 17px;
@@ -392,7 +395,7 @@ body > #root {
 /* 버튼의 모든 상태가 같은 셀과 아이콘 상자를 사용합니다. */
 #root .bottom-nav > :is(button, a) {
   display: grid;
-  grid-template-rows: 28px 15px;
+  grid-template-rows: 28px 27px;
   place-content: center;
   place-items: center;
   gap: 1px;
@@ -495,21 +498,21 @@ body > #root {
       rgba(55, 35, 19, .7) var(--app-main-header-height),
       rgba(55, 35, 19, .7) 100%
     ),
-    url("../../assets/home-hall/eaves-and-sign.jpg"),
+    linear-gradient(#4b2414, #784220),
     url("../../assets/home-hall/curtain-and-courtyard.jpg?v=2"),
     url("../../assets/home-hall/cabinet-wood.jpg"),
     url("../../assets/home-hall/maru.jpg");
   background-position:
     center top,
     center top,
-    center var(--app-main-header-height),
+    center calc(var(--app-main-header-height) - 12px),
     center calc(var(--app-main-header-height) + var(--home-welcome-height)),
     center bottom;
   background-repeat: no-repeat;
   background-size:
     100% 100%,
     100% var(--app-main-header-height),
-    100% var(--home-welcome-height),
+    100% calc(var(--home-welcome-height) + 12px),
     100% calc(100% - var(--app-main-header-height) - var(--home-welcome-height) - var(--home-maru-height)),
     100% var(--home-maru-height);
   content: "";
@@ -518,7 +521,7 @@ body > #root {
 }
 
 .app-shell > main:has(.login-gate),
-.app-shell:has(:is(.account-drawer, .category-menu-drawer.is-open, .challenge-live-camera)) > main {
+.app-shell:has(:is(.account-drawer.is-open, .category-menu-drawer.is-open, .challenge-live-camera)) > main {
   overflow-y: hidden;
 }
 
@@ -553,10 +556,10 @@ body > #root {
 #root .app-shell:has(> .app-header) > .app-header {
   position: fixed !important;
   z-index: 60;
-  top: env(safe-area-inset-top, 0px) !important;
-  left: 50%;
+  top: 0 !important;
+  left: var(--app-frame-center);
   box-sizing: border-box;
-  width: min(100vw, var(--app-frame-max, 430px)) !important;
+  width: var(--app-frame-width) !important;
   max-width: var(--app-frame-max, 430px) !important;
   margin-inline: 0 !important;
   transform: translateX(-50%) !important;
@@ -575,7 +578,7 @@ body > #root {
   position: absolute;
   top: var(--app-main-header-height);
   right: 0;
-  bottom: calc(var(--app-bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  bottom: var(--app-bottom-nav-space);
   left: 0;
   width: 100%;
   height: auto;
@@ -583,32 +586,6 @@ body > #root {
   max-height: none;
   margin: 0;
   overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-}
-/* Route changes slide in gently while keeping the shared app frame dimensions fixed. */
-.app-shell.route-slide-forward {
-  animation: app-route-slide-forward 320ms cubic-bezier(.22, .68, 0, 1) both;
-}
-
-.app-shell.route-slide-back {
-  animation: app-route-slide-back 320ms cubic-bezier(.22, .68, 0, 1) both;
-}
-
-@keyframes app-route-slide-forward {
-  from { opacity: .88; transform: translate3d(22px, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes app-route-slide-back {
-  from { opacity: .88; transform: translate3d(-22px, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .app-shell.route-slide-forward,
-  .app-shell.route-slide-back {
-    animation-duration: 1ms;
-  }
+  overflow-y: hidden;
+  overscroll-behavior: none;
 }

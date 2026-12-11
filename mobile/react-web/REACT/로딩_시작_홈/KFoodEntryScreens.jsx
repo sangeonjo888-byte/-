@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { translate, useLanguage } from '../공통/i18n/language.js';
 import GoogleLoginButton from '../공통/GoogleLoginButton.jsx';
 import AppSelect from '../공통/AppSelect.jsx';
-import { api, foodPhotoUrl } from '../../JS/공통/backendApi.js';
+
+const welcomeFoodImages = Object.entries(import.meta.glob('../../assets/start-foods/*.{jpg,jpeg,png,webp}', { eager: true, query: '?url', import: 'default' }))
+  .sort(([left], [right]) => left.localeCompare(right))
+  .map(([, url]) => url);
 
 function shufflePhotoOrder(size, avoidFirst = -1) {
   const order = Array.from({ length: size }, (_, index) => index);
@@ -16,8 +19,20 @@ function shufflePhotoOrder(size, avoidFirst = -1) {
   return order;
 }
 
+export const MENU_TRANSLATION_GUIDE_CARD = {
+  id: 'menu-translation',
+  icon: 'notice',
+  title: '메뉴판 번역',
+  steps: [
+    '갤러리에서 메뉴판 사진을 고르거나 글자가 잘 보이게 촬영해요.',
+    '‘사진에서 메뉴 읽기’를 누르면 메뉴판의 글자를 읽어요.',
+    '음식 이름의 번역을 확인하세요.',
+  ],
+};
+
 const DEFAULT_CARDS = [
   { icon: 'food', title: 'AI 음식 찾기', steps: ['사진 또는 음식 특징 설명 중 하나를 입력해요.', '음식 찾아보기를 눌러 후보를 확인해요.', '후보를 누르고 추가 질문에 답한 뒤, 후보를 다시 골라요.', '결과 1쪽에서 설명·조리법, 2쪽에서 비슷한 음식·리뷰를 확인해요.', '로그인하면 음식 기록과 리뷰를 저장할 수 있어요.'], id: 'food-finder' },
+  MENU_TRANSLATION_GUIDE_CARD,
   { icon: 'book', title: '음식 도감', steps: ['음식 분류를 고르고 목록을 살펴봐요.', '검색창에 음식 이름을 입력해 찾아봐요.', '음식 항목을 눌러 상세 페이지를 열어요.', '상세 페이지에서 설명·조리법을 확인하고 음식 기록을 남겨요.'], id: 'encyclopedia' },
   { icon: 'challenge', title: '챌린지', steps: ['난이도를 고르고 오늘의 미션을 확인해요.', '미션의 제시 사진과 촬영 안내를 살펴봐요.', '비슷한 구도로 실제 음식을 촬영하거나 올려요.', '사진을 확인하고 분석을 시작해 유사도 결과를 봐요.'], id: 'challenge' },
   { icon: 'store', title: '편의점 꿀조합', steps: ['추천 조합을 보거나 상품 사진 등록을 눌러요.', '포장이 잘 보이게 사진을 올리거나 촬영해요.', '인식된 상품을 고르거나 목록에서 직접 선택해요.', '등록된 조합의 상품 구성과 먹는 방법을 확인해요.'], id: 'convenience' },
@@ -55,16 +70,10 @@ export function KFoodLoginScreen({
   language = 'ko', languages = [{ code: 'ko', native: '한국어' }], onLanguageChange,
   googleLabel = 'Sign in', guestLabel = '로그인 없이 건너뛰기',
 }) {
-  const [welcomeFoodImages, setWelcomeFoodImages] = useState([]);
-  const [photoCycle, setPhotoCycle] = useState({ order: [], position: 0 });
-  useEffect(() => {
-    const controller = new AbortController();
-    api('/foods?size=12&randomize=true', { signal: controller.signal }).then(result => {
-      const urls = (result.items || []).flatMap(item => item.photos || []).map(foodPhotoUrl).filter(Boolean);
-      setWelcomeFoodImages([...new Set(urls)]);
-    }).catch(() => {});
-    return () => controller.abort();
-  }, []);
+  const [photoCycle, setPhotoCycle] = useState(() => ({
+    order: shufflePhotoOrder(welcomeFoodImages.length),
+    position: 0,
+  }));
   useEffect(() => {
     const imageCount = welcomeFoodImages.length;
     setPhotoCycle(previous => previous.order.length === imageCount
@@ -89,8 +98,8 @@ export function KFoodLoginScreen({
   const currentFoodPhoto = welcomeFoodImages[photoCycle.order[photoCycle.position]];
   return (
     <section className="app-screen kf-entry kf-entry--login">
-      <div className="kf-entry__top kf-entry__top--brand" aria-label="K-Food Lens">
-        <strong className="brand-lockup" lang="en" translate="no">K-Food Lens</strong>
+      <div className="kf-entry__top kf-entry__top--brand" aria-label="Dishcovery">
+        <strong className="brand-lockup" lang="en" translate="no">Dishcovery</strong>
         <span className="kf-entry__taegeuk" aria-hidden="true">
           <span />
           <img src={taegeuk} alt="" />
@@ -99,8 +108,7 @@ export function KFoodLoginScreen({
       </div>
       <section className="kf-entry__login-body" aria-label={translate('로그인 선택', language)}>
         <div className="kf-entry__photo">
-          {currentFoodPhoto && <img key={currentFoodPhoto} src={currentFoodPhoto} alt=""
-            onError={() => setWelcomeFoodImages(previous => previous.filter(url => url !== currentFoodPhoto))} />}
+          {currentFoodPhoto && <img key={currentFoodPhoto} src={currentFoodPhoto} alt="" />}
         </div>
         <div className="kf-entry__controls">
           <GoogleLoginButton onSuccess={onGoogleLogin} onMessage={onLoginMessage} label={googleLabel} icon={googleIcon} />
@@ -110,18 +118,18 @@ export function KFoodLoginScreen({
             <span className="kf-entry__text-arrow" aria-hidden="true">›</span>
           </button>
         </div>
+        <div className="kf-entry__login-language">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3.5 9h17M3.5 15h17M12 3c2.4 2.4 3.6 5.4 3.6 9s-1.2 6.6-3.6 9c-2.4-2.4-3.6-5.4-3.6-9S9.6 3.6 12 3Z" />
+          </svg>
+          <AppSelect triggerClassName="kf-entry__login-language-trigger"
+            aria-label={translate('언어 선택', language)} value={language} placement="top"
+            menuWidth={184} menuMaxHeight={360}
+            onChange={event => onLanguageChange?.(event.target.value)}
+            options={languages.map(item => ({ value: typeof item === 'string' ? item : item.code, label: typeof item === 'string' ? item : item.native, translateNo: true }))} />
+        </div>
       </section>
-      <div className="kf-entry__login-language">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3.5 9h17M3.5 15h17M12 3c2.4 2.4 3.6 5.4 3.6 9s-1.2 6.6-3.6 9c-2.4-2.4-3.6-5.4-3.6-9S9.6 3.6 12 3Z" />
-        </svg>
-        <AppSelect className="kf-entry__login-language-select" triggerClassName="kf-entry__login-language-trigger"
-          aria-label="언어 선택" value={language} placement="auto" showChevron={false}
-          menuWidth={184}
-          onChange={event => onLanguageChange?.(event.target.value)}
-          options={languages.map(item => ({ value: typeof item === 'string' ? item : item.code, label: typeof item === 'string' ? item : item.native, translateNo: true }))} />
-      </div>
       <div className="kf-entry__bottom" aria-hidden="true" />
     </section>
   );
@@ -129,10 +137,15 @@ export function KFoodLoginScreen({
 
 export function KFoodWelcomeScreen({
   onStart, onCardClick, cards = DEFAULT_CARDS,
+  languages, onLanguageChange,
   guidePageEnabled = true, onGuidePageEnabledChange,
   heading = '환영합니다!',
   description = '로그인 없이 사용 가능하지만\n기록은 저장되지 않습니다.',
   startLabel = '시작하기',
+  showStartButton = true,
+  showGuideToggle = true,
+  showHeading = true,
+  showDescription = true,
 }) {
   const carouselRef = useRef(null);
   const activeCardRef = useRef(0);
@@ -189,11 +202,26 @@ export function KFoodWelcomeScreen({
   return (
     <section className={`app-screen kf-entry kf-entry--welcome${language === 'ko' ? '' : ' is-translated'}`}>
       <div className="kf-entry__welcome-spacer" aria-hidden="true" />
+      {languages && (
+        <div className="kf-entry__guide-language-back">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3.5 9h17M3.5 15h17M12 3c2.4 2.4 3.6 5.4 3.6 9s-1.2 6.6-3.6 9c-2.4-2.4-3.6-5.4-3.6-9S9.6 5.4 12 3Z" />
+          </svg>
+          <AppSelect triggerClassName="kf-entry__guide-language-trigger"
+            aria-label={translate('언어 선택', language)} value={language} placement="auto"
+            showChevron={false} menuWidth={184} menuMaxHeight={languages.length * 42 + 12}
+            options={languages.map(item => ({ value: item.code, label: item.native, translateNo: true }))}
+            onChange={event => onLanguageChange?.(event.target.value)}
+          />
+        </div>
+      )}
       <section className="kf-entry__welcome-body">
-        <h1>{translate(heading, language)}</h1><p className="kf-entry__description">{translate(description, language)}</p>
+        {showHeading && <h1>{translate(heading, language)}</h1>}
+        {showDescription && <p className="kf-entry__description">{translate(description, language)}</p>}
         <div className="kf-entry__cards" ref={carouselRef}
           onTouchStart={event => {
-            if (event.touches.length !== 1 || event.target.closest('input, textarea, select, [contenteditable="true"]')) {
+            if (event.touches.length !== 1 || event.target.closest('input, textarea, select, [contenteditable="true"], .kf-entry__guide-arrow')) {
               touchStartX.current = null;
               return;
             }
@@ -249,15 +277,27 @@ export function KFoodWelcomeScreen({
             );
             })}
           </div>
+          {cards.length > 1 && (
+            <>
+              <button className="kf-entry__guide-arrow is-previous" type="button" aria-label={translate('이전 페이지', language)} onClick={() => moveCarousel(-1)}>
+                <span aria-hidden="true">‹</span>
+              </button>
+              <button className="kf-entry__guide-arrow is-next" type="button" aria-label={translate('다음 페이지', language)} onClick={() => moveCarousel(1)}>
+                <span aria-hidden="true">›</span>
+              </button>
+            </>
+          )}
         </div>
-        <div className="kf-entry__guide-dots" aria-label="가이드 기능 선택">
-          {cards.map((card, index) => <button key={card.id} type="button" className={index === activeCard ? 'is-active' : ''} aria-label={translate(card.title, language)} aria-current={index === activeCard ? 'step' : undefined} onClick={() => selectCard(index)} />)}
-        </div>
-        <label className="kf-entry__guide-toggle">
-          <input type="checkbox" checked={guidePageEnabled} onChange={event => onGuidePageEnabledChange?.(event.target.checked)} />
-          <span>{translate(guidePageEnabled ? '가이드 켜기' : '가이드 끄기', language)}</span>
-        </label>
-        <button
+        {cards.length > 1 && (
+          <div className="kf-entry__guide-dots">
+            {cards.map((card, index) => <button key={card.id} type="button" className={index === activeCard ? 'is-active' : ''} aria-label={translate(card.title, language)} aria-current={index === activeCard ? 'step' : undefined} onClick={() => selectCard(index)} />)}
+          </div>
+        )}
+        {showGuideToggle && <label className="kf-entry__guide-toggle">
+          <input type="checkbox" checked={!guidePageEnabled} onChange={event => onGuidePageEnabledChange?.(!event.target.checked)} />
+          <span>{translate('다음부터 가이드 보지 않기', language)}</span>
+        </label>}
+        {showStartButton && <button
           className="kf-entry__primary kf-entry__start"
           type="button"
           onClick={event => {
@@ -266,7 +306,7 @@ export function KFoodWelcomeScreen({
           }}
         >
           {translate(startLabel, language)}<span aria-hidden="true">›</span>
-        </button>
+        </button>}
       </section>
       <div className="kf-entry__bottom" aria-hidden="true" />
     </section>

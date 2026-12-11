@@ -120,7 +120,10 @@ export async function prepareSearchPhoto(file) {
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(width * scale));
     canvas.height = Math.max(1, Math.round(height * scale));
-    canvas.getContext('2d').drawImage(photo, 0, 0, canvas.width, canvas.height);
+    const context = canvas.getContext('2d', { alpha: false });
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(photo, 0, 0, canvas.width, canvas.height);
     return canvas.toDataURL('image/jpeg', 0.76);
   } catch (error) {
     if (error instanceof PhotoInputError) throw error;

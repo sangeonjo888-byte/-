@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { api, hasSession } from '../../JS/공통/backendApi.js';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { api, getSessionVersion, hasSession, subscribeSession } from '../../JS/공통/backendApi.js';
 import { saveFoodReview } from '../../JS/공통/foodRecords.js';
 import { useTranslatedContent } from './i18n/content.js';
 import { translate, useLanguage } from './i18n/language.js';
@@ -10,45 +10,53 @@ import SwipeToDelete from './SwipeToDelete.jsx';
 import '../../CSS/공통/FoodReviews.css';
 import { useSwipePagination } from './useSwipePagination.js';
 import PageTurnArrows from './PageTurnArrows.jsx';
+import FoodReviewReport from './FoodReviewReport.jsx';
 
-export default function FoodReviews({ food, onLogin, initialDraft = '', onDraftChange, focusComposer = false }) {
+export function ReviewLoginButton({ onClick }) {
+  const language = useLanguage();
+  return <button type="button" className="review-login-button" onClick={onClick}>{translate('로그인', language)}</button>;
+}
+
+const reviewPageSize = 15;
+
+export default function FoodReviews({ food, onLogin, initialDraft = '', onDraftChange, focusComposer = false, readOnly = false, hideGuestComposer = false }) {
   const headingId = useId();
-  const reportDialogTitleId = useId();
-  const reportDialogRef = useRef(null);
   const formRef = useRef(null);
   const textareaRef = useRef(null);
   const [toast, setToast] = useState('');
   const [deletingReviewId, setDeletingReviewId] = useState(null);
-  const [reportingReview, setReportingReview] = useState(null);
-  const [reportReason, setReportReason] = useState('spam');
-  const [reportDetails, setReportDetails] = useState('');
-  const [submittingReport, setSubmittingReport] = useState(false);
-  const [reportedReviewIds, setReportedReviewIds] = useState(() => new Set());
   const [reviewText, setReviewText] = useState('');
   const [reviewRating, setReviewRating] = useState(0);
-  const [reviews, setReviews] = useState([]);
-  const [reviewCount, setReviewCount] = useState(0);
+  const [reviewList, setReviewList] = useState(null);
   const [reviewPage, setReviewPage] = useState(1);
   const [saving, setSaving] = useState(false);
   const [loginDialogOpen, setLoginDialogOpen] = useState(false);
+  const sessionVersion = useSyncExternalStore(subscribeSession, getSessionVersion);
   const language = useLanguage();
   const profileIcon = useProfileIcon();
+  const currentFoodId = useRef(food?.id);
+  const reviewRequest = useRef(0);
+  currentFoodId.current = food?.id;
+  const currentReviewList = reviewList?.foodId === food?.id && reviewList.sessionVersion === sessionVersion ? reviewList : null;
+  const reviewCount = currentReviewList?.total || 0;
+  const totalPages = Math.max(1, Math.ceil(reviewCount / reviewPageSize));
+  const reviews = currentReviewList?.rows || [];
   const translatedReviews = useTranslatedContent(reviews.map(review => review.text || ''), true);
 
   useEffect(() => {
     setReviewText(initialDraft || '');
     setReviewRating(0);
     setReviewPage(1);
-  }, [food?.id]);
+  }, [food?.id, sessionVersion]);
 
   useEffect(() => {
-    if (!focusComposer || !food?.id) return undefined;
+    if (readOnly || !focusComposer || !food?.id) return undefined;
     const frame = requestAnimationFrame(() => {
       formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       textareaRef.current?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
-  }, [focusComposer, food?.id]);
+  }, [focusComposer, food?.id, readOnly]);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -57,56 +65,58 @@ export default function FoodReviews({ food, onLogin, initialDraft = '', onDraftC
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  async function readReviewPage(page) {
+  async function readReviews(foodId, page, signal) {
     const [publicRows, mine] = await Promise.all([
-      api('/foods/' + food.id + '/reviews?page=' + page),
-      hasSession() ? api('/foods/' + food.id + '/review', { auth: true }).catch(async () => {
-        try {
-          const mineRows = await api('/users/me/reviews?page=1', { auth: true });
-          const items = Array.isArray(mineRows) ? mineRows : mineRows?.items || [];
-          return items.find(row => String(row.food_id) === String(food.id)) || null;
-        } catch { return null; }
-      }) : null,
+      api('/foods/' + foodId + '/reviews?page=' + page + '&size=' + reviewPageSize, { auth: hasSession(), signal }),
+      hasSession() ? api('/foods/' + foodId + '/review', { auth: true, signal }).catch(() => null) : null,
     ]);
-    const items = Array.isArray(publicRows) ? publicRows : publicRows.items;
-    const total = Array.isArray(publicRows) ? items.length : publicRows.total;
-    return { total, mine, items: items.map(row => ({
+    const items = Array.isArray(publicRows) ? publicRows : publicRows?.items || [];
+    const total = Array.isArray(publicRows) ? items.length : publicRows?.total ?? items.length;
+    return { mine, total, rows: items.map(row => ({
       id: row.review_id,
       name: row.nickname || '익명',
       text: row.memo,
       rating: row.rating,
-      own: row.review_id === mine?.review_id,
+      own: row.own || row.review_id === mine?.review_id,
+      reported: row.reported,
+      revision: row.revision,
     })) };
   }
 
   useEffect(() => {
-    let active = true;
-    if (!food?.id) { setReviews([]); setReviewCount(0); return undefined; }
-    readReviewPage(reviewPage).then(({ items, total, mine }) => {
-      if (!active) return;
-      setReviews(items);
-      setReviewCount(total);
-      const ownReview = items.find(item => item.own);
-      if (ownReview) {
-        setReviewText(current => current || ownReview.text);
-        setReviewRating(ownReview.rating || 0);
+    const foodId = food?.id;
+    if (!foodId) return undefined;
+    const controller = new AbortController();
+    const request = ++reviewRequest.current;
+    readReviews(foodId, reviewPage, controller.signal).then(({ rows, mine, total }) => {
+      if (controller.signal.aborted || request !== reviewRequest.current) return;
+      setReviewList({ foodId, sessionVersion, rows, total });
+      if (mine) {
+        setReviewText(current => current || mine.memo || '');
+        setReviewRating(mine.rating || 0);
       }
-    }).catch(error => { if (active) setToast(error.message); });
-    return () => { active = false; };
-  }, [food?.id, reviewPage]);
+    }).catch(error => {
+      if (!controller.signal.aborted && request === reviewRequest.current && error.name !== 'AbortError') {
+        setReviewList({ foodId, sessionVersion, failed: true });
+      }
+    });
+    return () => controller.abort();
+  }, [food?.id, sessionVersion, reviewPage]);
 
   async function refreshReviews(page = reviewPage) {
-    if (!food?.id) return;
-    const { items, total } = await readReviewPage(page);
-    if (page > 1 && items.length === 0) {
-      setReviewPage(page - 1);
+    const foodId = food?.id;
+    if (!foodId) return;
+    const request = ++reviewRequest.current;
+    const { rows, total } = await readReviews(foodId, page);
+    if (currentFoodId.current !== foodId || request !== reviewRequest.current || sessionVersion !== getSessionVersion()) return;
+    const lastPage = Math.max(1, Math.ceil(total / reviewPageSize));
+    if (page > lastPage) {
+      setReviewPage(lastPage);
       return;
     }
-    setReviews(items);
-    setReviewCount(total);
+    setReviewList({ foodId, sessionVersion, rows, total });
   }
 
-  const totalPages = Math.max(1, Math.ceil(reviewCount / 15));
   const reviewSwipeHandlers = useSwipePagination(reviewPage, totalPages, setReviewPage);
 
   async function deleteReview(review) {
@@ -129,44 +139,12 @@ export default function FoodReviews({ food, onLogin, initialDraft = '', onDraftC
     }
   }
 
-  function openReportDialog(review) {
-    if (!hasSession()) { setLoginDialogOpen(true); return; }
-    setReportingReview(review);
-    setReportReason('spam');
-    setReportDetails('');
-    if (!reportDialogRef.current?.open) reportDialogRef.current?.showModal();
-  }
-
-  async function submitReviewReport(event) {
-    event.preventDefault();
-    if (!reportingReview || submittingReport) return;
-    setSubmittingReport(true);
-    try {
-      await api('/reviews/' + reportingReview.id + '/reports', {
-        auth: true,
-        method: 'POST',
-        json: { reason: reportReason, details: reportDetails.trim() },
-      });
-      setReportedReviewIds(previous => new Set(previous).add(reportingReview.id));
-      reportDialogRef.current?.close();
-      setToast(translate('신고를 접수했어요.', language));
-    } catch (error) {
-      setToast(error.status === 409 ? translate('이미 신고한 리뷰입니다.', language) : error.message);
-      if (error.status === 409) {
-        setReportedReviewIds(previous => new Set(previous).add(reportingReview.id));
-        reportDialogRef.current?.close();
-      }
-    } finally {
-      setSubmittingReport(false);
-    }
-  }
-
   async function saveReview(event) {
     event.preventDefault();
     if (!food?.id || saving) return;
     if (!hasSession()) { setLoginDialogOpen(true); return; }
     const text = reviewText.trim();
-    if (!reviewRating) { setToast('별점을 선택해 주세요.'); return; }
+    if (!text && !reviewRating) { setToast('별점이나 리뷰 내용을 입력해 주세요.'); return; }
     setSaving(true);
     try {
       await saveFoodReview({ foodId: food.id, review: text, rating: reviewRating });
@@ -183,11 +161,21 @@ export default function FoodReviews({ food, onLogin, initialDraft = '', onDraftC
 
   return (
     <section className="food-reviews-inline" {...reviewSwipeHandlers}>
-      <form ref={formRef} className="food-review-form" onSubmit={saveReview}>
-        <label id={headingId} htmlFor={`${headingId}-text`}>리뷰 작성</label>
-        <p className="food-review-login-note">리뷰 저장은 로그인 후 이용할 수 있어요.</p>
+      {readOnly || (hideGuestComposer && !hasSession()) ? (
+        <div className="food-review-form">
+          <h3 className="food-review-guest-title">{translate('리뷰 작성', language)}</h3>
+          {!hasSession() && <div className="food-review-login-prompt">
+            <ReviewLoginButton onClick={() => setLoginDialogOpen(true)} />
+            <span className="food-review-login-note">{language === 'ko' ? '후 이용할 수 있어요' : translate('로그인 후 이용할 수 있어요', language)}</span>
+          </div>}
+        </div>
+      ) : <form ref={formRef} className="food-review-form" onSubmit={saveReview}>
+        <label id={headingId} htmlFor={`${headingId}-text`}>{translate('리뷰 작성', language)}</label>
+        {!hasSession() && <div className="food-review-login-prompt">
+          <ReviewLoginButton onClick={() => setLoginDialogOpen(true)} />
+          <span className="food-review-login-note">{language === 'ko' ? '후 이용할 수 있어요' : translate('로그인 후 이용할 수 있어요', language)}</span>
+        </div>}
         <ReviewRatingInput value={reviewRating} onChange={setReviewRating} disabled={saving} />
-        {!reviewRating && <p className="food-review-login-note">{translate('별점을 선택해 주세요.', language)}</p>}
         <textarea
           ref={textareaRef}
           id={`${headingId}-text`}
@@ -198,21 +186,25 @@ export default function FoodReviews({ food, onLogin, initialDraft = '', onDraftC
             onDraftChange?.(event.target.value);
           }}
           maxLength={200}
-          placeholder="맛, 식감, 다시 먹고 싶은지 등을 적어보세요."
+          placeholder={translate('맛, 식감, 다시 먹고 싶은지 등을 적어보세요.', language)}
         />
         <div className="food-review-form-actions">
           <span aria-live="polite">{reviewText.length} / 200</span>
-          <button className="button button-red" type="submit" disabled={saving || !reviewRating}>{saving ? '저장 중…' : '리뷰 저장'}</button>
+          <button className="button button-red" type="submit" disabled={saving}>{saving ? translate('저장 중…', language) : translate('리뷰 저장', language)}</button>
         </div>
-      </form>
+      </form>}
 
-      {reviews.length > 0 && <>
-        <header className="food-reviews-inline-heading" aria-label={`음식 리뷰 ${reviewCount}개`}>
-          <h3>음식 리뷰</h3><span>{reviewCount}개</span>
+      {!food?.id ? <p className="food-reviews-inline-status" role="status">{translate('등록된 리뷰가 없어요', language)}</p>
+        : !currentReviewList ? <p className="food-reviews-inline-status" role="status">{translate('리뷰를 불러오는 중이에요.', language)}</p>
+        : currentReviewList.failed ? <p className="food-reviews-inline-status" role="alert">{translate('리뷰를 불러오지 못했어요.', language)}</p>
+        : reviews.length === 0 ? <p className="food-reviews-inline-status" role="status">{translate('등록된 리뷰가 없어요', language)}</p>
+        : <>
+        <header className="food-reviews-inline-heading" aria-label={`${translate('음식 리뷰', language)} ${reviewCount}${translate('개', language)}`}>
+          <h3>{translate('음식 리뷰', language)}</h3><span>{reviewCount}{translate('개', language)}</span>
         </header>
         <div className="food-review-list">
           {translatedReviews.status && <p className="localized-content-status" role="status">{translatedReviews.status}</p>}
-          {reviews.map(({ id, name, text, own, rating }) => (
+          {reviews.map(({ id, name, text, own, rating, reported, revision }) => (
             <SwipeToDelete key={id} enabled={own} label={name} actionLabel={translate('삭제', language)}
               disabled={deletingReviewId !== null} onDelete={() => deleteReview({ id, own })}>
             <article className="food-review-row">
@@ -224,14 +216,10 @@ export default function FoodReviews({ food, onLogin, initialDraft = '', onDraftC
                     <ReviewRatingDisplay value={rating} />
                   </div>
                 </div>
-                {text && <p>{translatedReviews.text(text)}</p>}
+                {text && <p translate="no">{translatedReviews.text(text)}</p>}
               </div>
-              {!own && <div className="food-review-row-actions">
-                <button type="button" disabled={reportedReviewIds.has(id)} aria-label={`${name} ${translate('신고', language)}`}
-                  onClick={() => openReportDialog({ id, name })}>
-                  {reportedReviewIds.has(id) ? translate('신고한 리뷰', language) : translate('신고', language)}
-                </button>
-              </div>}
+              {!own && <FoodReviewReport key={revision} reviewId={id} author={name} reported={reported}
+                onLoginRequired={() => setLoginDialogOpen(true)} />}
             </article>
             </SwipeToDelete>
           ))}
@@ -244,32 +232,6 @@ export default function FoodReviews({ food, onLogin, initialDraft = '', onDraftC
       </>}
       {toast && <p className="food-reviews-inline-status" role="status">{toast}</p>}
       <LoginConfirmDialog open={loginDialogOpen} onConfirm={onLogin} onCancel={() => setLoginDialogOpen(false)} />
-      <dialog className="food-review-report-dialog" ref={reportDialogRef} aria-labelledby={reportDialogTitleId}
-        onClose={() => setReportingReview(null)}>
-        <form onSubmit={submitReviewReport}>
-          <h2 id={reportDialogTitleId}>{translate('신고 사유', language)}</h2>
-          {reportingReview && <p className="food-review-report-target">{reportingReview.name}</p>}
-          <label htmlFor={`${headingId}-report-reason`}>{translate('신고 사유', language)}</label>
-          <select id={`${headingId}-report-reason`} value={reportReason} onChange={event => setReportReason(event.target.value)}>
-            <option value="spam">{translate('스팸·광고', language)}</option>
-            <option value="profanity">{translate('욕설·비속어', language)}</option>
-            <option value="abuse">{translate('괴롭힘·혐오 표현', language)}</option>
-            <option value="privacy">{translate('개인정보 노출', language)}</option>
-            <option value="false_info">{translate('사실과 다른 정보', language)}</option>
-            <option value="other">{translate('기타', language)}</option>
-          </select>
-          <label htmlFor={`${headingId}-report-details`}>{translate('추가 설명 (선택)', language)}</label>
-          <textarea id={`${headingId}-report-details`} maxLength={300} value={reportDetails}
-            onChange={event => setReportDetails(event.target.value)} />
-          <div className="food-review-delete-confirm-actions">
-            <button type="button" className="button button-outline" disabled={submittingReport}
-              onClick={() => reportDialogRef.current?.close()}>{translate('취소', language)}</button>
-            <button type="submit" className="food-review-report-submit" disabled={submittingReport}>
-              {submittingReport ? '…' : translate('신고 접수', language)}
-            </button>
-          </div>
-        </form>
-      </dialog>
     </section>
   );
 }

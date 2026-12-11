@@ -7,11 +7,15 @@
   position: fixed;
   z-index: -1;
   top: 0;
-  left: 50%;
-  width: min(100vw, var(--app-frame-max, 430px));
+  left: var(--app-frame-center);
+  width: var(--app-frame-width);
   height: 100dvh;
   transform: translateX(-50%);
   pointer-events: none;
+}
+
+#root .app-shell:not(.is-home):has(> .app-header)::before {
+  filter: saturate(.7) contrast(.9) brightness(.94);
 }
 
 /* Loading keeps its hanji artwork, now painted on the fixed rear layer. */
@@ -25,8 +29,8 @@
   content: "" !important;
   position: fixed;
   z-index: -1;
-  inset: 0 auto 0 50%;
-  width: min(100vw, var(--app-frame-max, 430px));
+  inset: 0 auto 0 var(--app-frame-center);
+  width: var(--app-frame-width);
   height: 100dvh;
   transform: translateX(-50%);
   background-color: var(--entry-hanji-color, #f5e5cc);
@@ -53,8 +57,8 @@
   content: "" !important;
   position: fixed;
   z-index: -1;
-  inset: 0 auto 0 50%;
-  width: min(100vw, var(--app-frame-max, 430px));
+  inset: 0 auto 0 var(--app-frame-center);
+  width: var(--app-frame-width);
   height: 100dvh;
   transform: translateX(-50%);
   background-color: var(--entry-hanji-color, #f5e5cc);

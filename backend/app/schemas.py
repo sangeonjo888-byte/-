@@ -1,6 +1,5 @@
 from datetime import datetime
 from typing import Literal
-
 from pydantic import BaseModel, ConfigDict
 
 FoodCategory = Literal['rice', 'noodles', 'stew', 'street', 'grill', 'other']

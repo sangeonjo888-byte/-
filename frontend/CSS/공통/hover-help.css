@@ -10,6 +10,14 @@
   overflow: visible;
 }
 
+.heading-help-row.has-expanded-help {
+  flex-wrap: wrap !important;
+}
+
+.heading-help-row.has-expanded-help > :is(h1, h2) {
+  flex: 0 1 auto;
+}
+
 .heading-help-trigger {
   display: grid;
   flex: 0 0 16px;
@@ -46,12 +54,8 @@
   pointer-events: none;
 }
 
-.heading-help-trigger:active + .heading-help-tooltip {
-  display: block;
-}
-
-/* Help copy is rendered in a document-level layer so page frames, maps, and cards
-   cannot cover or clip it. */
+/* The source copy remains available for aria-describedby; the visible copy is
+   inserted into the trigger's own heading/step and expands the page flow. */
 body.global-help-open .heading-help-tooltip,
 body.global-help-open .home-search-tooltip {
   display: none !important;
@@ -59,20 +63,12 @@ body.global-help-open .home-search-tooltip {
   opacity: 0 !important;
 }
 
-.global-help-tooltip-layer {
-  position: fixed;
-  z-index: 2147483647;
-  inset: 0;
-  pointer-events: none;
-}
-
-.global-help-tooltip {
-  position: fixed;
+.global-help-inline {
   display: block;
-  width: min(275px, calc(var(--app-frame-width, 100vw) - 24px));
-  max-width: calc(var(--app-frame-width, 100vw) - 24px);
-  max-height: calc(var(--app-frame-height, 100dvh) - 24px);
-  overflow: auto;
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   margin: 0;
   padding: 8px 10px;
   border: 1px solid #8c542d;
@@ -83,7 +79,12 @@ body.global-help-open .home-search-tooltip {
   font: 500 12px/1.5 var(--font);
   white-space: pre-line;
   overflow-wrap: anywhere;
-  pointer-events: none;
+  animation: global-help-expand 180ms ease-out both;
+}
+
+@keyframes global-help-expand {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Keep help text above the next sibling card or map viewport in their isolated frames. */

@@ -13,6 +13,7 @@ from .entities import Combination, CombinationReview, Review, ReviewTrash, User,
 from .images import InputError
 from .models import Food
 from .review_evidence import review_deleted
+from .review_evidence import combination_review_deleted
 from .review_moderation import publication_restricted, review_hidden
 from .storage import remove_photo
 
@@ -41,6 +42,8 @@ def active_reviews(kind, user_id):
     query = select(model).where(model.user_id == user_id)
     if kind == 'food':
         query = query.where(or_(Review.rating.is_not(None), Review.memo != '', Review.public.is_(True)))
+    else:
+        query = query.where(or_(CombinationReview.public.is_(True), CombinationReview.memo != ''))
     return query
 
 
@@ -61,7 +64,8 @@ def archive(db, row, kind, timestamp):
         # 후기 ID를 보존하여 신고 기록과 공개 제한을 유지합니다.
         row.rating, row.memo, row.public, row.photo_key = None, '', False, None
     else:
-        db.delete(row)
+        # 조합 후기 신고의 연결 ID를 유지하면서 사용자 화면에서는 숨깁니다.
+        row.memo, row.public, row.photo_key, row.updated_at = '', False, None, timestamp
     return entry
 
 
@@ -140,13 +144,13 @@ def restore(data: RestoreInput, user: User = Depends(current_user), db: Session 
         if db.get(target_model, entry.target_id) is None:
             raise InputError(404, 'REVIEW_TRASH_NOT_FOUND', '리뷰의 원본 항목이 삭제되었습니다.')
         row = db.scalar(select(model).where(model.user_id == user.user_id, target_field == entry.target_id))
-        if row is not None and (entry.kind != 'food' or not review_deleted(row)):
+        deleted_row = (review_deleted(row) if entry.kind == 'food'
+                       else combination_review_deleted(row)) if row is not None else False
+        if row is not None and not deleted_row:
             if not data.replace_existing:
                 raise InputError(409, 'REVIEW_RESTORE_CONFLICT', '이미 작성된 다른 리뷰가 있습니다.')
             archive(db, row, entry.kind, timestamp)
             db.flush()
-            if entry.kind != 'food':
-                row = None
         snapshot = dict(entry.snapshot)
         if entry.kind == 'food' and snapshot['public'] and (
             publication_restricted(db, user.user_id) or (row is not None and review_hidden(db, row))

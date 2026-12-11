@@ -278,15 +278,15 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 150px minmax(44px, auto);
+  grid-template-rows: 120px minmax(30px, auto);
   align-content: start;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 212px;
-  padding: 8px 7px;
+  min-height: 170px;
+  padding: 6px;
   border: 1px solid #c2a278;
   border-radius: 8px;
   background: #ead8ba;
@@ -322,7 +322,7 @@
 .saved-combination-cover {
   display: grid;
   width: 100%;
-  height: 150px;
+  height: 120px;
   place-items: center;
   border-radius: 7px;
   background: #f6ead3;
@@ -332,7 +332,13 @@
 }
 
 .saved-combination-cover--empty {
+  box-sizing: border-box;
+  padding: 10px;
+  color: #382417;
+  font-size: 13px;
+  font-weight: 700;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .saved-combination-copy {
@@ -420,7 +426,7 @@
 .food-record-card--food > .food-record-photo-empty {
   box-sizing: border-box;
   width: 100%;
-  height: 150px;
+  height: 120px;
   min-width: 0;
   border-radius: 7px;
   object-fit: cover;
@@ -431,11 +437,26 @@
   background: #e1cfad;
 }
 
+.food-record-card--food > .food-image-name-fallback {
+  box-sizing: border-box;
+  display: grid;
+  width: 100%;
+  height: 150px;
+  min-width: 0;
+  place-items: center;
+  padding: 10px;
+  border-radius: 7px;
+  background: #e1cfad;
+  color: #4b321e;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .food-record-card--food > strong {
   display: block;
   min-width: 0;
-  min-height: 44px;
-  padding: 2px 2px 0;
+  min-height: 30px;
+  padding: 0 2px;
   color: #4b321e;
   font-size: 13px;
   font-weight: 700;
@@ -533,6 +554,13 @@
   width: 64px;
   height: 60px;
   border-radius: 8px;
+  object-fit: cover;
+}
+
+.profile-records .food-record-card--food > img {
+  width: 100%;
+  height: 120px;
+  min-width: 0;
   object-fit: cover;
 }
 

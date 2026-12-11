@@ -364,7 +364,7 @@ export default function ProfileSidebar({
         <div id={drawerId} className="account-drawer-content" inert={!isOpen} aria-hidden={!isOpen}>
           <div className="account-drawer-scroll">
             <div className="account-drawer-user">
-              <ProfileAvatar icon={isAuthenticated ? undefined : 'wood-1'} />
+              <ProfileAvatar icon="wood-1" />
               <div>
                 {isAuthenticated && nickname
                   ? <strong>{nickname}</strong>

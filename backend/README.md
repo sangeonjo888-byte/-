@@ -12,6 +12,27 @@ cd backend
 
 다른 PC에서는 가상환경을 만들고 `requirements.txt`를 설치한 뒤 `.env.example`을 참고해 PostgreSQL 연결을 설정합니다. 기존 `.env`는 덮어쓰지 않습니다.
 
+## 음식 리뷰 신고 관리
+
+백엔드 실행 환경의 `REVIEW_MODERATOR_USER_IDS`에 권한을 줄 기존 사용자 ID를 JSON 배열로 설정합니다. 예를 들어 운영자 계정의 ID가 42이면 `REVIEW_MODERATOR_USER_IDS=[42]`로 설정한 뒤 백엔드를 재시작합니다. 사용자 ID는 운영자 계정으로 인증한 뒤 `GET /api/auth/me`의 응답에서 확인합니다. 해당 계정으로 로그인한 뒤 웹의 `/moderation/reviews`에서 신고를 검토합니다.
+
+관리 화면에서 작성자별 검토 대기 리뷰 수, 신고 사유와 리뷰 내용을 확인할 수 있습니다. 운영자가 숨긴 리뷰는 작성자가 바로 다시 공개할 수 없으며, 숨김 해제 후 작성자가 공개 여부를 선택합니다. 계정의 공개 리뷰 작성 제한은 기존 공개 리뷰에 소급되지 않습니다. 제한과 해제 작업은 기존 보안 감사 로그에 저장합니다.
+
+최신 백엔드를 시작하기 전에 `python -m alembic upgrade head`를 실행합니다. 신고 당시의 본문·별점·사진은 기존 신고 상세 컬럼에 보관합니다. 적용 전에 들어온 신고는 기존 추가 설명을 유지하고, 당시 리뷰는 저장본이 없는 상태로 표시합니다. 신고자가 탈퇴하면 신고자 ID가 제거되고 신고 내용은 대상 리뷰에 연결됩니다. 공개 작성 제한이 적용된 계정은 이미 공개된 리뷰에 새 사진을 붙이거나 사진을 교체할 수 없습니다.
+
+## 팀 음식 사진 분석 모델 설치
+
+저장소 읽기 권한이 있는 GitHub 계정으로 [팀 음식 검색 모델 릴리스](https://github.com/HyeonWoo0406/NOPE-team/releases/tag/food-search-models-v1)에서 `kfood-food-search-models-v1.zip`을 받습니다. 최신 `main`을 받은 뒤 가상환경을 활성화하고 아래 명령을 실행합니다.
+
+```powershell
+cd backend
+python -m app.install_team_models "$env:USERPROFILE\Downloads\kfood-food-search-models-v1.zip"
+```
+
+설치 명령은 분류기 두 개와 기준 벡터의 SHA-256을 확인해 `data/models/team-food-search-v1/`에 저장합니다. 공개 SigLIP·CLIP 모델과 자동 영역 선택 모델도 준비하고, 실제 분류기와 벡터를 읽어 검증합니다. 팀 모델 설정은 `data/models/team-food-search.env`에서 읽습니다. 기존 `.env`나 실행 환경에 예전 모델 경로가 설정되어 있으면 명령에 표시된 키를 확인합니다.
+
+설치 후 백엔드를 다시 시작하면 프론트의 `/api/searches` 요청에 팀 모델이 적용됩니다. 이 묶음은 모델 파일만 제공하므로 도감 조회와 대표 사진을 사용하는 팀 DB·사진 저장소 설정도 이어서 사용합니다.
+
 ## 데이터베이스 구조
 
 DB 접속 주소와 계정은 Git에 저장하지 않습니다. 각 개발 환경에서 `.env`에 설정하고 프론트엔드에는 전달하지 않습니다.
@@ -19,7 +40,7 @@ DB 접속 주소와 계정은 Git에 저장하지 않습니다. 각 개발 환�
 팀 PostgreSQL에 연결할 때 `backend/.env` 또는 실행 환경에 아래 값을 지정합니다.
 
 ```dotenv
-DATABASE_URL=postgresql+psycopg://DB_USER:DB_PASSWORD@TEAM_HOST:5432/TEAM_DATABASE
+DATABASE_URL=postgresql+psycopg://user:password@localhost:5432/TEAM_DATABASE
 DATABASE_SCHEMA=kfood_app
 ```
 
@@ -54,7 +75,13 @@ SQL 도구에서 `Schemas → kfood_app → Tables`를 펼치면 앱 테이블�
 
 Google Cloud의 웹 애플리케이션 OAuth 클라이언트를 사용합니다. 백엔드 환경의 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`를 설정하고, 같은 리디렉션 주소를 OAuth 클라이언트에 등록합니다. 등록할 백엔드 주소는 `/api/auth/google/callback`으로 끝납니다. 기존에 `/auth/google/callback`으로 등록한 주소도 지원합니다. 운영과 실기기 테스트에서는 휴대폰에서 접근할 수 있는 HTTPS 주소를 사용합니다.
 
-`python -m alembic upgrade head`를 실행한 뒤 서버를 재시작합니다. 로그인 화면에서 Google로 계정을 선택하면 기존 K-Food Lens 세션이 발급됩니다. 동일 이메일의 기존 계정은 자동으로 합치지 않습니다.
+`python -m alembic upgrade head`를 실행한 뒤 서버를 재시작합니다. 로그인 화면에서 Google로 계정을 선택하면 기존 K-Food Lens 세션이 발급됩니다. 동일 이메일의 기존 계정은 자동으로 합치지 않습니다. 웹과 Expo의 계정 화면에서 가입 이메일을 입력해 탈퇴할 수 있습니다.
+
+### 기존 팀 DB 업그레이드
+
+배포할 백엔드에서 기존 DB의 백업을 확보한 뒤 `python -m alembic current`로 연결 대상과 버전을 확인합니다. `python -m alembic upgrade head`는 `d53b0e4a912c`에서 기존 리뷰·신고를 보존하며 `7d15bc265f49`까지 적용합니다. 적용 후 백엔드를 재시작합니다.
+
+웹 지도 방문 기록과 첨부 사진은 로그인 계정별로 DB에 저장됩니다. 이전 브라우저 저장 기록에는 작성 계정 정보가 없으므로 자동 이관하지 않습니다. 계정 탈퇴 시 서버에 저장한 방문 기록과 사진도 삭제됩니다.
 
 ### DB 연결 후 도감 사진 복구
 
@@ -126,7 +153,7 @@ python -m app.restore_catalog_media
 
 ## 2026-11-26 백엔드·DB 정리
 
-기존 팀 DB와 로컬에서 준비한 모델·카탈로그를 사용합니다. 사용자 데이터와 모델 파일은 Git에 포함하지 않습니다. 신규 서버는 `.env.example`을 복사해 접속 정보·저장소 경로·모델 경로를 설정하고 `python -m alembic upgrade head`를 실행합니다. 이번 반영에는 로컬에서 사용 중이던 Google 로그인, 닉네임 설정, 커뮤니티, 조합 후기, 번역 캐시, 편의점 카탈로그용 마이그레이션 7개를 포함합니다. `database/schema.sql`은 현재 앱 스키마 33개 테이블의 구조이며, 마이그레이션 대신 실행하는 초기화 SQL이 아닙니다.
+기존 팀 DB와 로컬에서 준비한 모델·카탈로그를 사용합니다. 사용자 데이터와 모델 파일은 Git에 포함하지 않습니다. 신규 서버는 `.env.example`을 복사해 접속 정보·저장소 경로·모델 경로를 설정하고 `python -m alembic upgrade head`를 실행합니다. 이번 반영에는 로컬에서 사용 중이던 Google 로그인, 닉네임 설정, 커뮤니티, 조합 후기, 번역 캐시, 편의점 카탈로그용 마이그레이션 7개를 포함합니다. `database/schema.sql`은 내보낸 시점의 앱 스키마 구조이며, 마이그레이션 대신 실행하는 초기화 SQL이 아닙니다.
 
 ### 조회·즐겨찾기 ID 일관성
 
@@ -145,6 +172,24 @@ python -m app.publish_catalog --food-ids 22 27 --apply --backup data/backups/pub
 ```
 
 첫 명령은 점검만 합니다. 두 번째는 모든 요청 항목이 조건을 충족했을 때만 변경 전 공개 플래그를 새 JSON 파일로 기록하고 트랜잭션으로 공개합니다. 같은 백업 경로는 덮어쓰지 않습니다. 실패하면 DB를 변경하지 않습니다. 사진 검수 근거는 `source_review.publication_rights=confirmed` 또는 `publication_rights_confirmed=true`입니다. 원본 데이터셋의 출처 미확인 사진과 레시피 미검수 항목은 공개하지 않습니다. 변경 취소는 백업의 음식 ID별 `before.verified`, `before.is_demo` 값으로 복원합니다.
+
+### 검수 카탈로그 적용
+
+2026-12-03 검수본은 음식 7종의 한·영 조리문과 재료 연결을 보정합니다. 음식과 그릇 외곽을 원본에서 다시 확인한 7종의 투명 PNG를 제공합니다. 기존 카탈로그와 원본 사진이 연결된 환경에서 먼저 현재 버전과 원본 해시를 점검합니다.
+
+```powershell
+python -m app.apply_editorial_catalog
+python -m app.apply_editorial_catalog --apply --backup data/backups/editorial-20261203-before.json
+```
+
+적용 시 변경 전 내용과 기존 누끼 PNG를 새 JSON 파일에 기록합니다. 7종 모두 검사를 통과하면 하나의 트랜잭션으로 적용합니다. 공개 모드의 편의점 상품과 조합은 시연 상품을 제외하며, 관련 사진에도 기존 게시 권한 조건을 적용합니다.
+
+조리문과 재료 교정을 적용한 DB의 사진만 교체할 때는 `--photos-only`를 사용합니다.
+
+```powershell
+python -m app.apply_editorial_catalog --photos-only
+python -m app.apply_editorial_catalog --photos-only --apply --backup data/backups/editorial-mask-before.json
+```
 
 ### 화면 문구·설명 번역
 
@@ -177,7 +222,7 @@ PostgreSQL 테스트는 무작위 이름의 테스트 전용 스키마만 만들
 
 `ALLOW_UNREVIEWED_MEDIA=true`는 `DEMO_DATA=true`일 때만 제한을 완화하는 내부 점검 설정입니다. 외부 접속 가능한 서버에서는 사용하지 않습니다. 운영 모드는 이 설정만으로 권한 검사를 우회할 수 없습니다.
 
-편의점 이미지도 정적 폴더를 직접 마운트하지 않습니다. `/media/convenience/{filename}`은 DB·카탈로그의 파일 연결, 명시적 권한 확인 기록, 원출처·저작자·라이선스 정보를 확인한 뒤 제공합니다. `photo_rights`는 상품의 `catalog_data`에서 파일명별 메타데이터로 관리하고, 조합은 `catalog_data.photos[]`에 같은 근거를 기록합니다. `reference=true`나 파일이 존재한다는 사실만으로 게시를 승인하지 않습니다. 이미지 권한을 새로 획득한 것으로 간주하지 않습니다.
+편의점 상품의 DB 누끼 PNG는 로컬 원본이 없는 환경에서도 표시와 포장 유사도 검색에 사용됩니다. 준비된 기준 사진이 없는 상품은 상품 목록에서 직접 고를 수 있습니다. `/media/convenience/{filename}`은 DB·카탈로그의 파일 연결, 명시적 권한 확인 기록, 원출처·저작자·라이선스 정보를 확인한 뒤 제공합니다. `photo_rights`는 상품의 `catalog_data`에서 파일명별 메타데이터로 관리하고, 조합은 `catalog_data.photos[]`에 같은 근거를 기록합니다. `reference=true`나 파일이 존재한다는 사실만으로 게시를 승인하지 않습니다. 이미지 권한을 새로 획득한 것으로 간주하지 않습니다.
 
 음식 검색은 내부 기준 사진을 계속 사용합니다. 응답에 붙이는 사진, 메뉴 사진, 챌린지 기준 사진과 직접 URL은 게시 조건을 만족해야 합니다. 기존 일일 미션도 제공·제출 시 현재 게시 조건을 다시 검사합니다. 해당 난이도에 승인 사진이 없으면 기존 `MISSION_UNAVAILABLE`로 응답합니다.
 

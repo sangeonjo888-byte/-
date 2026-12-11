@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { storeSession } from '../../JS/공통/backendApi.js';
+import { getSessionVersion, storeSession } from '../../JS/공통/backendApi.js';
 import { translate, useLanguage } from './i18n/language.js';
+import { isNativeApp, nativeRequest } from '../../JS/공통/nativeApp.js';
 
 const authPath = '/api/auth/google';
 const loginTimeout = 5 * 60 * 1000;
@@ -23,6 +24,26 @@ export default function GoogleLoginButton({ onSuccess, onMessage, label = '계�
 
   async function signIn() {
     if (attempt.current) return;
+    if (isNativeApp()) {
+      const controller = new AbortController();
+      const sessionVersion = getSessionVersion();
+      attempt.current = controller;
+      setPending(true);
+      onMessage('');
+      try {
+        const session = await nativeRequest('google-login', null, controller.signal);
+        if (!session || controller.signal.aborted || sessionVersion !== getSessionVersion()) return;
+        storeSession(session);
+        onSuccess();
+      } catch (error) {
+        if (!controller.signal.aborted) onMessage(error.message);
+      } finally {
+        attempt.current = null;
+        setPending(false);
+      }
+      return;
+    }
+    const sessionVersion = getSessionVersion();
 
     const popup = window.open('about:blank', '_blank', 'popup,width=500,height=650');
     if (!popup) {
@@ -66,6 +87,8 @@ export default function GoogleLoginButton({ onSuccess, onMessage, label = '계�
             body: JSON.stringify({ state, proof }),
             signal,
           });
+          signal.throwIfAborted();
+          if (sessionVersion !== getSessionVersion()) return;
           storeSession(session);
           onMessage('');
           onSuccess();

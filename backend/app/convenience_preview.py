@@ -27,7 +27,7 @@ def public_products():
 
 
 def public_combinations(*, include_demo=True):
-    if include_demo and settings.demo_data:
+    if settings.demo_data and include_demo:
         return True
     demo_combinations = select(CombinationItem.combination_id).join(Product).where(Product.is_demo.is_(True))
     return Combination.combination_id.not_in(demo_combinations)
@@ -162,7 +162,8 @@ def combination_original(db, source_id, filename):
             return None
         return original.original, original.original_media_type
     path = local_media(filename)
-    if path is None or (media_type := guess_type(filename)[0]) not in COMBINATION_MEDIA_TYPES:
+    media_type = guess_type(filename)[0]
+    if path is None or media_type not in COMBINATION_MEDIA_TYPES:
         return None
     try:
         raw = path.read_bytes()

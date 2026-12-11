@@ -1,57 +1,35 @@
 import { useDialogFocus } from '../../JS/공통/useDialogFocus.js';
-import LanguageSelector from './i18n/LanguageSelector.jsx';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { foodCategories } from '../../JS/음식 도감/foodCatalog.js';
 import FoodCategoryIcon from '../음식도감/FoodCategoryIcon.jsx';
 import BrandTitle from './BrandTitle.jsx';
-import { ProfileAvatar } from './ProfileIcon.jsx';
 import { translate, useLanguage } from './i18n/language.js';
 import '../../CSS/공통/app-header.css';
 import '../../CSS/공통/category-menu.css';
 
-export function DeviceStatusBar({ label }) {
-  const [time, setTime] = useState('--:--');
+export function AppBackButton({ onBack }) {
   const language = useLanguage();
-
-  useEffect(() => {
-    function updateTime() {
-      const formattedTime = new Intl.DateTimeFormat(language, {
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23'
-      }).format(new Date());
-
-      setTime(formattedTime.replace(/^0(?=\d:)/, ''));
-    }
-
-    updateTime();
-    const timer = window.setInterval(updateTime, 30000);
-    return () => window.clearInterval(timer);
-  }, [language]);
-
   return (
-    <div className="status-bar">
-      <span key="device-time" aria-label="현재 기기 시간">{time}</span>
-      {label && <span key="status-label" className="app-status-label">{label}</span>}
-    </div>
+    <button className="app-back-button" type="button" aria-label={translate('뒤로 가기', language)} onClick={onBack}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m11 5-7 7 7 7M4 12h16" />
+      </svg>
+    </button>
   );
 }
 
 export default function AppHeader({
-  onProfileClick,
   onBack,
-  statusLabel,
-  brandLabel = 'K-Food Lens',
-  showBrand = true,
-  showStatus = true,
-  showProfile = true,
+  showBack = Boolean(onBack),
+  brandLabel = 'Dishcovery',
   showCategoryMenu: showCategoryMenuOverride
 }) {
   const location = useLocation();
+  const language = useLanguage();
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const [foodCategoriesOpen, setFoodCategoriesOpen] = useState(false);
-  const language = useLanguage();
   const showCategoryMenu = showCategoryMenuOverride ?? location.pathname.startsWith('/store-combos');
 
   const menuRef = useDialogFocus(categoryMenuOpen, () => setCategoryMenuOpen(false));
@@ -67,14 +45,15 @@ export default function AppHeader({
 
   return (
     <>
-      {showStatus && <DeviceStatusBar key="app-header-status" label={statusLabel} />}
       <header key="app-header-main" className="topbar app-header">
+        <div className="app-device-safe-area" aria-hidden="true" />
+        <div className="app-header-art" aria-hidden="true" />
         {showCategoryMenu && (
           <div key="app-header-actions" className="app-header-actions">
             <button
               className="category-menu-trigger"
               type="button"
-              aria-label={categoryMenuOpen ? '음식 카테고리 메뉴 닫기' : '음식 카테고리 메뉴 열기'}
+              aria-label={translate(categoryMenuOpen ? '음식 카테고리 메뉴 닫기' : '음식 카테고리 메뉴 열기', language)}
               aria-expanded={categoryMenuOpen}
               onClick={() => setCategoryMenuOpen(open => !open)}
             >
@@ -84,23 +63,10 @@ export default function AppHeader({
             </button>
           </div>
         )}
-        {showBrand && <span key="app-header-brand" className="brand app-header-brand" aria-label={brandLabel}>
+        {onBack && showBack && <AppBackButton onBack={onBack} />}
+        <span key="app-header-brand" className="brand app-header-brand" aria-label={brandLabel}>
           <BrandTitle>{brandLabel}</BrandTitle>
-        </span>}
-        {showProfile && <LanguageSelector key="app-header-language" />}
-        {showProfile ? (
-          <button
-            key="app-header-profile"
-            className="profile-button"
-            type="button"
-            aria-label="프로필 메뉴 열기 또는 닫기"
-            onClick={onProfileClick}
-          >
-            <ProfileAvatar />
-          </button>
-        ) : (
-          <span key="app-header-spacer" className="topbar-spacer" aria-hidden="true" />
-        )}
+        </span>
       </header>
       {showCategoryMenu && (
         <>
@@ -127,22 +93,22 @@ export default function AppHeader({
             }}
           >
             <div className="category-menu-heading">
-              <div><strong>전체 메뉴</strong><small>원하는 기능을 선택하세요</small></div>
+              <div><strong>{translate('전체 메뉴', language)}</strong><small>{translate('원하는 기능을 선택하세요', language)}</small></div>
             </div>
             <nav className="mega-menu-grid">
-              <Link to="/?openSearch=1" onClick={() => setCategoryMenuOpen(false)}><span>음식찾기</span></Link>
-              <Link to="/encyclopedia" onClick={() => setCategoryMenuOpen(false)}><span>음식 도감</span></Link>
-              <button type="button" aria-expanded={foodCategoriesOpen} onClick={() => setFoodCategoriesOpen(open => !open)}>카테고리 <span aria-hidden="true">{foodCategoriesOpen ? '−' : '+'}</span></button>
-              <Link to="/challenge" onClick={() => setCategoryMenuOpen(false)}><span>챌린지</span></Link>
-              <Link to="/store-combos" onClick={() => setCategoryMenuOpen(false)}><span>편의점</span></Link>
-              <Link to="/map" onClick={() => setCategoryMenuOpen(false)}><span>지도</span></Link>
-              <Link to="/reviews" onClick={() => setCategoryMenuOpen(false)}><span>리뷰</span></Link>
+              <Link to="/?openSearch=1" onClick={() => setCategoryMenuOpen(false)}><span>{translate('음식찾기', language)}</span></Link>
+              <Link to="/encyclopedia" onClick={() => setCategoryMenuOpen(false)}><span>{translate('음식 도감', language)}</span></Link>
+              <button type="button" aria-expanded={foodCategoriesOpen} onClick={() => setFoodCategoriesOpen(open => !open)}>{translate('카테고리', language)} <span aria-hidden="true">{foodCategoriesOpen ? '−' : '+'}</span></button>
+              <Link to="/challenge" onClick={() => setCategoryMenuOpen(false)}><span>{translate('챌린지', language)}</span></Link>
+              <Link to="/store-combos" onClick={() => setCategoryMenuOpen(false)}><span>{translate('편의점', language)}</span></Link>
+              <Link to="/map" onClick={() => setCategoryMenuOpen(false)}><span>{translate('지도', language)}</span></Link>
+              <Link to="/reviews" onClick={() => setCategoryMenuOpen(false)}><span>{translate('리뷰', language)}</span></Link>
             </nav>
-            <div className={'mega-menu-categories' + (foodCategoriesOpen ? ' is-open' : '')} aria-hidden={!foodCategoriesOpen}>
+            <div className={'mega-menu-categories' + (foodCategoriesOpen ? ' is-open' : '')} aria-hidden={!foodCategoriesOpen} inert={!foodCategoriesOpen}>
               <nav className="category-menu-grid" aria-label="음식도감 카테고리">
                 {foodCategories.map(({ icon, name, route }) => (
                   <Link key={route} to={'/encyclopedia/' + route} onClick={() => setCategoryMenuOpen(false)}>
-                    <span><FoodCategoryIcon icon={icon} /></span><strong>{name}</strong>
+                    <span><FoodCategoryIcon icon={icon} /></span><strong>{translate(name, language)}</strong>
                   </Link>
                 ))}
               </nav>

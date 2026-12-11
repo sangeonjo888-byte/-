@@ -105,6 +105,7 @@ function AppContent() {
       const body = new FormData();
       body.append('description', description.trim()); body.append('language', language);
       if (photo) {
+        body.append('crop_mode', 'auto');
         if (Platform.OS === 'web') {
           const blob = await (await fetch(photo.uri)).blob();
           body.append('image_file', blob, photo.fileName || 'photo.jpg');

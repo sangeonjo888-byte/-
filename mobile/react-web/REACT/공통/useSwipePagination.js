@@ -12,6 +12,10 @@ export function useSwipePagination(page, pageCount, onChange) {
       touchStart.current = null;
       return;
     }
+    if (event.target.closest('[data-swipe-scroll="true"]')) {
+      touchStart.current = null;
+      return;
+    }
     if (event.target.closest('input, textarea, select, [contenteditable="true"]')) {
       touchStart.current = null;
       return;

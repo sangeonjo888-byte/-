@@ -9,8 +9,8 @@ const configFolder = path.dirname(fileURLToPath(import.meta.url));
 const projectFolder = path.resolve(configFolder, '..');
 
 const appRoutes = new Set([
-  '/', '/challenge', '/food-finder', '/menu-translation', '/encyclopedia', '/food-encyclopedia',
-  '/profile', '/profile/edit', '/store-combos', '/map', '/reviews'
+  '/', '/challenge', '/challenge/records', '/food-finder', '/menu-translation', '/encyclopedia', '/food-encyclopedia',
+  '/profile', '/profile/edit', '/store-combos', '/map', '/reviews', '/moderation/reviews'
 ]);
 
 const legacyRoutes = new Map([

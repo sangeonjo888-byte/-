@@ -210,6 +210,7 @@ def complete(data: LoginProof, db: Session = Depends(get_session)):
     db.commit()
     return result
 
+
 class NativeLogin(BaseModel):
     id_token: str = Field(min_length=1, max_length=8192)
 

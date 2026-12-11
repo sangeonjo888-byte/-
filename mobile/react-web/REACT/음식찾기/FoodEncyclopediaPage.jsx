@@ -8,12 +8,13 @@ import ProfileSidebar from '../공통/ProfileSidebar.jsx';
 import FoodRecordActions from '../공통/FoodRecordActions.jsx';
 import FoodReviews from '../공통/FoodReviews.jsx';
 import { hasSession, loadFood } from '../../JS/공통/backendApi.js';
-import { useLanguage } from '../공통/i18n/language.js';
+import { translate, useLanguage } from '../공통/i18n/language.js';
 import { readSavedRecords, removeFoodRecord, saveFoodRecord } from '../../JS/공통/foodRecords.js';
 import { getFoodCategoryName } from '../../JS/음식 도감/foodCatalog.js';
 import AppHeader from '../공통/AppHeader.jsx';
 import LoginConfirmDialog from '../공통/LoginConfirmDialog.jsx';
-import FoodImage from '../공통/FoodImage.jsx';
+import FoodImage, { prepareFoodPhoto } from '../공통/FoodImage.jsx';
+import PhotoCredit, { creditForSource } from '../공통/PhotoCredit.jsx';
 import '../../CSS/음식찾기/food-finder.css';
 
 function readSelectedFood() {
@@ -36,21 +37,25 @@ function EmptyDetailMessage({ children }) {
   return <p className="result-empty-message" role="status">{children}</p>;
 }
 
-function EmptyFoodDetailTemplate({ onRecord, savedAction }) {
+function GuestFoodReviewNotice() {
+  return <FoodReviews readOnly />;
+}
+
+function EmptyFoodDetailTemplate({ isLoggedIn, onRecord, savedAction, onOpenInterestList, language }) {
   return (
-    <HanjiCard as="article" className="encyclopedia-detail panel encyclopedia-detail-empty" aria-label="음식 상세 화면 틀">
+    <HanjiCard as="article" className="encyclopedia-detail panel encyclopedia-detail-empty" aria-label={translate('음식 상세 화면 틀', language)}>
       <div className="encyclopedia-hero">
         <figure className="encyclopedia-photo">
-          <div className="encyclopedia-empty-image" role="status">음식 사진이 등록되면 표시됩니다.</div>
+          <div className="encyclopedia-empty-image" role="status">{translate('음식 사진이 등록되면 표시됩니다.', language)}</div>
         </figure>
         <div className="encyclopedia-hero-copy">
-          <h1>음식명</h1>
-          <p role="status">음식 정보가 등록되면 이곳에 표시됩니다.</p>
+          <h1>{translate('음식명', language)}</h1>
+          <p role="status">{translate('음식 정보가 등록되면 이곳에 표시됩니다.', language)}</p>
         </div>
       </div>
-      <section className="record-section">
-        <h3>나의 음식 기록</h3>
-        <p>이 음식에 대한 나의 관심과 경험을 기록해 보세요.</p>
+      {isLoggedIn ? <section className="record-section">
+        <h3>{translate('나의 음식 기록', language)}</h3>
+        <p>{translate('이 음식에 대한 나의 관심과 경험을 기록해 보세요.', language)}</p>
         <div className="record-actions">
           {['먹고 싶어요', '먹어봤어요'].map((action, index) => (
             <button
@@ -64,8 +69,8 @@ function EmptyFoodDetailTemplate({ onRecord, savedAction }) {
             </button>
           ))}
         </div>
-        <FoodRecordActions food={null} showReviews={false} />
-      </section>
+        <FoodRecordActions food={null} showReviews={false} onOpenInterestList={onOpenInterestList} />
+      </section> : <div className="record-section food-review-entry"><GuestFoodReviewNotice /></div>}
     </HanjiCard>
   );
 }
@@ -77,6 +82,20 @@ export default function FoodEncyclopediaPage() {
   const [details, setDetails] = useState(null);
   const language = useLanguage();
   const food = details?.id === summary?.id && details ? details : summary;
+  const catalogPhoto = location.state?.catalogPhoto;
+  const fromCatalog = typeof catalogPhoto === 'string';
+  const nextPhoto = fromCatalog ? food?.image : '';
+  const [preparedPhoto, setPreparedPhoto] = useState(null);
+  const [loadedPhoto, setLoadedPhoto] = useState('');
+  const displayedPhoto = preparedPhoto?.locationKey === location.key ? preparedPhoto.src : catalogPhoto;
+  useEffect(() => {
+    if (!nextPhoto || nextPhoto === displayedPhoto) return;
+    let active = true;
+    prepareFoodPhoto(nextPhoto).then(ready => {
+      if (active && ready) setPreparedPhoto({ locationKey: location.key, src: nextPhoto });
+    });
+    return () => { active = false; };
+  }, [displayedPhoto, location.key, nextPhoto]);
   const foodNameSource = language === 'ko' ? (food?.nameKo || food?.name)
     : (food?.nameEn || food?.nameKo || food?.name);
   const foodDescriptionSource = language === 'ko'
@@ -98,10 +117,18 @@ export default function FoodEncyclopediaPage() {
     return () => { active = false; };
   }, [summary?.id, language]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [loginDialogOpen, setLoginDialogOpen] = useState(false);
+  const [loginRequest, setLoginRequest] = useState(null);
   const [savedAction, setSavedAction] = useState('');
   const [toast, setToast] = useState('');
-  const isLoggedIn = sessionStorage.getItem('kfoodLoggedIn') === 'true';
+  const [isLoggedIn, setIsLoggedIn] = useState(hasSession);
+
+  useEffect(() => {
+    function syncLogin() {
+      setIsLoggedIn(hasSession());
+    }
+    window.addEventListener('kfood:auth-state-change', syncLogin);
+    return () => window.removeEventListener('kfood:auth-state-change', syncLogin);
+  }, []);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -139,12 +166,12 @@ export default function FoodEncyclopediaPage() {
       return;
     }
 
-    navigate('/?openSearch=1');
+    navigate('/encyclopedia', { replace: true });
   }
 
   async function recordFood(action) {
     if (!isLoggedIn || !hasSession()) {
-      setLoginDialogOpen(true);
+      setLoginRequest('record');
       return;
     }
 
@@ -169,29 +196,21 @@ export default function FoodEncyclopediaPage() {
     }
   }
 
-  function goToLogin() {
-    setLoginDialogOpen(false);
-    if (food) {
-      try {
-        sessionStorage.setItem('kfoodEncyclopediaSelectedFood', JSON.stringify(food));
-      } catch {
-        setToast('음식 정보를 임시 저장하지 못했어요.');
-        return;
-      }
-    }
+  function openInterestList() {
+    if (isLoggedIn && hasSession()) setSidebarOpen(true);
+    else setLoginRequest('interest');
+  }
 
-    sessionStorage.removeItem('kfoodReturnToFinder');
-    sessionStorage.removeItem('kfoodReturnToProfile');
-    sessionStorage.removeItem('kfoodMapReturn');
-    sessionStorage.setItem('kfoodReturnToFoodEncyclopedia', 'true');
-    navigate('/?screen=login');
+  function finishRecordAreaLogin() {
+    if (loginRequest === 'interest') setSidebarOpen(true);
+    setLoginRequest(null);
   }
 
   return (
     <div className="app-shell finder-shell encyclopedia-shell">
       <AppHeader
         onBack={goBackToPreviousScreen}
-        onProfileClick={() => setSidebarOpen(open => !open)}
+
       />
 
       <main className="finder-main encyclopedia-main">
@@ -199,26 +218,33 @@ export default function FoodEncyclopediaPage() {
           <HanjiCard as="article" className="encyclopedia-detail panel">
             <div className="encyclopedia-hero">
               <figure className="encyclopedia-photo">
-                {food.image
-                  ? <FoodImage food={food} alt={displayFoodName || '음식 사진'} />
-                  : <div className="encyclopedia-empty-image" role="status">음식 사진이 등록되면 표시됩니다.</div>}
+                {food
+                  ? <FoodImage
+                      food={food}
+                      src={displayedPhoto}
+                      onLoad={event => setLoadedPhoto(event.currentTarget.getAttribute('src'))}
+                      alt={displayFoodName || '음식 사진'}
+                      fallbackLabel={displayFoodName || foodNameSource}
+                    />
+                  : <div className="encyclopedia-empty-image" role="status">{translate('음식 사진이 등록되면 표시됩니다.', language)}</div>}
               </figure>
               <div className="encyclopedia-hero-copy">
-                <h1>{displayFoodName || '음식명'}</h1>
+                <h1>{displayFoodName || translate('음식명', language)}</h1>
                 {foodDescriptionSource
                   ? <p>{language === 'ko' ? foodDescriptionSource : translated.text(foodDescriptionSource)}</p>
-                  : <EmptyDetailMessage>음식 설명이 등록되면 표시됩니다.</EmptyDetailMessage>}
+                  : <EmptyDetailMessage>{translate('음식 설명이 등록되면 표시됩니다.', language)}</EmptyDetailMessage>}
                 {food.steps?.length > 0 && (
                   <section className="result-recipe">
-                    <h2>조리법</h2>
+                    <h2>{translate('조리법', language)}</h2>
                     <ol>{food.steps.map((step, index) => <li key={index}>{translated.text(step)}</li>)}</ol>
                   </section>
                 )}
               </div>
             </div>
+            <PhotoCredit photo={creditForSource(food.photos, loadedPhoto)} />
             <section className="record-section food-review-entry">
-              <h3>나의 음식 기록</h3>
-              <p>이 음식에 대한 나의 관심과 경험을 기록해 보세요.</p>
+              <h3>{translate('나의 음식 기록', language)}</h3>
+              <p>{translate('이 음식에 대한 나의 관심과 경험을 기록해 보세요.', language)}</p>
               <div className="record-actions">
                 {['먹고 싶어요', '먹어봤어요'].map((action, index) => (
                   <button
@@ -232,8 +258,8 @@ export default function FoodEncyclopediaPage() {
                   </button>
                 ))}
               </div>
-              <FoodRecordActions food={food} showReviews={false} onLogin={goToLogin} />
-              <FoodReviews food={food} onLogin={goToLogin} focusComposer={Boolean(location.state?.focusReviewComposer)} />
+              <FoodRecordActions food={food} showReviews={false} onOpenInterestList={openInterestList} />
+              <FoodReviews food={food} readOnly={!isLoggedIn} focusComposer={Boolean(location.state?.focusReviewComposer)} />
             </section>
 
             {translated.status && <p role="status">{translated.status}</p>}
@@ -243,20 +269,24 @@ export default function FoodEncyclopediaPage() {
             )}
 
           </HanjiCard>
-        ) : <EmptyFoodDetailTemplate onRecord={recordFood} savedAction={savedAction} />}
+        ) : <EmptyFoodDetailTemplate isLoggedIn={isLoggedIn} onRecord={recordFood} savedAction={savedAction} onOpenInterestList={openInterestList} language={language} />}
       </main>
 
       <BottomNavigation className="finder-nav" />
 
       <FloatingScrollButton />
-      <ProfileSidebar
+      <ProfileSidebar onOpen={() => setSidebarOpen(true)}
           isOpen={sidebarOpen}
           isLoggedIn={isLoggedIn}
           onClose={() => setSidebarOpen(false)}
           onMessage={setToast}
         />
       {toast && <div className="toast show" role="status">{toast}</div>}
-      <LoginConfirmDialog open={loginDialogOpen} onConfirm={goToLogin} onCancel={() => setLoginDialogOpen(false)} />
+      <LoginConfirmDialog
+        open={loginRequest !== null}
+        onAuthenticated={finishRecordAreaLogin}
+        onCancel={() => setLoginRequest(null)}
+      />
     </div>
   );
 }

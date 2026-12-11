@@ -9,10 +9,10 @@
 .splash-skip{margin-top:1px}.topbar-spacer{width:42px}.profile-button{width:38px;height:38px;justify-self:end;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer}.profile-avatar{position:relative;width:30px;height:30px;border:2px solid var(--gold);border-radius:50%;display:block}.profile-avatar:before{content:"";position:absolute;top:5px;left:9px;width:8px;height:8px;border-radius:50%;background:var(--gold)}.profile-avatar:after{content:"";position:absolute;left:5px;bottom:3px;width:16px;height:8px;border-radius:10px 10px 7px 7px;background:var(--gold)}
 .guest-content{width:min(100%,360px);margin:auto;padding:24px 3px 20px}.guest-label{display:inline-block;margin:0 0 8px;color:var(--gold);font-size:10px;font-weight:700;letter-spacing:.12em}.guest-content h1{margin:0 0 6px;color:var(--gold);font-size:23px;letter-spacing:-.04em}.guest-content .login-welcome{margin-bottom:16px}.guest-notice{display:flex;flex-direction:column;gap:5px;margin:0 0 16px;padding:12px;border:1px solid #725a37;border-radius:12px;background:#29251e}.guest-notice strong{color:var(--gold);font-size:12px}.guest-notice span{color:#e0d5c0;font-size:11px;line-height:1.45}.guest-feature{position:relative;width:100%;min-height:74px;margin:0 0 9px;padding:11px 12px 10px 43px;border:1px solid #514b3e;border-radius:13px;background:linear-gradient(110deg,#29271f,#1b1c18);color:var(--text);text-align:left;font:inherit;cursor:default}.guest-feature:disabled{opacity:1;color:var(--text)}.guest-feature>span{position:absolute;left:13px;top:13px;color:var(--gold);font-size:22px}.guest-feature>b{display:block;margin:0 0 4px;color:var(--gold);font-size:13px}.guest-feature>small{display:block;color:#d5cec1;font-size:10px;line-height:1.4}.guest-feature>i{position:absolute;right:13px;top:20px;color:var(--gold);font-size:22px;font-style:normal}.guest-foot{display:flex;flex-direction:column;align-items:center;gap:9px;margin:18px 0 0;padding-top:14px;border-top:1px solid #504735;color:#c9c0b1;font-size:11px}.guest-foot button{min-height:42px;width:100%;border:1px solid var(--gold-soft);border-radius:10px;background:#211f19;color:var(--gold);font:700 12px var(--font);cursor:pointer}
 .floating-scroll-controls {
-  position: fixed;
+  position: absolute;
   z-index: 15;
-  right: max(12px, calc((100vw - 430px) / 2 + 12px));
-  bottom: calc(78px + env(safe-area-inset-bottom));
+  right: 12px;
+  bottom: calc(var(--app-bottom-nav-space) + 8px);
   display: grid;
   width: 44px;
   height: 44px;
@@ -544,20 +544,20 @@ body.drawer-open {
   line-height: 1.5;
 }
 
-.account-drawer-login .button {
-  width: 100%;
-}
-
-.account-drawer-continue {
-  width: 100%;
-  margin-top: 8px;
-  padding: 8px;
+.account-drawer-login-action {
+  display: block;
+  min-height: 44px;
+  margin: 8px auto 0;
+  padding: 8px 14px;
   border: 0;
   background: transparent;
-  color: var(--gold);
-  font: 600 11px var(--font);
+  color: #984e32;
+  font: 700 14px var(--font);
   cursor: pointer;
 }
+
+.account-drawer-login-action:hover { text-decoration: underline; text-underline-offset: 3px; }
+.account-drawer-login-action:focus-visible { outline: 2px solid #984e32; outline-offset: 2px; border-radius: 4px; }
 
 /* Hide visual scrollbars across all app pages while preserving scrolling. */
 html, body, #root, .app-shell, .app-shell main { scrollbar-width: none; }

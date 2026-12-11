@@ -1,6 +1,6 @@
 """계정, 검색, 활동 기록과 데이터 소유권을 저장하는 모델입니다."""
-import time
 from datetime import date
+import time
 from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, Float, ForeignKey, Index, Integer, JSON, LargeBinary, String, Text, UniqueConstraint, text, true
 from sqlalchemy.orm import Mapped, mapped_column
 from .db import Base
@@ -288,7 +288,7 @@ class Combination(Base):
     caution: Mapped[str] = mapped_column(Text)
 
 class CombinationPhotoCutout(Base):
-    """꿀조합의 촬영 원본과 이전에 사용한 누끼를 저장합니다."""
+    """꿀조합의 표시용 투명 PNG와 원본 사진 해시를 저장합니다."""
     __tablename__ = 'combination_photo_cutouts'
     combination_id: Mapped[int] = mapped_column(ForeignKey('combinations.combination_id', ondelete='CASCADE'), primary_key=True)
     filename: Mapped[str] = mapped_column(String(255), primary_key=True)
@@ -302,21 +302,20 @@ class CombinationPhotoCutout(Base):
     original_media_type: Mapped[str | None] = mapped_column(String(32))
 
 
-class DailyCombinationRecommendation(Base):
-    """한국 날짜별 추천 한 건을 기록합니다."""
-    __tablename__ = 'daily_combination_recommendations'
-    recommendation_date: Mapped[date] = mapped_column(Date, primary_key=True)
-    combination_id: Mapped[int | None] = mapped_column(
-        ForeignKey('combinations.combination_id', ondelete='SET NULL'),
-    )
-
-
 class CombinationItem(Base):
     __tablename__ = 'combination_items'
     catalog_data: Mapped[dict | None] = mapped_column(JSON)
     combination_id: Mapped[int] = mapped_column(ForeignKey('combinations.combination_id'), primary_key=True)
     product_id: Mapped[int] = mapped_column(ForeignKey('convenience_products.product_id'), primary_key=True)
     quantity: Mapped[int] = mapped_column(default=1)
+
+class DailyCombinationRecommendation(Base):
+    """한국 날짜별 편의점 추천 조합을 고정해 저장합니다."""
+    __tablename__ = 'daily_combination_recommendations'
+    recommendation_date: Mapped[date] = mapped_column(Date, primary_key=True)
+    combination_id: Mapped[int | None] = mapped_column(
+        ForeignKey('combinations.combination_id', ondelete='SET NULL'), nullable=True,
+    )
 
 class CombinationReview(Base):
     """원본 조합과 앱 조합의 ID를 구분하여 사용자별 후기 한 건을 저장합니다."""
@@ -331,6 +330,33 @@ class CombinationReview(Base):
     photo_key: Mapped[str | None] = mapped_column(String(80))
     created_at: Mapped[int] = mapped_column(default=now)
     updated_at: Mapped[int] = mapped_column(default=now)
+
+
+class CombinationReviewReport(Base):
+    """편의점 조합 후기 신고와 검토 상태를 저장합니다."""
+    __tablename__ = 'combination_review_reports'
+    __table_args__ = (
+        Index('uq_combo_report_pending_user_review', 'user_id', 'review_id', unique=True,
+              postgresql_where=text("status = 'pending'"), sqlite_where=text("status = 'pending'")),
+        CheckConstraint("status IN ('pending','hidden','dismissed','restored')", name='ck_combo_report_status'),
+    )
+    report_id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey('users.user_id', ondelete='SET NULL'), index=True)
+    review_id: Mapped[int] = mapped_column(ForeignKey('combination_reviews.review_id', ondelete='CASCADE'), index=True)
+    reason: Mapped[str] = mapped_column(String(24))
+    details: Mapped[str] = mapped_column(Text, default='')
+    status: Mapped[str] = mapped_column(String(16), default='pending')
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now)
+
+class ReviewTrash(Base):
+    """본인 리뷰를 일정 기간 보관하고 복원할 수 있도록 저장합니다."""
+    __tablename__ = 'review_trash'
+    trash_id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.user_id', ondelete='CASCADE'), index=True)
+    kind: Mapped[str] = mapped_column(String(12))
+    target_id: Mapped[int]
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    expires_at: Mapped[int] = mapped_column(BigInteger)
 
 class SavedCombination(Base):
     __tablename__ = 'saved_combinations'
@@ -397,14 +423,3 @@ class CommunityComment(Base):
     body: Mapped[str] = mapped_column(Text)
     created_at: Mapped[int] = mapped_column(BigInteger, default=now)
     updated_at: Mapped[int] = mapped_column(BigInteger, default=now)
-
-
-class ReviewTrash(Base):
-    __tablename__ = 'review_trash'
-
-    trash_id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey('users.user_id', ondelete='CASCADE'), index=True)
-    kind: Mapped[str] = mapped_column(String(12))
-    target_id: Mapped[int]
-    snapshot: Mapped[dict] = mapped_column(JSON)
-    expires_at: Mapped[int] = mapped_column(BigInteger)

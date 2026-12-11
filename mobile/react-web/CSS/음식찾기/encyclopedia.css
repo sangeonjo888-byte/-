@@ -80,6 +80,17 @@
   object-fit: cover;
 }
 
+.encyclopedia-photo > .food-image-name-fallback {
+  display: grid;
+  min-height: 166px;
+  place-items: center;
+  padding: 12px;
+  border-radius: inherit;
+  background: var(--field, #ead7b9);
+  color: var(--reading-text, #321d0d);
+  text-align: center;
+}
+
 .encyclopedia-photo > .encyclopedia-empty-image {
   display: grid;
   min-height: 166px;
@@ -189,7 +200,7 @@
   font-size: 13px;
 }
 
-.finder-upload small, .question-card legend small, .result-page-label {
+.finder-upload small, .question-card legend small {
   font-size: 12px;
 }
 

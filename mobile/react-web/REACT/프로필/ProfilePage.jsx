@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import FloatingScrollButton from '../공통/FloatingScrollButton.jsx';
 import FoodImage from '../공통/FoodImage.jsx';
+import PhotoImage from '../공통/PhotoImage.jsx';
 import BottomNavigation from '../공통/BottomNavigation.jsx';
 import AppHeader from '../공통/AppHeader.jsx';
 import AppSelect from '../공통/AppSelect.jsx';
@@ -15,6 +16,7 @@ import { readSavedRecords, removeFoodRecord, updateFoodRecord } from '../../JS/�
 import '../../CSS/프로필/profile.css';
 import { useSwipePagination } from '../공통/useSwipePagination.js';
 import PageTurnArrows from '../공통/PageTurnArrows.jsx';
+import LoginConfirmDialog from '../공통/LoginConfirmDialog.jsx';
 
 const filters = [
   ['all', '관심 목록'],
@@ -23,10 +25,27 @@ const filters = [
   ['combinations', '저장한 꿀조합']
 ];
 
+function SavedCombinationCover({ item }) {
+  const [imageUnavailable, setImageUnavailable] = useState(false);
+  const photos = [
+    ...(Array.isArray(item.photos) ? item.photos : []),
+    item.photo
+  ].filter(Boolean);
+  const photoKey = photos.map(imageUrl).filter(Boolean).join('\n');
+  const hasImage = Boolean(photoKey) && !imageUnavailable;
+  const name = localized(item.name, item.name_en);
+  useEffect(() => setImageUnavailable(false), [photoKey]);
+
+  return hasImage
+    ? <PhotoImage className="saved-combination-cover" sources={photos} alt="" loading="lazy" onUnavailable={() => setImageUnavailable(true)} />
+    : <span className="saved-combination-cover saved-combination-cover--empty">{name}</span>;
+}
+
 export default function ProfilePage() {
   const navigate = useNavigate();
   const location = useLocation();
   const language = useLanguage();
+  const isLoggedIn = sessionStorage.getItem('kfoodLoggedIn') === 'true';
   const [records, setRecords] = useState([]);
   const [savedCombinations, setSavedCombinations] = useState([]);
   const [foodCategoryFilter, setFoodCategoryFilter] = useState('all');
@@ -37,6 +56,7 @@ export default function ProfilePage() {
   const [recordBusy, setRecordBusy] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [toast, setToast] = useState('');
+  const [loginDialogOpen, setLoginDialogOpen] = useState(() => !isLoggedIn);
   const recordDialogRef = useRef(null);
   const requestedFilter = new URLSearchParams(location.search).get('filter');
   const requestedPage = Number.parseInt(new URLSearchParams(location.search).get('page') || '1', 10);
@@ -100,10 +120,8 @@ export default function ProfilePage() {
       navigate('/reviews', { replace: true });
       return;
     }
-    if (sessionStorage.getItem('kfoodLoggedIn') === 'true') return;
-    sessionStorage.setItem('kfoodReturnToProfile', 'true');
-    navigate('/?screen=login', { replace: true });
-  }, [navigate, requestedFilter]);
+    if (!isLoggedIn) setLoginDialogOpen(true);
+  }, [isLoggedIn, navigate, requestedFilter]);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -121,6 +139,7 @@ export default function ProfilePage() {
   useEffect(() => {
     let active = true;
     function refreshRecords() {
+      if (sessionStorage.getItem('kfoodLoggedIn') !== 'true') return;
       readSavedRecords().then(items => {
         if (!active) return;
         setRecords(items);
@@ -158,6 +177,8 @@ export default function ProfilePage() {
           id: item.foodId,
           name: foodName,
           image: item.image,
+          imageFallback: item.imageFallback,
+          photos: item.photos,
           category: item.category
         },
         returnTo: location.pathname + location.search
@@ -233,7 +254,12 @@ export default function ProfilePage() {
     navigate('/?return=home', { replace: true });
   }
 
-  const isLoggedIn = sessionStorage.getItem('kfoodLoggedIn') === 'true';
+  if (!isLoggedIn) {
+    return <div className="app-shell profile-shell profile-login-gate">
+      <LoginConfirmDialog open={loginDialogOpen} onAuthenticated={() => setLoginDialogOpen(false)} onCancel={goBackToPreviousPage} />
+    </div>;
+  }
+
   const recordListPanel = listFilter ? (
     <section className={'profile-records panel' + (activeFilter === 'all' ? ' profile-records-inline' : '')}
       aria-label={translate(filters.find(([value]) => value === listFilter)?.[1], language)} {...recordSwipeHandlers}>
@@ -256,20 +282,21 @@ export default function ProfilePage() {
                 openCombinationId: item.combination_id,
                 returnTo: location.pathname + location.search
               } })}>
-              {(() => {
-                const cover = (item.items || []).map(product =>
-                  (product.photos || []).map(imageUrl).find(Boolean) || imageUrl(product.photo)
-                ).find(Boolean);
-                return cover ? <img className="saved-combination-cover" src={cover} alt="" loading="lazy" />
-                  : <span className="saved-combination-cover saved-combination-cover--empty">{translate('상품 사진', language)}</span>;
-              })()}
+              <SavedCombinationCover item={item} />
               <strong>{localized(item.name, item.name_en)}</strong>
             </button>
           ) : (
             <button className="food-record-card food-record-card--food" key={item.key} type="button"
               aria-label={`${item.foodName || item.foodId || translate('음식 정보', language)} ${translate('상세 결과 보기', language)}`}
               onClick={() => openFoodRecord(item)}>
-              {item.image ? <FoodImage food={{ ...item, id: item.foodId }} alt="" loading="lazy" /> : <span className="food-record-photo-empty" aria-hidden="true" />}
+              {item.foodId
+                ? <FoodImage
+                  food={{ ...item, id: item.foodId }}
+                  fallbackLabel={item.foodName || item.name || translate('음식 정보', language)}
+                  alt=""
+                  loading="lazy"
+                />
+                : <span className="food-record-photo-empty" aria-hidden="true" />}
               <strong>{item.foodName || item.foodId || translate('음식 정보', language)}</strong>
             </button>
           ))}
@@ -290,13 +317,9 @@ export default function ProfilePage() {
     </section>
   ) : null;
 
-  if (!isLoggedIn) {
-    return <div className="app-shell profile-shell" aria-live="polite">로그인 화면으로 이동하고 있어요.</div>;
-  }
-
   return (
     <div className="app-shell profile-shell">
-      <AppHeader onBack={goBackToPreviousPage} onProfileClick={() => setSidebarOpen(open => !open)} />
+      <AppHeader onBack={goBackToPreviousPage} />
 
       <main className="profile-main">
         <HanjiCard className="profile-page-sheet">
@@ -350,7 +373,7 @@ export default function ProfilePage() {
       <BottomNavigation className="profile-nav" />
 
       <FloatingScrollButton />
-      <ProfileSidebar isOpen={sidebarOpen} isLoggedIn onClose={() => setSidebarOpen(false)} onMessage={setToast} />
+      <ProfileSidebar onOpen={() => setSidebarOpen(true)} isOpen={sidebarOpen} isLoggedIn={isLoggedIn} onClose={() => setSidebarOpen(false)} onMessage={setToast} />
       {toast && <div className="toast show" role="status">{toast}</div>}
       <dialog className="food-record-management-dialog" ref={recordDialogRef}
         onCancel={event => { event.preventDefault(); closeRecordDialog(); }}
@@ -380,6 +403,8 @@ export default function ProfilePage() {
           </div>
         ) : null}
       </dialog>
+      <LoginConfirmDialog open={loginDialogOpen} onAuthenticated={() => setLoginDialogOpen(false)}
+        onCancel={() => { setLoginDialogOpen(false); goBackToPreviousPage(); }} />
     </div>
   );
 }

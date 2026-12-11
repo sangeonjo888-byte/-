@@ -1063,14 +1063,14 @@
 
 #root .app-shell:has(> .app-screen.kf-entry--login) > .app-screen.kf-entry--login {
   position: absolute !important;
-  inset: 0 auto 0 50% !important;
-  width: min(100vw, var(--app-frame-max, 430px)) !important;
+  inset: 0 !important;
+  width: 100% !important;
   max-width: var(--app-frame-max, 430px) !important;
   height: auto !important;
   flex: none !important;
   margin: 0 !important;
-  padding: 0 !important;
-  transform: translateX(-50%) !important;
+  padding: var(--app-safe-top) 0 0 !important;
+  transform: none !important;
   background: transparent !important;
 }
 
@@ -1364,6 +1364,7 @@
 
 .kf-entry--login .kf-entry__text-label {
   text-decoration: underline;
+  text-decoration-skip-ink: none;
   text-underline-offset: 4px;
 }
 
@@ -1651,56 +1652,41 @@
   }
 }
 
-/* 언어 선택은 로그인 선택 화면의 왼쪽 아래에 지구본만 보이도록 둡니다. */
+/* 건너뛰기 아래에서 현재 언어를 표시합니다. */
 #root .app-shell .kf-entry--login .kf-entry__login-language {
-  position: absolute;
+  position: relative;
   z-index: 3;
-  left: max(6px, env(safe-area-inset-left));
-  bottom: max(10px, calc(env(safe-area-inset-bottom) + 8px));
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border: 1px solid rgb(104 48 8 / 48%);
-  border-radius: 50%;
-  background: rgb(255 247 233 / 88%);
+  align-self: center;
+  margin-top: 8px;
   color: #683008;
-  cursor: pointer;
 }
 
-#root .app-shell .kf-entry--login .kf-entry__login-language svg {
-  width: 23px;
-  height: 23px;
+#root .app-shell .kf-entry--login .kf-entry__login-language > svg {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;
   pointer-events: none;
 }
 
-#root .app-shell .kf-entry--login .kf-entry__login-language-select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  z-index: 1;
-}
-
 #root .app-shell .kf-entry--login .kf-entry__login-language-trigger {
-  width: 100%;
-  height: 100%;
-  min-height: 100%;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  background: transparent !important;
+  min-height: 44px;
+  padding: 0 12px 0 38px;
+  border: 1px solid rgb(104 48 8 / 48%);
+  border-radius: 22px;
+  background: #fff7e9;
   box-shadow: none !important;
-  color: transparent !important;
-  cursor: pointer;
+  color: #683008;
 }
 
-#root .app-shell .kf-entry--login .kf-entry__login-language-trigger .app-select__value {
-  font-size: 0;
+.kf-entry__login-language-trigger .app-select__chevron {
+  transform: rotate(180deg);
 }
 
 /* 기능 사용법을 한 장씩 넘겨 보는 피크 캐러셀 */
@@ -1724,41 +1710,44 @@
   margin-bottom: 8px;
 }
 
-.kf-entry--welcome .kf-entry__guide-controls {
-  display: flex;
-  flex: 0 0 auto;
+#root .kf-entry--welcome .kf-entry__cards > .kf-entry__guide-arrow {
+  position: absolute;
+  top: calc(50% - 22px);
+  z-index: 2;
+  display: grid;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 7%;
-  color: #694a32;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.kf-entry--welcome .kf-entry__guide-controls b {
-  margin-left: 6px;
-  color: #a04a31;
-  font-variant-numeric: tabular-nums;
-}
-
-.kf-entry--welcome .kf-entry__guide-controls > div {
-  display: flex;
-  gap: 7px;
-}
-
-.kf-entry--welcome .kf-entry__guide-controls button {
-  width: 32px;
-  height: 32px;
-  border: 1px solid #b68a5c;
-  border-radius: 50%;
-  background: #fff8eb;
+  width: 44px;
+  height: 44px;
+  padding: 0 clamp(3px, calc(8vw - 23px), 14px);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   color: #663a1d;
-  font-size: 22px;
+  font-size: 26px;
   line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.kf-entry--welcome .kf-entry__guide-controls button:disabled {
-  opacity: .35;
+.kf-entry--welcome .kf-entry__guide-arrow.is-previous {
+  left: max(0px, calc((100% - 430px) / 2));
+  justify-items: start;
+}
+
+.kf-entry--welcome .kf-entry__guide-arrow.is-next {
+  right: max(0px, calc((100% - 430px) / 2));
+  justify-items: end;
+}
+
+#root .kf-entry--welcome .kf-entry__cards > .kf-entry__guide-arrow:is(:hover, :active, :focus) {
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+#root .kf-entry--welcome .kf-entry__guide-arrow:focus-visible > span {
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
 }
 
 .kf-entry--welcome .kf-entry__cards {
@@ -1995,11 +1984,6 @@
   overflow-wrap: anywhere;
 }
 
-.kf-entry--welcome.is-translated .kf-entry__guide-controls {
-  gap: 6px;
-  font-size: clamp(11px, 3.1cqw, 13px);
-}
-
 .kf-entry--welcome.is-translated .kf-entry__card strong {
   font-size: clamp(17px, 4.6cqw, 20px) !important;
   line-height: 1.3;
@@ -2026,18 +2010,59 @@
 }
 
 .kf-entry--welcome .kf-entry__guide-toggle {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   display: flex;
   flex: 0 0 auto;
   align-items: center;
+  align-self: center;
   justify-content: center;
   gap: 8px;
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
   margin: 2px 0 0;
   color: #694a32;
   font-size: clamp(12px, 3.2cqw, 14px);
   line-height: 1.35;
   text-align: center;
   cursor: pointer;
+}
+
+.kf-entry--welcome {
+  position: relative;
+}
+
+.kf-entry__guide-language-back {
+  position: absolute;
+  inset-block-start: max(2px, env(safe-area-inset-top, 0px));
+  inset-inline-start: max(-16px, calc(env(safe-area-inset-left, 0px) - 20px));
+  z-index: 2;
+}
+
+.kf-entry__guide-language-back > svg {
+  position: absolute;
+  z-index: 1;
+  inset: 11px;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #683008;
+  stroke-width: 1.7;
+  pointer-events: none;
+}
+
+#root .app-shell .kf-entry--welcome .kf-entry__guide-language-trigger {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #ad865e;
+  border-radius: 50%;
+  background: #fff7e9;
+}
+
+.kf-entry__guide-language-trigger .app-select__value {
+  display: none;
 }
 
 .kf-entry--welcome .kf-entry__guide-toggle input {
@@ -2082,7 +2107,8 @@
   justify-content: center;
   justify-content: safe center;
   overflow: visible;
-  padding: clamp(24px, 4dvh, 36px) 0;
+  --guide-block-padding: clamp(24px, 4dvh, 36px);
+  padding: calc(var(--guide-block-padding) + var(--app-safe-top)) 0 calc(var(--guide-block-padding) + var(--app-safe-bottom));
 }
 
 .kf-entry--welcome .kf-entry__welcome-body > h1,
@@ -2222,4 +2248,24 @@
 
 @media (prefers-reduced-motion: reduce) {
   .kf-entry--welcome .kf-entry__track { transition-duration: .01ms; }
+}
+
+@media (max-height: 720px) {
+  #root .app-shell:has(> .app-screen.kf-entry--login) > .app-screen.kf-entry--login {
+    inset: var(--app-safe-top) 0 var(--app-safe-bottom) !important;
+    padding: 0 !important;
+    overflow-y: auto !important;
+  }
+
+  #root .app-shell .kf-entry--login .kf-entry__login-body {
+    flex: 0 0 auto;
+  }
+
+  #root .app-shell .kf-entry--login .kf-entry__photo {
+    height: clamp(132px, 45dvh, 330px) !important;
+  }
+
+  #root .app-shell .kf-entry--login .kf-entry__controls {
+    padding-bottom: 4px;
+  }
 }

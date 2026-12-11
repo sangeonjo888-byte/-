@@ -6,7 +6,7 @@ import { SharedNavigationSlot } from '../공통/BottomNavigation.jsx';
 import PhotoStackIcon from '../공통/PhotoStackIcon.jsx';
 import CameraIcon from '../공통/CameraIcon.jsx';
 import ProfileSidebar from '../공통/ProfileSidebar.jsx';
-import LiveCameraCapture from '../공통/LiveCameraCapture.jsx';
+import DeviceCameraInput from '../공통/DeviceCameraInput.jsx';
 import AppHeader from '../공통/AppHeader.jsx';
 import CommonDesignLayout from '../공통/CommonDesignLayout.jsx';
 import { KFoodLoginScreen, KFoodFeatureGuide, MENU_TRANSLATION_GUIDE_CARD, FOOD_JOURNAL_GUIDE_STEPS } from './KFoodEntryScreens.jsx';
@@ -140,6 +140,7 @@ export default function HomePage() {
   const location = useLocation();
   const language = useLanguage();
   const photoInput = useRef(null);
+  const cameraInput = useRef(null);
   const galleryButton = useRef(null);
   const changePhotoButton = useRef(null);
   const photoSourceDialog = useRef(null);
@@ -164,7 +165,6 @@ export default function HomePage() {
   const [toast, setToast] = useState('');
   const [loginNote, setLoginNote] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [cameraOpen, setCameraOpen] = useState(false);
   const [guideAfterAccess, setGuideAfterAccess] = useState(false);
   const [guidePageEnabled, setGuidePageEnabled] = useState(
     () => localStorage.getItem(guidePreferenceKey) !== 'false'
@@ -295,10 +295,6 @@ export default function HomePage() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  function goBackFromHome() {
-    if (cameraOpen) { setCameraOpen(false); return; }
-  }
-
   function showScreen(nextScreen) {
     setScreen(nextScreen);
     setLoginNote('');
@@ -386,19 +382,10 @@ export default function HomePage() {
   }
 
   function openPhotoPicker(useCamera = false) {
-    if (!photoInput.current) return;
+    const input = (useCamera ? cameraInput : photoInput).current;
+    if (!input) return;
     photoSourceDialog.current?.close();
-    if (useCamera) {
-      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-        photoInput.current.setAttribute('capture', 'environment');
-        photoInput.current.click();
-        return;
-      }
-      setCameraOpen(true);
-      return;
-    }
-    photoInput.current.removeAttribute('capture');
-    photoInput.current.click();
+    input.click();
   }
 
   function removePhoto() {
@@ -515,7 +502,6 @@ export default function HomePage() {
       {homeIsVisible && (
         <>
           <AppHeader
-            onBack={goBackFromHome}
             showBack={false}
             showCategoryMenu={false}
             brandLabel="Dishcovery"
@@ -526,7 +512,13 @@ export default function HomePage() {
               <form className="home-finder" id="searchPanel" aria-labelledby="homeFinderTitle" onSubmit={event => { event.preventDefault(); startFoodSearch(); }}>
                 <h1 id="homeFinderTitle" className="home-search-title" translate="no"><SearchLensIcon />{translate('음식 찾기', language)}</h1>
                 <div className={'home-photo-upload' + (photoPreview ? ' has-photo' : '')} aria-busy={preparingPhoto}>
-                  <input ref={photoInput} type="file" accept={searchPhotoAccept} hidden onChange={event => { storePhoto(event.target.files?.[0]); event.target.value = ''; }} />
+                  <input ref={photoInput} type="file" accept={searchPhotoAccept} hidden onChange={event => {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    if (!file) return;
+                    storePhoto(file);
+                  }} />
+                  <DeviceCameraInput inputRef={cameraInput} onPhoto={storePhoto} />
                   {photoPreview ? <>
                     <img className="home-photo-preview" src={photoPreview} alt={translate('선택한 음식 사진', language)} />
                     <div className="home-photo-controls">
@@ -598,12 +590,6 @@ export default function HomePage() {
           onClose={() => setSidebarOpen(false)}
           onMessage={setToast}
         />}
-
-      <LiveCameraCapture
-        open={cameraOpen}
-        onClose={() => setCameraOpen(false)}
-        onCapture={storePhoto}
-      />
 
       {toast && <div className="toast show" role="status">{translate(toast, language)}</div>}
     </CommonDesignLayout>

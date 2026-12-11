@@ -13,6 +13,7 @@ export default function AppSelect({
   showChevron = true,
   placement = 'auto',
   menuWidth,
+  menuMaxHeight,
 }) {
   const id = useId();
   const rootRef = useRef(null);
@@ -27,7 +28,7 @@ export default function AppSelect({
   function measureMenu() {
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const maxHeight = Math.min(280, Math.round(window.innerHeight * 0.42));
+    const maxHeight = menuMaxHeight ?? Math.min(280, Math.round(window.innerHeight * 0.42));
     const estimatedHeight = Math.min(maxHeight, Math.max(42, options.length * 42 + 10));
     const spaceBelow = window.innerHeight - rect.bottom;
     const spaceAbove = rect.top;

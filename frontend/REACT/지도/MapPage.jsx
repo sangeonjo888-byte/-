@@ -1,4 +1,3 @@
-import CommonDesignLayout from '../공통/CommonDesignLayout.jsx';
 import FloatingScrollButton from '../공통/FloatingScrollButton.jsx';
 import ProfileSidebar from '../공통/ProfileSidebar.jsx';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -9,7 +8,8 @@ import '../../CSS/공통/PageTurnArrows.css';
 import '../../CSS/공통/hover-help.css';
 import '../../CSS/공통/login-confirm-dialog.css';
 import AppHeader from '../공통/AppHeader.jsx';
-import { SharedNavigationSlot } from '../공통/BottomNavigation.jsx';
+import CommonDesignLayout from '../공통/CommonDesignLayout.jsx';
+import BottomNavigation from '../공통/BottomNavigation.jsx';
 import LoginConfirmDialog from '../공통/LoginConfirmDialog.jsx';
 import { mountMapFeature } from '../../JS/지도/mapFeature.js';
 import { useLanguage } from '../공통/i18n/language.js';
@@ -23,12 +23,25 @@ export default function MapPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mapLoginOpen, setMapLoginOpen] = useState(false);
   const [notice, setNotice] = useState('');
+  const [mapBackEnabled, setMapBackEnabled] = useState(false);
   const mapRef = useRef(null);
   const language = useLanguage();
   const sessionVersion = useSyncExternalStore(subscribeSession, getSessionVersion);
   const sessionUserId = getSessionUserId();
   const [resolvedAccount, setResolvedAccount] = useState(null);
   const userId = sessionUserId ?? (resolvedAccount?.version === sessionVersion ? resolvedAccount.id : null);
+
+  useEffect(() => {
+    const mapElement = mapRef.current;
+    if (!mapElement) return undefined;
+    const syncSelection = () => {
+      setMapBackEnabled(Boolean(mapElement.querySelector('.map-page-view .map-panel:is(.has-selected-region, .is-zoomed)')));
+    };
+    const observer = new MutationObserver(syncSelection);
+    observer.observe(mapElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    syncSelection();
+    return () => observer.disconnect();
+  }, [userId, sessionVersion]);
 
   useEffect(() => {
     if (sessionUserId || !hasSession()) return undefined;
@@ -83,9 +96,9 @@ export default function MapPage() {
 
   return (
     <CommonDesignLayout className="app-shell is-light-menu map-app-shell">
-      <AppHeader key="map-app-header" onBack={goBack} />
+      <AppHeader key="map-app-header" onBack={goBack} showBack={mapBackEnabled} />
       <main key="map-screen" id="mapScreen" ref={mapRef} aria-live="polite" />
-      <SharedNavigationSlot />
+      <BottomNavigation key="map-bottom-navigation" />
       <FloatingScrollButton key="map-scroll-button" />
       <ProfileSidebar onOpen={() => setSidebarOpen(true)} key="map-profile-sidebar" isOpen={sidebarOpen} isLoggedIn={sessionStorage.getItem('kfoodLoggedIn') === 'true'}
         onClose={() => setSidebarOpen(false)} onMessage={setNotice} />

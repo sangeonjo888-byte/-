@@ -1,8 +1,12 @@
 /* 기능 전환 시 콘텐츠 창의 시작점, 폭, 높이를 유지합니다. */
+#root .app-shell:has(> .bottom-nav) > :is(main, .account-edit-sheet) {
+  bottom: var(--app-bottom-nav-space) !important;
+  scroll-padding-block-end: 8px;
+}
+
 #root .app-shell:is(.finder-shell, .challenge-page, .map-app-shell, .encyclopedia-page, .encyclopedia-shell, .profile-shell) > main {
   position: absolute !important;
   top: var(--app-main-header-height) !important;
-  bottom: calc(121px + env(safe-area-inset-bottom, 0px)) !important;
   left: 18px !important;
   right: 18px !important;
   width: auto !important;

@@ -38,7 +38,7 @@ function foodReviewRow(row, ownReviewId) {
 export default function FoodReviews({
   food, initialDraft = '', onDraftChange, focusComposer = false, readOnly = false,
   hideGuestComposer = false, drawerComposer = false, foodName,
-  composerOnly = false, onReviewSaved,
+  composerOnly = false, onReviewSaved, closeOnBackdrop = false,
 }) {
   const headingId = useId();
   const drawerRef = useRef(null);
@@ -258,7 +258,14 @@ export default function FoodReviews({
       <button type="button" className="food-review-composer-trigger" onClick={openReviewComposer}
         aria-haspopup="dialog">{translate(composerLabel, language)}</button>
       <dialog ref={drawerRef} className="food-review-composer-drawer" aria-labelledby={headingId}
-        onCancel={event => { if (saving) event.preventDefault(); }}>
+        onCancel={event => { if (saving) event.preventDefault(); }}
+        onClick={event => {
+          if (!closeOnBackdrop || saving) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          const outside = event.clientX < bounds.left || event.clientX > bounds.right
+            || event.clientY < bounds.top || event.clientY > bounds.bottom;
+          if (outside) event.currentTarget.close();
+        }}>
         <header className="food-review-composer-header">
           <strong>{foodName}</strong>
           <button type="button" className="food-review-composer-close" autoFocus

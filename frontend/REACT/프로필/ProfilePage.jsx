@@ -247,7 +247,12 @@ export default function ProfilePage() {
   }
 
   function goBackToPreviousPage() {
-    navigate(isLoggedIn ? '/profile' : '/?return=home', { replace: true });
+    const historyIndex = Number(window.history.state?.idx);
+    if (Number.isInteger(historyIndex) && historyIndex > 0) {
+      navigate(-1);
+    } else {
+      navigate('/?return=home', { replace: true });
+    }
   }
 
   if (!isLoggedIn) {

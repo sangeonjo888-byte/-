@@ -54,6 +54,13 @@
   justify-self: center;
 }
 
+#root .app-shell .profile-avatar.has-profile-icon {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
 #root .app-shell .profile-avatar.has-profile-icon::before,
 #root .app-shell .profile-avatar.has-profile-icon::after {
   display: none;
@@ -61,10 +68,11 @@
 }
 
 #root .app-shell .profile-avatar.has-profile-icon > .profile-icon-glyph {
-  position: absolute;
-  inset: 3px;
-  width: calc(100% - 6px);
-  height: calc(100% - 6px);
+  position: static;
+  display: block;
+  width: 64%;
+  height: 64%;
+  flex: none;
 }
 
 #root .app-shell .profile-avatar.has-profile-icon.profile-avatar--wood { color: #754726; }
@@ -200,6 +208,7 @@
 /* Anchor the reference drawer to the shared frame without changing the header. */
 #root .app-shell > .account-drawer--reference {
   position: absolute;
+  z-index: 1001;
   inset: 0 0 0 auto;
   display: flex;
   min-height: 0;
@@ -220,6 +229,7 @@
 
 #root .app-shell > .account-drawer-backdrop {
   position: absolute;
+  z-index: 1000;
   inset: 0;
   width: 100%;
   height: 100%;

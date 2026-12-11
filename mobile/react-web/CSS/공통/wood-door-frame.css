@@ -3,13 +3,13 @@
   background-size:
     100% 100%,
     100% var(--app-main-header-height),
-    100% var(--home-welcome-height),
+    100% calc(var(--home-welcome-height) + 12px),
     100% calc(100% - var(--app-main-header-height) - var(--home-welcome-height) - var(--home-maru-height)),
     100% var(--home-maru-height);
   background-position:
     center top,
     center top,
-    center var(--app-main-header-height),
+    center calc(var(--app-main-header-height) - 12px),
     center calc(var(--app-main-header-height) + var(--home-welcome-height)),
     center bottom;
 }
@@ -34,6 +34,7 @@
   background-size: 15px 100%, 15px 100%, 18px 18px, 18px 18px, 18px 18px, 18px 18px;
   background-position: left center, right center, left top, right top, left bottom, right bottom;
   background-repeat: no-repeat;
-  filter: drop-shadow(0 1px 2px #160a06a6);
+  opacity: .64;
+  filter: saturate(.68);
   pointer-events: none;
 }

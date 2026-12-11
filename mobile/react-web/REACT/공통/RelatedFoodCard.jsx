@@ -1,7 +1,9 @@
+import FoodImage from './FoodImage.jsx';
+
 export default function RelatedFoodCard({ food, onClick, keepKoreanName = false, descriptionContent }) {
   const contents = (
     <>
-      <img src={food.image} alt="" />
+      <FoodImage food={food} alt="" loading="lazy" />
       <div>
         <strong translate={keepKoreanName ? 'no' : undefined}>{food.name}</strong>
         {descriptionContent || <p>{food.description}</p>}

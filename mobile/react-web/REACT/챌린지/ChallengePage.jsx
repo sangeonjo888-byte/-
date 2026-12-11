@@ -1,17 +1,19 @@
-import { api, asFood, foodPhotoUrl, hasSession, imageUrl } from '../../JS/공통/backendApi.js';
+import { api, asFood, foodPhotoFallback, hasSession, imageUrl, loadFoodPhotoIndex, mergeFoodPhotos } from '../../JS/공통/backendApi.js';
+import PhotoCredit from '../공통/PhotoCredit.jsx';
 import { useLanguage, translate } from '../공통/i18n/language.js';
 import { useDialogFocus } from '../../JS/공통/useDialogFocus.js';
 import ProfileSidebar from '../공통/ProfileSidebar.jsx';
 import AppSelect from '../공통/AppSelect.jsx';
 import { HanjiCard, HanjiButton } from '../공통/HanjiControls.jsx';
-import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import '../../CSS/챌린지/challenge.css';
 import '../../CSS/공통/hover-help.css';
 import AppHeader from '../공통/AppHeader.jsx';
 import FloatingScrollButton from '../공통/FloatingScrollButton.jsx';
 import BottomNavigation from '../공통/BottomNavigation.jsx';
 import PhotoStackIcon from '../공통/PhotoStackIcon.jsx';
+import LoginConfirmDialog from '../공통/LoginConfirmDialog.jsx';
 
 const cameraIcon = <svg key="challenge-camera-icon" className="challenge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path key="camera-body" d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle key="camera-lens" cx="12" cy="13" r="4"/></svg>;
 const uploadIcon = <svg key="challenge-upload-icon" className="challenge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect key="upload-frame" x="4" y="4" width="16" height="16" rx="2"/><circle key="upload-sun" cx="9" cy="9" r="1"/><path key="upload-mountain" d="m20 15-5-5L5 20"/></svg>;
@@ -45,25 +47,57 @@ function DifficultySelector({ difficulty, onChange, t }) {
   );
 }
 
-function ChallengeImage({ src, alt, className = '', t = translate }) {
-  const image = imageUrl(src);
-  const [failedSrc, setFailedSrc] = useState(null);
-  if (!image || image === failedSrc) {
-    return <div className={`${className} challenge-empty-image`} role="status">{t('참고 사진을 불러오는 중이에요.')}</div>;
+function ChallengeImage({ src, fallbackSrc = '', fallbackSources = [], fallbackLabel = '', alt, className = '', t = translate }) {
+  const sources = [...new Set([
+    src,
+    ...(Array.isArray(fallbackSources) ? fallbackSources : [fallbackSources]),
+    fallbackSrc
+  ].map(imageUrl).filter(Boolean))];
+  const sourceKey = sources.join('\n');
+  const [sourceIndex, setSourceIndex] = useState(0);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setSourceIndex(0);
+    setFailed(false);
+  }, [sourceKey]);
+
+  const image = sources[sourceIndex];
+  if (!image || failed) {
+    return <div className={`${className} challenge-empty-image`} role="status">{fallbackLabel ? t(fallbackLabel) : t('참고 사진을 불러오는 중이에요.')}</div>;
   }
 
-  return <img className={className} src={image} alt={t(alt)} onError={() => setFailedSrc(image)} />;
+  return <img className={className} src={image} alt={t(alt)} onError={() => {
+    if (sourceIndex + 1 < sources.length) setSourceIndex(index => index + 1);
+    else setFailed(true);
+  }} />;
+}
+
+function ChallengeRecordPhoto({ src, label, t }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
+  return failed
+    ? <div className="challenge-personal-record-photo challenge-personal-record-photo-fallback" role="img" aria-label={t(label)}>{t(label)}</div>
+    : <img className="challenge-personal-record-photo" src={src} alt={`${t(label)} ${t('기록 사진')}`} onError={() => setFailed(true)} />;
 }
 
 export default function ChallengePage() {
+  const location = useLocation();
   const navigate = useNavigate();
   const language = useLanguage();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [loginDialogOpen, setLoginDialogOpen] = useState(false);
+  const [rankingLoginRequested, setRankingLoginRequested] = useState(false);
+  const [analysisLoginOpen, setAnalysisLoginOpen] = useState(false);
   const [params, setParams] = useSearchParams();
   const difficulty = difficulties.includes(params.get('difficulty')) ? params.get('difficulty') : 'beginner';
   const isCapture = params.get('view') === 'capture';
+  const isRecordsPage = location.pathname === '/challenge/records';
+  const authenticated = hasSession();
+  const shellRef = useRef(null);
+  const scrollByStep = useRef({});
   const inputRef = useRef(null);
   const videoRef = useRef(null);
+  const [photoStep, setPhotoStep] = useState('capture');
   const [photo, setPhoto] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [cameraOpen, setCameraOpen] = useState(false);
@@ -89,27 +123,67 @@ export default function ChallengePage() {
     if (recordActionId === null) setPendingRecordDelete(null);
   });
   const mission = missions.find(item => item.difficulty === difficulty);
-  const reference = foodPhotoUrl(mission?.reference);
-  const signedIn = hasSession();
+  const reference = imageUrl(mission?.reference);
+  const referenceFallbackLabel = mission?.food?.name_ko || mission?.food?.name_en || mission?.nameKo || mission?.name || '';
   const rankingSeasons = Array.isArray(ranking?.available_seasons) && ranking.available_seasons.length
     ? ranking.available_seasons
     : ranking?.season ? [ranking.season] : [];
   const rankingEntries = Array.isArray(ranking?.entries) ? ranking.entries : [];
   const [notice, setNotice] = useState('');
-  const showReview = isCapture && Boolean(previewUrl);
-  const showResult = showReview && Boolean(score);
+  const showReview = isCapture && Boolean(previewUrl) && photoStep !== 'capture';
+  const showResult = showReview && photoStep === 'result' && Boolean(score);
+  const step = isRecordsPage ? 'records' : showResult ? 'result'
+    : showReview ? (analyzing ? 'analysis' : 'review') : isCapture ? 'capture' : 'overview';
   const t = value => translate(value, language);
 
-  // 촬영 화면을 나가거나 난이도가 바뀌면 이전 도전 상태를 폐기합니다.
+  function rememberScroll() {
+    const shell = shellRef.current;
+    scrollByStep.current[step] = {
+      main: shell?.querySelector(':scope > main')?.scrollTop || 0,
+      shell: shell?.scrollTop || 0,
+      page: document.scrollingElement?.scrollTop || 0
+    };
+  }
+
+  useLayoutEffect(() => {
+    const shell = shellRef.current;
+    const position = scrollByStep.current[step];
+    shell?.querySelector(':scope > main')?.scrollTo({ top: position?.main || 0, behavior: 'instant' });
+    shell?.scrollTo({ top: position?.shell || 0, behavior: 'instant' });
+    document.scrollingElement?.scrollTo({ top: position?.page || 0, behavior: 'instant' });
+  }, [step]);
+
   useEffect(() => {
-    analysisRequest.current?.abort();
-    analysisRequest.current = null;
+    if (isRecordsPage && !hasSession()) setLoginDialogOpen(true);
+  }, [isRecordsPage]);
+
+  function finishChallengeRecordsLogin() {
+    setLoginDialogOpen(false);
+    if (rankingLoginRequested) {
+      setRankingLoginRequested(false);
+      return;
+    }
+    if (!isRecordsPage) navigate('/challenge/records');
+  }
+
+  function cancelChallengeRecordsLogin() {
+    setLoginDialogOpen(false);
+    if (isRecordsPage) navigate('/challenge', { replace: true });
+  }
+
+  // 같은 난이도에서는 이전 단계로 돌아가도 등록 사진과 스크롤을 유지합니다.
+  useEffect(() => {
+    scrollByStep.current = {};
+    setPhotoStep('capture');
     setScore(null);
     setPhoto(null);
-    setPreviewUrl('');
+    setNotice('');
+  }, [difficulty]);
+
+  useEffect(() => {
     setAnalyzing(false);
     setCameraOpen(false);
-    setNotice('');
+    closeAnalysisLogin();
     return () => {
       analysisRequest.current?.abort();
       analysisRequest.current = null;
@@ -117,12 +191,19 @@ export default function ChallengePage() {
   }, [isCapture, difficulty]);
 
   function selectPhoto(nextPhoto) {
+    rememberScroll();
     analysisRequest.current?.abort();
     analysisRequest.current = null;
     setScore(null);
     setAnalyzing(false);
     setNotice('');
     setPhoto(nextPhoto);
+    setPhotoStep('review');
+  }
+
+  function moveToPhotoStep(nextStep) {
+    rememberScroll();
+    setPhotoStep(nextStep);
   }
 
   useEffect(() => {
@@ -153,33 +234,47 @@ export default function ChallengePage() {
 
   useEffect(() => {
     let active = true;
-    Promise.allSettled(difficulties.map(level => api('/challenges/today?difficulty=' + level))).then(results => {
+    if (isRecordsPage) {
+      setMissions([]);
+      return () => { active = false; };
+    }
+    Promise.all([
+      Promise.allSettled(difficulties.map(level => api('/challenges/today?difficulty=' + level))),
+      loadFoodPhotoIndex()
+    ]).then(([results, photoIndex]) => {
       if (!active) return;
-      setMissions(results.flatMap((item, index) => item.status === 'fulfilled' ? [{
-        ...item.value,
-        difficulty: difficulties[index],
-        name: asFood(item.value.food).name
-      }] : []));
+      setMissions(results.flatMap((item, index) => {
+        if (item.status !== 'fulfilled') return [];
+        const mission = item.value;
+        const foodId = Number(mission.food?.food_id);
+        const catalogPhotos = photoIndex.get(foodId) || [];
+        return [{
+          ...mission,
+          food: { ...mission.food, photos: mergeFoodPhotos(catalogPhotos, mission.food?.photos) },
+          difficulty: difficulties[index],
+          name: asFood(mission.food).name
+        }];
+      }));
       const current = results[difficulties.indexOf(difficulty)];
       if (current.status === 'rejected') setNotice(current.reason.message);
     });
     return () => { active = false; };
-  }, [difficulty, language]);
+  }, [difficulty, isRecordsPage, language]);
 
   useEffect(() => {
     setRanking(null);
-    if (isCapture || !signedIn) return;
+    if (isCapture || isRecordsPage || !hasSession()) return;
     let active = true;
     const query = new URLSearchParams({ difficulty });
     if (season) query.set('season', season);
     api('/rankings?' + query, { auth: true }).then(data => { if (active) setRanking(data); })
       .catch(error => { if (active) setNotice(error.message); });
     return () => { active = false; };
-  }, [difficulty, isCapture, season, signedIn]);
+  }, [difficulty, isCapture, isRecordsPage, season, rankingLoginRequested]);
 
   useEffect(() => {
     let active = true;
-    if (isCapture || !hasSession()) {
+    if (isCapture || !isRecordsPage || !hasSession()) {
       setPersonalLoading(false);
       setPersonalStats(null);
       setPersonalRecords([]);
@@ -199,7 +294,7 @@ export default function ChallengePage() {
       else setPersonalError(recordsResult.reason.message || t('챌린지 기록을 불러오지 못했어요.'));
     }).finally(() => { if (active) setPersonalLoading(false); });
     return () => { active = false; };
-  }, [isCapture]);
+  }, [isCapture, isRecordsPage, authenticated]);
 
   useEffect(() => () => {
     Object.values(recordPhotoUrlsRef.current).forEach(URL.revokeObjectURL);
@@ -262,12 +357,26 @@ export default function ChallengePage() {
     } finally { setRecordActionId(null); }
   }
 
+  function openAnalysisLogin() {
+    setAnalysisLoginOpen(true);
+  }
+
+  function closeAnalysisLogin() {
+    setAnalysisLoginOpen(false);
+  }
+
+  function finishAnalysisLogin() {
+    closeAnalysisLogin();
+    analyze();
+  }
+
   async function analyze() {
     if (!mission || !photo || analyzing) return;
     if (!hasSession()) {
-      setNotice(t('챌린지 분석은 로그인 후 이용할 수 있어요.'));
+      openAnalysisLogin();
       return;
     }
+    rememberScroll();
     const body = new FormData();
     body.append('image_file', photo, photo.name || 'challenge.jpg');
     body.append('mission_id', mission.mission_id);
@@ -278,10 +387,15 @@ export default function ChallengePage() {
     setNotice('');
     setAnalyzing(true);
     try {
-      const result = await api('/challenge-records', { method: 'POST', auth: true, body, signal: request.signal });
-      if (analysisRequest.current === request && !request.signal.aborted) setScore(result);
+      const result = await api('/challenge-records', { method: 'POST', body, auth: true, signal: request.signal });
+      if (analysisRequest.current === request && !request.signal.aborted) {
+        setScore(result);
+        setPhotoStep('result');
+      }
     } catch (error) {
-      if (analysisRequest.current === request && !request.signal.aborted) setNotice(error.message);
+      if (analysisRequest.current === request && !request.signal.aborted) {
+        setNotice(error.message);
+      }
     } finally {
       if (analysisRequest.current === request) {
         analysisRequest.current = null;
@@ -310,26 +424,77 @@ export default function ChallengePage() {
   function handleBack() {
     if (cameraOpen) { setCameraOpen(false); return; }
     if (analyzing) return;
-    if (showReview) { selectPhoto(null); return; }
-    if (isCapture) { navigate('/challenge'); return; }
-    navigate('/?return=home');
+    if (showResult) { moveToPhotoStep('review'); return; }
+    if (showReview) { moveToPhotoStep('capture'); return; }
+    if (isCapture) rememberScroll();
+    if (location.key !== 'default' && Number(window.history.state?.idx) > 0) {
+      navigate(-1);
+      return;
+    }
+    if (isCapture || isRecordsPage) {
+      navigate('/challenge?difficulty=' + difficulty, { replace: true });
+    }
   }
 
-  return <div className="app-shell challenge-page">
-    <AppHeader key="challenge-header" onBack={handleBack} onProfileClick={() => setSidebarOpen(open => !open)} />
+  function renderPersonalHistory() {
+    if (!hasSession()) return <div className="challenge-records-content" aria-hidden="true" />;
+
+    return <div className="challenge-records-content">
+      {personalError && <p className="challenge-personal-error" role="alert">{t(personalError)}</p>}
+      {personalLoading ? <p role="status">{t('챌린지 통계와 기록을 불러오는 중이에요.')}</p> : <>
+        {personalStats && <dl className="challenge-personal-stats">
+          <div><dt>{t('누적 경험치')}</dt><dd>{new Intl.NumberFormat(language).format(personalStats.total_exp || 0)} XP</dd></div>
+          <div><dt>{t('현재 등급')}</dt><dd>{t(personalStats.grade || '새싹')}</dd></div>
+          <div><dt>{t('연속 참여일')}</dt><dd>{new Intl.NumberFormat(language).format(personalStats.streak || 0)}{t('일')}</dd></div>
+          <div><dt>{t('다음 등급까지 남은 경험치')}</dt><dd>{personalStats.next_grade_exp > 0 ? `${new Intl.NumberFormat(language).format(personalStats.next_grade_exp)} XP` : t('최고 등급')}</dd></div>
+        </dl>}
+        <h2>{t('도전 기록')}</h2>
+        {personalRecords.length === 0 ? <p className="challenge-personal-empty">{t('저장된 챌린지 기록이 아직 없어요.')}</p> : <ol className="challenge-personal-records">
+          {personalRecords.map(record => {
+            const recordId = record.record_id;
+            const foodName = language === 'en' ? (record.food_name_en || record.food_name_ko) : record.food_name_ko;
+            return <li key={recordId}>
+              <article className="challenge-personal-record">
+                <div className="challenge-personal-record-heading"><strong>{t(foodName || '음식 챌린지')}</strong><span>{t(difficultyLabels[record.difficulty] || record.difficulty)}</span></div>
+                <p>{record.mission_date} · {t('유사도')} {new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(record.total_score || 0)} · {t('획득 경험치')} {new Intl.NumberFormat(language).format(record.exp || 0)} XP</p>
+                <div className="challenge-personal-record-actions">
+                  {record.photo_url && <>
+                    <button type="button" disabled={recordActionId === recordId} onClick={() => showRecordPhoto(record)}>{recordActionId === recordId ? t('처리 중…') : t(visibleRecordPhotos[recordId] ? '사진 숨기기' : '기록 사진 보기')}</button>
+                    <button type="button" disabled={recordActionId === recordId} onClick={() => setPendingRecordDelete({ type: 'photo', record })}>{t('사진 삭제')}</button>
+                  </>}
+                  <button type="button" disabled={recordActionId === recordId} onClick={() => setPendingRecordDelete({ type: 'record', record })}>{t('기록 삭제')}</button>
+                </div>
+                {record.photo_url && visibleRecordPhotos[recordId] && recordPhotoUrls[recordId] && <ChallengeRecordPhoto src={recordPhotoUrls[recordId]} label={foodName || '음식 챌린지'} t={t} />}
+                {!record.photo_url && <span className="challenge-personal-no-photo">{t('기록 사진이 없습니다.')}</span>}
+              </article>
+            </li>;
+          })}
+        </ol>}
+      </>}
+    </div>;
+  }
+
+  return <div ref={shellRef} className="app-shell challenge-page">
+    <AppHeader key="challenge-header" onBack={handleBack} showBack={isCapture || isRecordsPage} />
     <input key="challenge-photo-input" ref={inputRef} type="file" accept="image/*" hidden onChange={event => { const file = event.target.files?.[0]; if (file) { selectPhoto(file); setCameraOpen(false); } event.target.value = ''; }} />
-    {showResult ? <main key="challenge-result" className="challenge-photo-review challenge-result"><div className="challenge-review-sheet">
+    {isRecordsPage ? <main key="challenge-records" className="challenge-empty challenge-records-page"><div className="challenge-overview-sheet challenge-records-sheet">
+      <header className="challenge-intro"><h1>{t('내 챌린지 기록과 통계')}</h1></header>
+      {renderPersonalHistory()}
+    </div></main> : showResult ? <main key="challenge-result" className="challenge-photo-review challenge-result"><div className="challenge-review-sheet">
       <small>{t('음식 사진 챌린지')} · {t('결과')}</small><header className="challenge-result-heading"><span aria-hidden="true"/><h1>{t('챌린지 결과')}</h1></header>
       <section className="challenge-analysis-progress"><h2>{t('사진 유사도 점수')}</h2><strong>{score.total_score}</strong><div className="challenge-analysis-track"><span style={{ width: score.total_score + '%' }} /></div></section>
-      <h2>{t('사진 비교 결과')}</h2><div className="challenge-photo-comparison"><figure><ChallengeImage src={reference} alt="앱 제시 사진" t={t}/><figcaption>{t('앱 제시 사진')}</figcaption></figure><figure><ChallengeImage src={previewUrl} alt="내 촬영 사진" t={t}/><figcaption>{t('내 촬영 사진')}</figcaption></figure></div>
-      <section className="challenge-review"><h3>{t('AI 분석 피드백')}</h3><ul>{Object.entries(score.subscores).map(([name, value]) => <li key={name}>{t(name)} · {value}</li>)}</ul></section>{score.record_id && <section className="challenge-review challenge-result-points"><h3>{t('이번 챌린지 획득 포인트')}</h3><strong>{score.exp}</strong><p>{t(score.stats?.grade || '')}</p></section>}
+      <h2>{t('사진 비교 결과')}</h2><div className="challenge-photo-comparison"><figure><ChallengeImage src={reference} fallbackLabel={referenceFallbackLabel} alt="앱 제시 사진" t={t}/><figcaption>{t('앱 제시 사진')}</figcaption><PhotoCredit photo={mission?.reference} /></figure><figure><ChallengeImage src={previewUrl} alt="내 촬영 사진" t={t}/><figcaption>{t('내 촬영 사진')}</figcaption></figure></div>
+      <section className="challenge-review"><h3>{t('AI 분석 피드백')}</h3><ul>{Object.entries(score.subscores).map(([name, value]) => <li key={name}>{t(name)} · {value}</li>)}</ul></section>{score.record_id ? <section className="challenge-review challenge-result-points"><h3>{t('이번 챌린지 획득 포인트')}</h3><strong>{score.exp}</strong><p>{t(score.stats?.grade || '')}</p></section> : <p className="challenge-guest-result-note">{t('이번 분석은 기록에 저장되지 않았습니다.')}</p>}
     </div></main> : showReview && analyzing ? <main key="challenge-analysis" className="challenge-photo-review challenge-analysis"><div className="challenge-review-sheet">
-      <small>{t('음식 사진 챌린지')} · {t('3단계')}</small><h1>{t('AI 사진 분석 중')}</h1><p>{t('두 사진을 비교하는 단계예요.')}</p><div className="challenge-photo-comparison"><figure><ChallengeImage src={reference} alt="앱 제시 사진" t={t}/><figcaption>{t('앱 제시 사진')}</figcaption></figure><figure><ChallengeImage src={previewUrl} alt="내 촬영 사진" t={t}/><figcaption>{t('내 촬영 사진')}</figcaption></figure></div>
+      <small>{t('음식 사진 챌린지')} · {t('3단계')}</small><h1>{t('AI 사진 분석 중')}</h1><p>{t('두 사진을 비교하는 단계예요.')}</p><div className="challenge-photo-comparison"><figure><ChallengeImage src={reference} fallbackLabel={referenceFallbackLabel} alt="앱 제시 사진" t={t}/><figcaption>{t('앱 제시 사진')}</figcaption><PhotoCredit photo={mission?.reference} /></figure><figure><ChallengeImage src={previewUrl} alt="내 촬영 사진" t={t}/><figcaption>{t('내 촬영 사진')}</figcaption></figure></div>
       <section className="challenge-analysis-progress"><div className="challenge-analysis-ring">{cameraIcon}<small>{t('AI 분석')}</small></div><h2>{t('사진을 비교하고 있어요')}</h2><p>{t('음식의 모양 · 색상 · 배치 · 촬영 구도')}</p><div className="challenge-analysis-track" role="progressbar" aria-label={t('사진 비교 중')} /></section>
       <section className="challenge-review"><h3>{t('AI가 확인하는 항목')}</h3><ul><li>{t('음식의 전체적인 형태')}</li><li>{t('재료와 색상의 배치')}</li><li>{t('사진의 촬영 방향과 구도')}</li><li>{t('참고 사진과의 전체적인 유사도')}</li></ul></section>
     </div></main> : showReview ? <main key="challenge-review" className="challenge-photo-review"><div className="challenge-review-sheet">
-      <small>{t('음식 사진 챌린지')} · {t('2단계')}</small><h1>{t('촬영한 사진을 확인해 주세요')}</h1><p>{t('사진이 괜찮다면 AI 유사도 분석을 시작할 수 있어요.')}</p><h2>{t('내가 촬영한 사진')}</h2><figure className="challenge-selected-photo"><img src={previewUrl} alt={t('내가 촬영하거나 업로드한 음식 사진')}/><figcaption><span>{t('촬영 사진 미리보기')}</span><span>{t('사진 등록 완료')}</span></figcaption></figure>
-      <button className="challenge-reupload" type="button" onClick={() => inputRef.current?.click()}>{t('다시 업로드하기')}</button><h2>{t('참고 사진과 비교하기')}</h2><div className="challenge-photo-comparison"><figure><ChallengeImage src={reference} alt="앱 제시 사진" t={t}/><figcaption>{t('앱 제시 사진')}</figcaption></figure><figure><ChallengeImage src={previewUrl} alt="내 촬영 사진" t={t}/><figcaption>{t('내 촬영 사진')}</figcaption></figure></div><section className="challenge-review"><h3>ⓘ {t('분석 전 확인')}</h3><p>{t('음식이 잘 보이고 흔들리지 않은 사진인지 확인해 주세요.')}</p></section><button className="challenge-analyze" type="button" disabled={!mission} onClick={analyze}>{t('분석하기')}</button>
+      <small>{t('음식 사진 챌린지')} · {t('2단계')}</small><h1>{t('촬영한 사진을 확인해 주세요')}</h1><p>{t('사진이 괜찮다면 AI 유사도 분석을 시작할 수 있어요.')}</p><h2>{t('내가 촬영한 사진')}</h2><figure className="challenge-selected-photo"><img src={previewUrl} alt={t('내가 촬영하거나 업로드한 음식 사진')}/></figure>
+      <div className="challenge-review-photo-actions"><HanjiButton type="button" onClick={() => openPhotoPicker()}>{uploadIcon} {t('갤러리')}</HanjiButton><HanjiButton variant="red" type="button" onClick={() => setCameraOpen(true)}>{cameraIcon} {t('촬영')}</HanjiButton></div><h2>{t('참고 사진과 비교하기')}</h2><div className="challenge-photo-comparison"><figure><ChallengeImage src={reference} fallbackLabel={referenceFallbackLabel} alt="앱 제시 사진" t={t}/><figcaption>{t('앱 제시 사진')}</figcaption><PhotoCredit photo={mission?.reference} /></figure><figure><ChallengeImage src={previewUrl} alt="내 촬영 사진" t={t}/><figcaption>{t('내 촬영 사진')}</figcaption></figure></div><section className="challenge-review"><h3>ⓘ {t('분석 전 확인')}</h3><p>{t('음식이 잘 보이고 흔들리지 않은 사진인지 확인해 주세요.')}</p></section>
+      {score
+        ? <button className="challenge-analyze" type="button" onClick={() => moveToPhotoStep('result')}>{t('챌린지 결과')}</button>
+        : <button className="challenge-analyze" type="button" disabled={!mission} onClick={analyze}>{t('분석하기')}</button>}
     </div></main> : isCapture ? <main key="capture" className="challenge-capture">
       <HanjiCard className="challenge-capture-panel" aria-labelledby="challengeCaptureTitle">
         <header className="challenge-intro section-heading finder-page-heading">
@@ -337,15 +502,16 @@ export default function ChallengePage() {
           <div><h1 id="challengeCaptureTitle">{t('음식 사진 챌린지')}</h1><p>{t('제시된 사진과 비슷하게 촬영해 보세요.')}</p></div>
         </header>
         <div className="field-label challenge-step"><span>01</span> {t('앱이 제시한 사진')}</div>
-        <div className="challenge-reference-panel"><ChallengeImage src={reference} className="challenge-reference" alt="앱 제시 사진" t={t}/></div>
+        <div className="challenge-reference-panel"><ChallengeImage src={reference} fallbackLabel={referenceFallbackLabel} className="challenge-reference" alt="앱 제시 사진" t={t}/><PhotoCredit photo={mission?.reference} /></div>
         <div className="field-label challenge-step"><span>02</span> {t('나의 음식 사진 촬영')}</div>
         <section className="challenge-camera" aria-label={t('나의 음식 사진')}><div className={'challenge-preview finder-upload' + (previewUrl ? ' has-image' : '')}>{previewUrl ? <img src={previewUrl} alt={t('내가 선택한 음식 사진')}/> : <span className="upload-symbol finder-upload-icon"><PhotoStackIcon/><b>＋</b></span>}</div><div className="challenge-camera-actions"><HanjiButton type="button" onClick={() => openPhotoPicker()}>{uploadIcon} {t('갤러리')}</HanjiButton><HanjiButton variant="red" type="button" onClick={() => setCameraOpen(true)}>{cameraIcon} {t('촬영')}</HanjiButton></div></section>
+        {previewUrl && <button className="challenge-analyze" type="button" onClick={() => moveToPhotoStep('review')}>{t('촬영 사진 미리보기')}</button>}
         <section className="challenge-guide"><h2>{t('촬영 TIP')}</h2><ul className="challenge-tips"><li><div><h3>{t('음식 전체 담기')}</h3><p>{t('음식이 사진 안에 잘 보이도록 촬영해 주세요.')}</p></div></li><li><div><h3>{t('비슷한 구도 맞추기')}</h3><p>{t('앱이 제시한 사진의 촬영 방향과 배치를 참고해 주세요.')}</p></div></li><li><div><h3>{t('실제 음식 촬영하기')}</h3><p>{t('인터넷 이미지가 아닌 실제 음식 사진을 사용해 주세요.')}</p></div></li></ul><section className="challenge-review"><h3>{t('사진 제출 전 확인')}</h3><p>{t('사진이 흔들리거나 너무 어둡지 않은지 확인해 주세요.')}</p></section><p className="challenge-guide-status" role="status">{photo ? t('촬영하거나 업로드한 사진을 확인해 주세요.') : t('사진을 먼저 촬영해 주세요')}</p></section>
       </HanjiCard>
     </main> : <main key="overview" className="challenge-empty">
       <div className="challenge-overview-sheet">
         <header key="challenge-intro" className="challenge-intro">
-          <div className="heading-help-row"><h1 key="challenge-title">{t('음식 챌린지')}</h1><button key="challenge-help-trigger" className="heading-help-trigger" type="button" aria-label={t('음식 챌린지 설명')} aria-describedby="challengeIntroHelp">?</button><span key="challenge-help-copy" className="heading-help-tooltip" id="challengeIntroHelp" role="tooltip">{t('오늘의 음식 사진을 확인한 뒤 비슷한 구도로 촬영해 도전해 보세요. 제출한 사진의 유사도를 평가합니다.')}</span></div>
+          <div className="heading-help-row"><h1 key="challenge-title">{t('음식 챌린지')}</h1><button key="challenge-help-trigger" className="heading-help-trigger" type="button" aria-label={t('음식 챌린지 설명')} aria-describedby="challengeIntroHelp">?</button><span key="challenge-help-copy" className="heading-help-tooltip" id="challengeIntroHelp" role="tooltip">{t('오늘의 음식 사진을 확인한 뒤 비슷한 구도로 촬영해 도전해 보세요.\n제출한 사진의 유사도를 평가합니다.')}</span></div>
         </header>
 
         <HanjiCard key="today-challenge-card" className="challenge-card-main" aria-label={t('오늘의 미션')}>
@@ -353,66 +519,38 @@ export default function ChallengePage() {
             key="today-difficulty-selector"
             difficulty={difficulty}
             t={t}
-            onChange={level => { setSeason(''); setParams({ difficulty: level }); }}
+            onChange={level => {
+              if (level === difficulty) return;
+              setSeason('');
+              setParams({ difficulty: level });
+            }}
           />
           <div key="today-mission-label" className="challenge-today-heading">
             <span>{t('오늘의 미션')}</span>
           </div>
-          {reference && <ChallengeImage key="today-reference-image" src={reference} alt={mission.name} t={t} className="challenge-reference challenge-overview-reference" />}
-          <p key="today-challenge-copy">{mission ? <>{t(mission.nameKo || mission.name)} · {t(mission.guide).split(/(?<=[.!?。！？])\s*/u).map((sentence, index) => <span key={`today-guide-sentence-${index}`}>{index > 0 && <br />}{sentence}</span>)}</> : t('오늘의 챌린지를 불러오는 중입니다.')}</p>
+          <div key="today-reference-frame" className="challenge-overview-reference-frame">
+            <ChallengeImage key="today-reference-image" src={reference} fallbackLabel={referenceFallbackLabel} alt={mission?.name || '앱 제시 사진'} t={t} className="challenge-reference challenge-overview-reference" />
+            <PhotoCredit photo={mission?.reference} />
+          </div>
+          <p key="today-challenge-copy" className="challenge-overview-mission-copy">{mission ? <>{t(mission.nameKo || mission.name)} · {t(mission.guide).split(/(?<=[.!?。！？])\s*/u).map((sentence, index) => <span key={`today-guide-sentence-${index}`}>{index > 0 && <br />}{sentence}</span>)}</> : t('오늘의 챌린지를 불러오는 중입니다.')}</p>
           <div key="today-challenge-score-row" className="challenge-row"><small key="similarity-score">{t('사진 유사도 평가')}</small><small key="completion-points">{t('완료 시 점수 획득')}</small></div>
-          <div className="challenge-start-row"><Link key="today-challenge-start" className="challenge-start" to={"/challenge?view=capture&difficulty=" + difficulty}><span key="challenge-start-label">{t('도전하기')}</span></Link></div>
+          <div className="challenge-start-row"><Link key="today-challenge-start" className="challenge-start-link" to={"/challenge?view=capture&difficulty=" + difficulty} onClick={rememberScroll}><span key="challenge-start-label">{t('도전하기')}</span></Link></div>
         </HanjiCard>
 
-        <details key="personal-challenge-history" className="challenge-personal-history">
-          <summary>{t('내 챌린지 기록과 통계')}</summary>
-          {!hasSession() ? <div className="challenge-personal-history-body">
-            <p>{t('챌린지 기록과 통계는 로그인 후 확인할 수 있어요.')}</p>
-            <HanjiButton variant="red" type="button" onClick={() => navigate('/?screen=login', { state: { returnTo: '/challenge' } })}>{t('로그인 후 기록 보기')}</HanjiButton>
-          </div> : <div className="challenge-personal-history-body">
-            {personalError && <p className="challenge-personal-error" role="alert">{t(personalError)}</p>}
-            {personalLoading ? <p role="status">{t('챌린지 통계와 기록을 불러오는 중이에요.')}</p> : <>
-              {personalStats && <dl className="challenge-personal-stats">
-                <div><dt>{t('누적 경험치')}</dt><dd>{new Intl.NumberFormat(language).format(personalStats.total_exp || 0)} XP</dd></div>
-                <div><dt>{t('현재 등급')}</dt><dd>{t(personalStats.grade || '새싹')}</dd></div>
-                <div><dt>{t('연속 참여일')}</dt><dd>{new Intl.NumberFormat(language).format(personalStats.streak || 0)}{t('일')}</dd></div>
-                <div><dt>{t('다음 등급까지 남은 경험치')}</dt><dd>{personalStats.next_grade_exp > 0 ? `${new Intl.NumberFormat(language).format(personalStats.next_grade_exp)} XP` : t('최고 등급')}</dd></div>
-              </dl>}
-              <h3>{t('도전 기록')}</h3>
-              {personalRecords.length === 0 ? <p className="challenge-personal-empty">{t('저장된 챌린지 기록이 아직 없어요.')}</p> : <ol className="challenge-personal-records">
-                {personalRecords.map(record => {
-                  const recordId = record.record_id;
-                  const foodName = language === 'en' ? (record.food_name_en || record.food_name_ko) : record.food_name_ko;
-                  return <li key={recordId}>
-                    <article className="challenge-personal-record">
-                      <div className="challenge-personal-record-heading"><strong>{t(foodName || '음식 챌린지')}</strong><span>{t(difficultyLabels[record.difficulty] || record.difficulty)}</span></div>
-                      <p>{record.mission_date} · {t('유사도')} {new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(record.total_score || 0)} · {t('획득 경험치')} {new Intl.NumberFormat(language).format(record.exp || 0)} XP</p>
-                      <div className="challenge-personal-record-actions">
-                        {record.photo_url && <>
-                          <button type="button" disabled={recordActionId === recordId} onClick={() => showRecordPhoto(record)}>{recordActionId === recordId ? t('처리 중…') : t(visibleRecordPhotos[recordId] ? '사진 숨기기' : '기록 사진 보기')}</button>
-                          <button type="button" disabled={recordActionId === recordId} onClick={() => setPendingRecordDelete({ type: 'photo', record })}>{t('사진 삭제')}</button>
-                        </>}
-                        <button type="button" disabled={recordActionId === recordId} onClick={() => setPendingRecordDelete({ type: 'record', record })}>{t('기록 삭제')}</button>
-                      </div>
-                      {record.photo_url && visibleRecordPhotos[recordId] && recordPhotoUrls[recordId] && <img className="challenge-personal-record-photo" src={recordPhotoUrls[recordId]} alt={`${t(foodName || '음식 챌린지')} ${t('기록 사진')}`} />}
-                      {!record.photo_url && <span className="challenge-personal-no-photo">{t('기록 사진이 없습니다.')}</span>}
-                    </article>
-                  </li>;
-                })}
-              </ol>}
-            </>}
-          </div>}
-        </details>
+        <Link key="challenge-records-next-link" className="challenge-records-next-link" to="/challenge/records"
+          onClick={event => { if (!hasSession()) { event.preventDefault(); setLoginDialogOpen(true); } }}>
+          <span>{t('내 챌린지 기록과 통계')}</span><span aria-hidden="true">→</span>
+        </Link>
 
         <HanjiCard key="season-ranking-card" className="challenge-card-main">
           <h2 key="season-ranking-heading">{t('시즌 랭킹')}</h2>
-          {!signedIn && <p>{t('로그인하면 시즌 랭킹을 볼 수 있어요.')}</p>}
           <div key="ranking-difficulty-control"><AppSelect aria-label={t('난이도')} value={difficulty} onChange={event => { setSeason(''); setParams({ difficulty: event.target.value }); }} options={[
               { value: 'beginner', label: t('초급') }, { value: 'intermediate', label: t('중급') }, { value: 'advanced', label: t('상급') }
           ]} /></div>
-          {ranking && <div key="ranking-data">
+          {!hasSession() ? <p key="ranking-login" className="challenge-ranking-login"><Link to="/challenge" onClick={event => { event.preventDefault(); setRankingLoginRequested(true); setLoginDialogOpen(true); }}>{t('로그인 후 순위 보기')}</Link></p>
+            : ranking && <div key="ranking-data">
               <label key="ranking-season-label">{t('시즌')} <AppSelect aria-label={t('시즌')} value={season || ranking.season} onChange={event => setSeason(event.target.value)} options={rankingSeasons.map(item => ({ value: item, label: item }))} /></label>
-              {rankingEntries.length ? <ol key="ranking-entries">{rankingEntries.map((item, index) => <li key={item.user_id || `${item.nickname}-${index}`}>{item.nickname} · {item.score}</li>)}</ol>
+              {rankingEntries.length ? <ol key="ranking-entries">{rankingEntries.map((item, index) => <li key={item.user_id || `${item.nickname}-${index}`}><span translate="no">{item.nickname}</span> · {item.score}</li>)}</ol>
                 : <p key="ranking-empty">{t('아직 랭킹 기록이 없습니다.')}</p>}
           </div>}
         </HanjiCard>
@@ -426,10 +564,20 @@ export default function ChallengePage() {
       </section>
     </div>}
     <BottomNavigation key="challenge-bottom-navigation" />
-      <ProfileSidebar key="challenge-profile-sidebar" isOpen={sidebarOpen} isLoggedIn={sessionStorage.getItem('kfoodLoggedIn') === 'true'}
+      <ProfileSidebar onOpen={() => setSidebarOpen(true)} key="challenge-profile-sidebar" isOpen={sidebarOpen} isLoggedIn={sessionStorage.getItem('kfoodLoggedIn') === 'true'}
         onClose={() => setSidebarOpen(false)} onMessage={setNotice} />
-    {!cameraOpen && <FloatingScrollButton key={isCapture ? 'capture-scroll' : 'overview-scroll'} />}
+    {!cameraOpen && !isRecordsPage && <FloatingScrollButton key={isCapture ? 'capture-scroll' : 'overview-scroll'} />}
     {cameraOpen && <section ref={cameraPanel} role="dialog" aria-modal="true" className="challenge-live-camera" aria-label={t('카메라 촬영')}><header><button type="button" onClick={() => setCameraOpen(false)}>‹ {t('닫기')}</button>{cameraError && <span>{t(cameraError)}</span>}</header><div className="challenge-live-view"><video ref={videoRef} autoPlay muted playsInline onPlaying={() => setCameraReady(true)}/>{cameraReady && <div className="challenge-camera-grid" aria-hidden="true"/>}{!cameraReady && <p role="status">{cameraError ? t(cameraError) : t('카메라를 여는 중입니다.')}</p>}</div><footer>{cameraError && <button className="challenge-camera-fallback" type="button" onClick={() => openPhotoPicker(true)}>{t('기기 카메라 열기')}</button>}<span aria-hidden="true">1×</span><button className="challenge-shutter" type="button" aria-label={t('사진 찍기')} onClick={takePhoto} disabled={!cameraReady}/></footer></section>}
     {notice && <div key="challenge-notice" className="toast show" role="status" onClick={() => setNotice('')}>{t(notice)}</div>}
+    <LoginConfirmDialog open={loginDialogOpen} onAuthenticated={finishChallengeRecordsLogin} onCancel={cancelChallengeRecordsLogin} />
+    {analysisLoginOpen && (
+      <LoginConfirmDialog
+        open
+        initialStep="login"
+        showCancel
+        onCancel={closeAnalysisLogin}
+        onAuthenticated={finishAnalysisLogin}
+      />
+    )}
   </div>;
 }

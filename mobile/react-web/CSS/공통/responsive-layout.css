@@ -5,6 +5,9 @@
   --app-safe-left: env(safe-area-inset-left, 0px);
   --app-safe-right: env(safe-area-inset-right, 0px);
   --app-safe-inline: max(var(--app-safe-left), var(--app-safe-right));
+  --app-frame-center: calc(50% + (var(--app-safe-left) - var(--app-safe-right)) / 2);
+  --app-frame-width: min(calc(100% - var(--app-safe-left) - var(--app-safe-right)), var(--app-frame-max, 430px));
+  --app-bottom-nav-space: calc(var(--app-bottom-nav-height, 67px) + var(--app-safe-bottom));
   --app-control-gutter: clamp(12px, 4vw, 20px);
 }
 
@@ -32,15 +35,18 @@ body {
 }
 
 body > #root {
+  box-sizing: border-box;
   width: 100%;
   min-height: 100%;
   min-height: 100svh;
   min-height: 100dvh;
+  padding-left: var(--app-safe-left);
+  padding-right: var(--app-safe-right);
 }
 
 #root .app-shell {
   box-sizing: border-box;
-  width: min(calc(100% - var(--app-safe-left) - var(--app-safe-right)), var(--app-frame-max, 430px));
+  width: min(100%, var(--app-frame-max, 430px));
   max-width: 100%;
   min-width: 0;
   min-height: 100svh;
@@ -93,16 +99,51 @@ body > #root {
 
 .app-shell :where(main, [class*="scroll"], [class*="list"], [role="dialog"], dialog) {
   overscroll-behavior-inline: contain;
-  scroll-padding-block-end: calc(var(--app-bottom-nav-height, 67px) + 24px + var(--app-safe-bottom));
+  scroll-padding-block-end: calc(var(--app-bottom-nav-space) + 24px);
 }
 
-#root .app-shell .bottom-nav {
-  left: calc(var(--app-safe-left) + (100% - var(--app-safe-left) - var(--app-safe-right)) / 2);
-  width: min(calc(100% - var(--app-safe-left) - var(--app-safe-right)), var(--app-frame-max, 430px));
+#root .app-shell > .bottom-nav {
+  bottom: 0;
+  left: var(--app-frame-center);
+  width: var(--app-frame-width);
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  height: calc(var(--app-bottom-nav-height, 67px) + var(--app-safe-bottom));
-  min-height: calc(var(--app-bottom-nav-height, 67px) + var(--app-safe-bottom));
-  padding-bottom: max(5px, var(--app-safe-bottom));
+  height: var(--app-bottom-nav-space);
+  min-height: var(--app-bottom-nav-space);
+  /* The bar paints the bottom inset, while all five controls stay above it. */
+  padding-bottom: calc(4px + var(--app-safe-bottom));
+}
+
+#root .app-shell.is-home:has(> .app-header) > #homeScreen {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+/* 홈 콘텐츠가 넘칠 때 내부에서만 스크롤합니다. */
+html:has(#root .app-shell.is-home),
+body:has(#root .app-shell.is-home),
+body:has(#root .app-shell.is-home) > #root {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+#root .app-shell.is-home:has(> .app-header) > #homeScreen {
+  touch-action: manipulation;
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+}
+
+#root .app-shell.is-home:has(> .app-header) > #homeScreen::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* 간판과 마당 사이 배경이 이어지도록 경계를 정리합니다. */
+#root .app-shell.is-home:has(> .app-header) > .app-header.topbar {
+  border-bottom: 0;
+  box-shadow: none;
 }
 
 #root .app-shell .bottom-nav :where(button, small, span) {
@@ -118,7 +159,10 @@ body > #root {
 }
 
 #root .app-shell .bottom-nav small {
+  align-self: start;
+  font-size: 11px !important;
   white-space: normal;
+  overflow-wrap: anywhere;
   text-wrap: balance;
   line-height: var(--line-nav, 1.2);
 }
@@ -139,25 +183,81 @@ body > #root {
   }
 }
 
+/* 태블릿과 데스크톱은 휴대폰 전용 프레임 폭에 묶이지 않습니다. */
+@media (min-width: 600px) {
+  :root { --app-frame-max: min(840px, calc(100vw - 32px)); }
+
+  #root .app-shell:not(.is-home) > main {
+    left: clamp(20px, 4vw, 40px) !important;
+    right: clamp(20px, 4vw, 40px) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root { --app-frame-max: min(1100px, calc(100vw - 48px)); }
+
+  #root .app-shell:not(.is-home) > main {
+    left: clamp(32px, 5vw, 56px) !important;
+    right: clamp(32px, 5vw, 56px) !important;
+    padding-top: 22px !important;
+  }
+}
+
 @media (max-width: 359px) {
   :root { --app-control-gutter: 12px; }
 
   #root .app-shell > .bottom-nav > :is(button, a) {
-    grid-template-rows: 28px minmax(15px, 29px);
+    grid-template-rows: 28px 27px;
     gap: 0;
+  }
+
+  /* Keep all challenge levels legible on the narrowest phone widths. */
+  #root .app-shell.challenge-page .challenge-difficulty > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #root .app-shell.challenge-page .challenge-difficulty button {
+    min-height: 42px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding-inline: 12px;
+  }
+
+  #root .app-shell.challenge-page .challenge-difficulty button > span:last-child {
+    text-align: start;
+    overflow-wrap: normal;
+  }
+
+  #root .app-shell.challenge-page .challenge-overview-sheet > .challenge-intro .heading-help-row {
+    position: relative;
+    display: block;
+    padding-inline-end: 22px;
+  }
+
+  #root .app-shell.challenge-page .challenge-overview-sheet > .challenge-intro .heading-help-trigger {
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-end: 0;
   }
 }
 
 @media (orientation: landscape) and (max-height: 560px) {
-  #root .app-shell {
-    min-height: 100svh;
-    min-height: 100dvh;
-    height: 100svh;
-    height: 100dvh;
+  .app-shell > main {
+    scroll-padding-block-start: 12px;
+  }
+}
+
+@media (max-height: 700px) {
+  #root .app-shell.is-home .home-cabinet,
+  #root .app-shell.is-home .home-search-card {
+    flex: 1 0 auto;
   }
 
-  .app-shell > main {
-    scroll-padding-block-start: calc(var(--app-main-header-height, 94px) + var(--app-safe-top));
+  #root .app-shell.is-home .home-search-form {
+    height: auto;
+    min-height: 0;
+    transform: none;
   }
 }
 

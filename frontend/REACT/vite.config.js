@@ -55,14 +55,18 @@ const localTranslationRuntime = {
 const localEnvironment = loadEnv('development', projectFolder, 'KFOOD_');
 const configuredBackend = process.env.KFOOD_BACKEND_URL || localEnvironment.KFOOD_BACKEND_URL;
 const localBackend = 'http://127.0.0.1:8000';
-const sharedMobileBackend = 'https://daydream-clamshell-papaya.ngrok-free.dev';
 // Give each distributable build a fresh guide preference namespace so an older
 // copy's "don't show again" choice cannot suppress onboarding in a new ZIP.
 const guideReleaseId = process.env.VITE_GUIDE_RELEASE_ID || new Date().toISOString();
-function backendProxy(target) {
-  return Object.fromEntries(['/api', '/media'].map(prefix => [
-    prefix, { target, changeOrigin: true, headers: { 'ngrok-skip-browser-warning': '1' } }
-  ]));
+function backendProxy(target, mediaTarget = target) {
+  const proxyOptions = proxyTarget => ({
+    target: proxyTarget, changeOrigin: true,
+    headers: { 'ngrok-skip-browser-warning': '1' }
+  });
+  return {
+    '/api': proxyOptions(target),
+    '/media': proxyOptions(mediaTarget)
+  };
 }
 
 const proxy = backendProxy(configuredBackend || localBackend);
@@ -71,7 +75,8 @@ const mobileBackendRoute = {
   configureServer(server) {
     // 팀 실행 배치의 모바일 포트만 공용 서버를 기본값으로 사용합니다.
     if (!configuredBackend && server.config.server.port === 5175) {
-      server.config.server.proxy = backendProxy(sharedMobileBackend);
+      // 이 프로젝트에서 시작한 프론트는 같은 프로젝트의 DB 연결 백엔드로 요청합니다.
+      server.config.server.proxy = backendProxy(configuredBackend || localBackend);
     }
   }
 };

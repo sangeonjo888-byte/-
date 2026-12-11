@@ -1,6 +1,17 @@
-import { api, asFood, foodPhotoUrl, imageUrl } from '../공통/backendApi.js';
-import { mapUiText, provinceMapLabelName, provinceOptionName } from '../../REACT/공통/i18n/mapLanguage.js';
+import { api, asFood, imageUrl, loadFoodPhotoIndex, loadRegions, mergeFoodPhotos, sessionUserId } from '../공통/backendApi.js';
+import { mapUiText, provinceMapLabelName, provinceOptionName, provinceShortMapLabelName } from '../../REACT/공통/i18n/mapLanguage.js';
 import { regionalFoodDescriptionsZh } from '../../REACT/공통/i18n/reviewedTranslationOverrides.js';
+
+const mapHeadingHints = {
+  ko: ['지도 확대 및 축소 가능', '방문 기록 작성 시 마커가 생성됩니다.'],
+  en: ['Zoom in and out on the map', 'Logging a visit adds a map marker.'],
+  ja: ['地図の拡大・縮小が可能です', '訪問を記録するとマーカーが表示されます。'],
+  'zh-CN': ['地图可放大和缩小', '添加访问记录后，地图上会出现标记。'],
+  'zh-TW': ['地圖可放大和縮小', '新增造訪紀錄後，地圖上會顯示標記。'],
+  vi: ['Có thể phóng to và thu nhỏ bản đồ', 'Ghi lại chuyến ghé thăm để thêm ghim trên bản đồ.'],
+  th: ['ซูมเข้าและออกบนแผนที่ได้', 'เมื่อบันทึกการเยี่ยมชม หมุดจะปรากฏบนแผนที่'],
+  id: ['Peta dapat diperbesar dan diperkecil', 'Mencatat kunjungan akan menambahkan penanda pada peta.'],
+};
 
 const regionApiNames = {
   서울특별시: '서울', 인천광역시: '인천', 대전광역시: '대전',
@@ -56,9 +67,8 @@ const regionalFoodNamesJa = {
   '蒸し貝': '貝の蒸し物',
 };
 
-export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFoodClick, initialView = '' }) {
+export function mountMapFeature(map, { mapDataUrl, userId, onLogin, onRepresentativeFoodClick, initialView = '' }) {
   const listenerController = new AbortController();
-  const storageKey = 'kfoodTravelRecords';
   const viewBox = { x: 12, y: 10, width: 556, height: 730 };
   const provinceAliases={'서울특별시':'경기도','인천광역시':'경기도','세종특별자치시':'충청남도','대전광역시':'충청남도','광주광역시':'전라남도','대구광역시':'경상북도','부산광역시':'경상남도','울산광역시':'경상남도'};
   const recordProvinces=new Set(['경기도','강원특별자치도','충청북도','충청남도','전북특별자치도','전라남도','경상북도','경상남도','제주특별자치도']);
@@ -68,6 +78,7 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
   let photoPreviewUrls = [];
   let pendingPhotoFiles = [];
   let retainedSavedPhotos = [];
+  let markerPhotoSelection = null;
   const maxTravelPhotos = 10;
   const recordPageSize = 5;
   const photoLimitHelp = {
@@ -94,12 +105,88 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
   const activePointers = new Map();
   const labelGeometry = new Map();
   const provinceLabelRingsCache = new Map();
-  const loggedIn = () => sessionStorage.getItem('kfoodLoggedIn') === 'true';
-  const allRecords = () => { try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch { return []; } };
+  let journalOwner = null;
+  let journalRows = [];
+  let journalError = '';
+  let journalLoading = false;
+  let journalRequest = 0;
+  let photoRenderFrame = 0;
+  const journalImages = new Map();
+  const loggedIn = () => sessionUserId() !== null;
   const sameRecordId = (left, right) => String(left ?? '') === String(right ?? '');
-  const recordById = id => allRecords().find(row => sameRecordId(row.id, id));
-  const records = () => loggedIn() ? allRecords() : [];
-  const saveRecords = rows => localStorage.setItem(storageKey, JSON.stringify(rows));
+  const records = () => journalOwner !== null && journalOwner === sessionUserId() ? journalRows : [];
+  const recordById = id => records().find(row => sameRecordId(row.id, id));
+
+  function clearJournalImages() {
+    for (const item of journalImages.values()) {
+      if (item.url) URL.revokeObjectURL(item.url);
+    }
+    journalImages.clear();
+  }
+
+  async function loadJournal() {
+    const owner = sessionUserId();
+    const request = ++journalRequest;
+    if (owner !== journalOwner) {
+      clearJournalImages();
+      journalRows = [];
+      if (page === 'record' || page === 'form') {
+        editing = null;
+        pendingPhotoFiles = [];
+        retainedSavedPhotos = [];
+        markerPhotoSelection = null;
+        page = 'list';
+      }
+    }
+    journalOwner = owner;
+    journalError = '';
+    journalLoading = owner !== null;
+    if (regions.length && page !== 'form') render();
+    if (owner === null) return;
+    try {
+      const rows = await api('/travel-journal', { auth: true, signal: listenerController.signal });
+      if (disposed || request !== journalRequest || owner !== sessionUserId()) return;
+      journalRows = rows;
+    } catch (error) {
+      if (disposed || request !== journalRequest || owner !== sessionUserId()) return;
+      journalError = error.message;
+    } finally {
+      if (!disposed && request === journalRequest && owner === sessionUserId()) {
+        journalLoading = false;
+        if (regions.length && page !== 'form') render();
+      }
+    }
+  }
+
+  function journalPhoto(photoId) {
+    if (!photoId || journalOwner === null || journalOwner !== sessionUserId()) return '';
+    if (!journalImages.has(photoId)) {
+      const item = { url: '' };
+      const owner = journalOwner;
+      journalImages.set(photoId, item);
+      api('/travel-journal/photos/' + photoId, { auth: true, raw: true, signal: listenerController.signal })
+        .then(response => response.blob())
+        .then(blob => {
+          if (disposed || owner !== sessionUserId() || journalImages.get(photoId) !== item) return;
+          item.url = URL.createObjectURL(blob);
+          cancelAnimationFrame(photoRenderFrame);
+          photoRenderFrame = requestAnimationFrame(() => {
+            if (disposed || map.querySelector('dialog[open]')) return;
+            if (page === 'form') refreshPhotoPreviews();
+            else render();
+          });
+        }).catch(() => {});
+    }
+    return journalImages.get(photoId)?.url || '';
+  }
+
+  function releasePhotos(ids) {
+    ids.forEach(id => {
+      const item = journalImages.get(id);
+      if (item?.url) URL.revokeObjectURL(item.url);
+      journalImages.delete(id);
+    });
+  }
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const displayRegionName = region => region?.name === `${region?.sido} ${region?.sido}` ? region.sido : region?.name || '';
   const displayProvinceName = name => ({
@@ -124,11 +211,16 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
   const displayRegionEnglish = region => regionEnglishOverrides[region?.name] || region?.english?.replace(/,\s*$/u, '') || '';
   const getRegion = id => regions.find(region => region.id === String(id)) || regions[0];
   const recordsFor = id => records().filter(row => row.regionId === String(id)).sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')) || String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
-  const provinceForRegion = region => provinceAliases[region?.sido] || region?.sido || '';
+  const provinceForRegion = region => region?.name==='울릉군'?'경상북도':provinceAliases[region?.sido] || region?.sido || '';
   const provinceForRecord = record => record?.provinceName || provinceForRegion(regions.find(region => region.id === String(record?.regionId)));
   const recordsForProvince = name => records().filter(record => provinceForRecord(record) === name).sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')) || String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
   const regionForProvince = name => regions.find(region => provinceForRegion(region) === name) || regions[0];
-  const latestPhoto = row => Array.isArray(row?.photos) ? row.photos.map(imageUrl).find(Boolean) || '' : '';
+  const latestPhoto = row => Array.isArray(row?.photos) ? row.photos.map(journalPhoto).find(Boolean) || '' : '';
+  const markerPhotoCandidates = row => {
+    const photos = Array.isArray(row?.photos) ? row.photos.map(journalPhoto).filter(Boolean) : [];
+    const preferred = journalPhoto(row?.markerPhoto);
+    return [...new Set([preferred, ...photos].filter(Boolean))];
+  };
   const localDate = value => {
     const [year, month, day] = String(value || '').split('-').map(Number);
     if (!year || !month || !day) return new Date();
@@ -173,8 +265,14 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
   async function loadRegionFoods() {
     regionFoodStatus = 'loading';
     try {
-      const rows = await api('/regions', { signal: listenerController.signal });
-      foodsByRegion = new Map(rows.map(region => [region.name_ko, region.foods]));
+      const [rows, photoIndex] = await Promise.all([
+        loadRegions(),
+        loadFoodPhotoIndex()
+      ]);
+      foodsByRegion = new Map(rows.map(region => [region.name_ko, (region.foods || []).map(food => {
+        const catalogPhotos = photoIndex.get(Number(food.food_id)) || [];
+        return { ...food, photos: mergeFoodPhotos(catalogPhotos, [food.photo], food.photos) };
+      })]));
       regionFoodStatus = 'ready';
     } catch {
       regionFoodStatus = 'error';
@@ -214,7 +312,7 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
         maxY:Number(label.dataset.maxY)
       }));
       detailBoundaries = [...root.querySelectorAll('#detail-boundaries > path')].map(path=>path.getAttribute('d'));
-      provinces = [...root.querySelectorAll('#province-boundaries > path')].map(path=>path.getAttribute('d'));
+      provinces = [...root.querySelectorAll('#province-outlines-8do > path')].map(path=>({name:path.dataset.province,d:path.getAttribute('d')}));
       northKorea = [...root.querySelectorAll('#north-korea > path')].map(path=>path.getAttribute('d')).join(' ');
       if (!regions.some(region=>region.id===selected)) selected = '';
     });
@@ -222,6 +320,7 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
   }
 
   function openMap() {
+    if (!regions.length) render();
     loadData().then(() => {
       if (disposed) return;
       const foodReturnState=sessionStorage.getItem('kfoodMapFoodReturnState');
@@ -264,6 +363,12 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
       '경상남도':'#b37491','부산광역시':'#b37491','울산광역시':'#b37491',
       '제주특별자치도':'#56a895'
     };
+    const provinceAreas=provinces.map(province=>{
+      const record=latestRecordsByProvince.get(province.name);
+      const recordColorClass=record?(record.ateSignature==='yes'?'has-gold-record':'has-silver-record'):'';
+      const color=provinceColors[province.name]||'#657653';
+      return `<path class="province-fill ${recordColorClass}" style="--province-fill:${color}" d="${province.d}"/>`;
+    }).join('');
     const shapes=regions.map(region=>{
       const color=provinceColors[region.sido]||'#657653';
       const province=provinceForRegion(region),latestRecord=latestRecordsByProvince.get(province);
@@ -301,18 +406,18 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
       const markerPoint=provinceMarkerPositions[province.name]||{x:province.x,y:province.y};
       const location=`data-province="${esc(province.name)}" data-x="${markerPoint.x}" data-y="${markerPoint.y}"`;
       const pin=`<path class="marker-pin" d="M0 0C-4-10-31-34-31-51A31 31 0 1 1 31-51C31-34 4-10 0 0Z"/>`;
-      const photo=record?latestPhoto(record):'';
-      if(!photo)return `<g class="map-record-marker ${record?'is-saved':'is-preview'}" ${location} aria-hidden="true">${pin}<circle class="marker-center" cx="0" cy="-53" r="25"/><title>${esc(displayProvinceName(province.name))} ${mapUiText('기본 마커', document.documentElement.lang || 'ko')}</title></g>`;
+      const photos=record?markerPhotoCandidates(record):[];
+      if(!photos.length)return `<g class="map-record-marker ${record?'is-saved':'is-preview'}" ${location} aria-hidden="true">${pin}<circle class="marker-center" cx="0" cy="-53" r="25"/><title>${esc(displayProvinceName(province.name))} ${mapUiText('기본 마커', document.documentElement.lang || 'ko')}</title></g>`;
       const clipId=`province-food-photo-${index}`;
-      return `<g class="map-photo-marker" ${location} aria-hidden="true"><defs><clipPath id="${clipId}" clipPathUnits="userSpaceOnUse"><circle cx="0" cy="-53" r="25"/></clipPath></defs>${pin}<image class="map-photo" href="${photo}" x="-25" y="-78" width="50" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/><circle class="marker-photo-ring" cx="0" cy="-53" r="26.5"/><title>${esc(displayProvinceName(province.name))} ${mapUiText('방문 음식 사진', document.documentElement.lang || 'ko')}</title></g>`;
+      return `<g class="map-photo-marker" ${location} data-photo-candidates="${esc(JSON.stringify(photos))}" data-photo-index="-1" aria-hidden="true"><defs><clipPath id="${clipId}" clipPathUnits="userSpaceOnUse"><circle cx="0" cy="-53" r="25"/></clipPath></defs>${pin}<image class="map-photo" x="-25" y="-78" width="50" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/><circle class="marker-photo-ring" cx="0" cy="-53" r="26.5"/><title>${esc(displayProvinceName(province.name))} ${mapUiText('방문 음식 사진', document.documentElement.lang || 'ko')}</title></g>`;
     }).join('');
     const provinceNames=nationalLabels.map(province=>{
       const labelPoint=provinceLabelPositions[province.name]||{x:province.x,y:province.y};
       const labelX=labelPoint.x,labelY=labelPoint.y;
       const area=Math.max(0,(province.maxX-province.minX)*(province.maxY-province.minY));
-      return `<text class="province-label${province.major?'':' province-label-city'}" data-action="province" data-sido="${esc(province.name)}" data-major="${province.major?'true':'false'}" data-area="${area}" data-base-x="${labelX.toFixed(1)}" data-base-y="${labelY.toFixed(1)}" x="${labelX.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${esc(provinceMapLabelName(province.name))}</text>`;
+      return `<text class="province-label${province.major?'':' province-label-city'}" data-action="province" data-sido="${esc(province.name)}" data-major="${province.major?'true':'false'}" data-area="${area}" data-base-x="${labelX.toFixed(1)}" data-base-y="${labelY.toFixed(1)}" x="${labelX.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${esc(provinceShortMapLabelName(province.name))}</text>`;
     }).join('');
-    return `<svg id="koreaSvg" class="province-map" viewBox="${mapView.x} ${mapView.y} ${mapView.width} ${mapView.height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="전국 8도 지도. 도를 선택하면 확대되고 대표 음식을 확인할 수 있습니다."><title>도를 선택해 확대하고 대표 음식 확인</title><defs><linearGradient id="province-gold-fill" gradientUnits="userSpaceOnUse" x1="80" y1="40" x2="440" y2="650"><stop offset="0" stop-color="#b77810"/><stop offset=".12" stop-color="#e2a51d"/><stop offset=".26" stop-color="#ffd966"/><stop offset=".31" stop-color="#fff5c2"/><stop offset=".35" stop-color="#eab533"/><stop offset=".5" stop-color="#cf8f0e"/><stop offset=".61" stop-color="#f4c343"/><stop offset=".66" stop-color="#fff4af"/><stop offset=".71" stop-color="#dca11b"/><stop offset=".86" stop-color="#bb780a"/><stop offset="1" stop-color="#f3cc5b"/></linearGradient><linearGradient id="province-silver-fill" gradientUnits="userSpaceOnUse" x1="80" y1="40" x2="440" y2="650"><stop offset="0" stop-color="#87969b"/><stop offset=".22" stop-color="#d8e0dd"/><stop offset=".42" stop-color="#aab8bc"/><stop offset=".62" stop-color="#f0f1eb"/><stop offset=".82" stop-color="#9aa8ad"/><stop offset="1" stop-color="#d4dbd8"/></linearGradient></defs><path class="north-korea-shape" d="${northKorea}"/><text class="north-label" x="285" y="-105">North Korea</text><g>${shapes}</g><g class="dong-boundary-layer" aria-hidden="true">${detailBoundaries.map(d=>`<path class="dong-outline" d="${d}"/>`).join('')}</g>${provinces.map(d=>`<path class="province-outline" d="${d}"/>`).join('')}<g id="provinceLabelLeaderLayer" aria-hidden="true"></g>${provinceMarkers}<text class="sea-label" x="92" y="220">Yellow Sea</text><text class="sea-label" x="495" y="230">East Sea</text><text class="sea-label" x="276" y="438">South Sea</text><g id="provinceLabelLayer">${provinceNames}</g><g id="regionLabelLayer">${labels}</g></svg>`;
+    return `<svg id="koreaSvg" class="province-map" viewBox="${mapView.x} ${mapView.y} ${mapView.width} ${mapView.height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="전국 8도 지도. 도를 선택하면 확대되고 대표 음식을 확인할 수 있습니다."><title>도를 선택해 확대하고 대표 음식 확인</title><defs><linearGradient id="province-gold-fill" gradientUnits="userSpaceOnUse" x1="80" y1="40" x2="440" y2="650"><stop offset="0" stop-color="#b77810"/><stop offset=".12" stop-color="#e2a51d"/><stop offset=".26" stop-color="#ffd966"/><stop offset=".31" stop-color="#fff5c2"/><stop offset=".35" stop-color="#eab533"/><stop offset=".5" stop-color="#cf8f0e"/><stop offset=".61" stop-color="#f4c343"/><stop offset=".66" stop-color="#fff4af"/><stop offset=".71" stop-color="#dca11b"/><stop offset=".86" stop-color="#bb780a"/><stop offset="1" stop-color="#f3cc5b"/></linearGradient><linearGradient id="province-silver-fill" gradientUnits="userSpaceOnUse" x1="80" y1="40" x2="440" y2="650"><stop offset="0" stop-color="#87969b"/><stop offset=".22" stop-color="#d8e0dd"/><stop offset=".42" stop-color="#aab8bc"/><stop offset=".62" stop-color="#f0f1eb"/><stop offset=".82" stop-color="#9aa8ad"/><stop offset="1" stop-color="#d4dbd8"/></linearGradient></defs><path class="north-korea-shape" d="${northKorea}"/><text class="north-label" x="285" y="-105">North Korea</text><g class="province-fill-layer" aria-hidden="true">${provinceAreas}</g><g>${shapes}</g><g class="dong-boundary-layer" aria-hidden="true">${detailBoundaries.map(d=>`<path class="dong-outline" d="${d}"/>`).join('')}</g>${provinces.map(province=>`<path class="province-outline" d="${province.d}"/>`).join('')}<g id="provinceLabelLeaderLayer" aria-hidden="true"></g>${provinceMarkers}<text class="sea-label" x="92" y="220">Yellow Sea</text><text class="sea-label" x="495" y="230">East Sea</text><text class="sea-label" x="276" y="438">South Sea</text><g id="provinceLabelLayer">${provinceNames}</g><g id="regionLabelLayer">${labels}</g></svg>`;
   }
   function mapRegionLabel(name){
     return name.trim().split(/\s+/u).at(-1)||name;
@@ -613,11 +718,19 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
     const scrollTop=map.scrollTop;
     render();map.scrollTop=scrollTop;
   }
-  function mapPage(){
+  function mapPage(isLoading=false){
     const selectedRegion=selected?getRegion(selected):null;
     const hasSelection=Boolean(selectedRegion||selectedProvince);
     const detail=selectedRegion?regionPage(selectedRegion,recordsFor(selectedRegion.id),true):selectedProvince?provincePage(selectedProvince):'';
-    return `<div class="travel-view map-page-view"><div class="map-panel ${hasSelection?'has-selected-region':''}"><header class="map-page-heading"><div class="heading-help-row"><h1>도를 선택해보세요</h1><button class="heading-help-trigger" type="button" aria-label="지도 확대 및 축소 안내" aria-describedby="mapZoomHelp">?</button><span class="heading-help-tooltip" id="mapZoomHelp" role="tooltip">지도 확대·축소 가능</span></div></header><div class="korea-map real-map">${svgMap()}</div><div class="map-region-expansion ${hasSelection?'is-open':''}"><div class="map-region-expansion-inner">${detail}</div></div></div></div>`;
+    const hints=['map-zoom-hint','map-visit-hint'].map((className,index)=>
+      `<div class="${className}" data-i18n="off">${Object.entries(mapHeadingHints).map(([language,messages])=>
+        `<p lang="${language}">${esc(messages[index])}</p>`
+      ).join('')}</div>`
+    ).join('');
+    const mapContent=isLoading
+      ? '<span class="map-loading-status" role="status">지도를 불러오는 중이에요.</span>'
+      : svgMap();
+    return `<div class="travel-view map-page-view"><div class="map-panel ${hasSelection?'has-selected-region':''}"><header class="map-page-heading"><h1>지역 선택</h1>${hints}</header><div class="korea-map real-map">${mapContent}</div><div class="map-region-expansion ${hasSelection?'is-open':''}"><div class="map-region-expansion-inner">${detail}</div></div></div></div>`;
   }
   function showSelectedRegion(region){
     allRecordsView=false;selected=region.id;page='map';zoomToRegion(region);render();
@@ -627,6 +740,10 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
     // clicking one must open the province view, never a separate city page.
     const provinceName=provinceAliases[name]||name;
     if(!provinceLabels.some(province=>province.name===provinceName&&province.major))return;
+    if(!selectedProvince&&!selected){
+      const height=map.querySelector('.korea-map')?.offsetHeight;
+      if(height>0)map.style.setProperty('--selected-map-height',`${height}px`);
+    }
     allRecordsView=false;selected='';selectedProvince=provinceName;map.dataset.selectedProvince=provinceName;
     zoomToProvince(provinceName);
   }
@@ -644,39 +761,53 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
     // never leaves a Korean dish name in the selected-language UI.
     const japaneseName=regionalFoodNamesJa[nameKo];
     const name=language==='ko'?nameKo:language==='en'?nameEn:language==='ja'?(japaneseName||nameEn||nameKo):chineseName||nameEn||nameKo;
-    const imageSource=foodPhotoUrl(details.image||details.photo);
-    const image=imageSource?`<img src="${esc(imageSource)}" alt="${esc(name)} ${mapUiText('음식 사진',language)}">`:`<span class="region-food-photo-empty">${esc(mapUiText('상품 사진',language))}</span>`;
+    const photoSources=[details.image,...(details.photos||[]),details.photo,details.imageFallback].map(imageUrl).filter(Boolean);
+    const uniquePhotoSources=[...new Set(photoSources)];
+    const imageSource=uniquePhotoSources[0]||'';
+    const fallbackSources=uniquePhotoSources.slice(1).join('\n');
+    const localizedNameAttrs=`data-map-food-name data-ko="${esc(nameKo)}" data-en="${esc(nameEn)}" data-ja="${esc(japaneseName||'')}" data-zh-cn="${esc(regionalFoodNamesZh[nameKo]?.[0]||'')}" data-zh-tw="${esc(regionalFoodNamesZh[nameKo]?.[1]||'')}"`;
+    const image=imageSource?`<img src="${esc(imageSource)}" data-fallback-srcs="${esc(fallbackSources)}" alt="${esc(name)} ${mapUiText('음식 사진',language)}">`:`<span class="region-food-photo-empty" ${localizedNameAttrs}>${esc(name)}</span>`;
     return `<button class="region-food-card" type="button" data-action="representative-food" data-food-index="${index}" aria-label="${esc(name)} ${mapUiText('음식 상세 보기',language)}"><span class="region-food-photo">${image}</span><span class="region-food-copy"><b data-map-food-name data-ko="${esc(nameKo)}" data-en="${esc(nameEn)}" data-ja="${esc(japaneseName||'')}" data-zh-cn="${esc(regionalFoodNamesZh[nameKo]?.[0]||'')}" data-zh-tw="${esc(regionalFoodNamesZh[nameKo]?.[1]||'')}">${esc(name)}</b></span></button>`;
   }
   function renderRepresentativeFoods(sido) {
-    if (regionFoodStatus === 'loading') return '<p class="empty-note">지역 대표 음식을 불러오는 중이에요.</p>';
+    const language=document.documentElement.lang||'ko';
+    if (regionFoodStatus === 'loading') return `<p class="empty-note">${mapUiText('지역 대표 음식을 불러오는 중이에요.',language)}</p>`;
     if (regionFoodStatus === 'error') {
-      return '<p class="empty-note">지역 대표 음식을 불러오지 못했어요.</p><button class="button button-outline" type="button" data-action="retry-region-foods">다시 시도</button>';
+      return `<p class="empty-note">${mapUiText('지역 대표 음식을 불러오지 못했어요.',language)}</p><button class="button button-outline" type="button" data-action="retry-region-foods">${mapUiText('다시 시도',language)}</button>`;
     }
     return representativeFoodsFor(sido).map(representativeFoodCard).join('')
-      || '<p class="empty-note">지역 대표 음식 정보를 준비 중이에요.</p>';
+      || `<p class="empty-note">${mapUiText('지역 대표 음식 정보를 준비 중이에요.',language)}</p>`;
   }
 
   function regionRecordActionsMarkup(rows,latest){
     const language=document.documentElement.lang||'ko';
-    const status=loggedIn()?(latest?`<p>${mapUiText('최근 방문',language)} · ${esc(formatDate(latest.date))}</p>`:'<p class="empty-note">아직 방문 기록이 없어요.</p>'):'<p class="empty-note">로그인 후 나의 방문 기록을 확인할 수 있어요.</p>';
-    const historyLink=`<button type="button" class="map-record-text-action" data-action="list">${mapUiText('기록 확인하기',language)} (${rows.length})</button>`;
+    const status=loggedIn()?(latest?`<p>${mapUiText('최근 방문',language)} · ${esc(formatDate(latest.date))}</p>`:`<p class="empty-note">${mapUiText('아직 방문 기록이 없어요.',language)}</p>`):`<p class="empty-note">${mapUiText('로그인 후 나의 방문 기록을 확인할 수 있어요.',language)}</p>`;
+    const historyLink=`<button type="button" class="map-record-text-action" data-action="list"><span>${mapUiText('기록 확인하기',language)}</span> <span>${new Intl.NumberFormat(language).format(rows.length)}</span></button>`;
     const writeLink=`<button type="button" class="map-record-text-action record-write-link" data-action="new">${mapUiText('기록 작성하기',language)}</button>`;
     return `<div class="region-record-actions">${status}${historyLink}${writeLink}</div>`;
   }
+  function mapRecordCount(count,language){
+    const number=new Intl.NumberFormat(language).format(count);
+    const unit={ko:'개',en:count===1?'record':'records',ja:'件','zh-CN':'条','zh-TW':'筆',vi:'bản ghi',th:'รายการ',id:'catatan'}[language]||'개';
+    return `${number}${['ko','ja','zh-CN','zh-TW'].includes(language)?'':' '}${unit}`;
+  }
   function provincePage(name){
-    const displayName=displayProvinceName(name);
+    const language=document.documentElement.lang||'ko';
+    const displayName=provinceMapLabelName(name,language);
     const rows=recordsForProvince(name);
     const latest=rows[0];
     const foodButtons=renderRepresentativeFoods(name);
-    return `<div id="selectedRegionInfo" class="travel-view region-detail-view region-inline-view"><div class="region-detail-card"><header class="region-hero"><span class="map-kicker">선택한 지역</span><h1>${esc(displayName)}</h1></header><section class="region-foods"><h2>지역 대표 음식</h2><div class="region-food-list">${foodButtons}</div></section><section class="my-records"><div class="section-row"><div><div class="heading-help-row"><h2>나의 방문 기록</h2><button class="heading-help-trigger" type="button" aria-label="방문 기록 안내" aria-describedby="regionMemoryHelp">?</button><span class="heading-help-tooltip" id="regionMemoryHelp" role="tooltip">대표 음식을 먹었다면 금색<br>먹지 않았다면 은색<br>사진을 넣으면 사진 마커<br>사진이 없으면 기본 마커</span></div></div><b>${rows.length}개</b></div>${regionRecordActionsMarkup(rows,latest)}</section></div></div>`;
+    return `<div id="selectedRegionInfo" class="travel-view region-detail-view region-inline-view"><div class="region-detail-card"><header class="region-hero"><span class="map-kicker">${mapUiText('선택한 지역',language)}</span><h1 data-map-province-source="${esc(name)}">${esc(displayName)}</h1></header><section class="region-foods"><h2>${mapUiText('지역 대표 음식',language)}</h2><div class="region-food-list">${foodButtons}</div></section><section class="my-records"><div class="section-row"><div><div class="heading-help-row"><h2>${mapUiText('나의 방문 기록',language)}</h2><button class="heading-help-trigger" type="button" aria-label="${esc(mapUiText('방문 기록 안내',language))}" aria-describedby="regionMemoryHelp">?</button><span class="heading-help-tooltip" id="regionMemoryHelp" role="tooltip">${esc(mapUiText('기록을 하시면 지도에 도명이 사라지면서',language))}<br>${esc(mapUiText('마커가 생깁니다',language))}<br>${esc(mapUiText('마커 기록은 최신순으로 표시됩니다.',language))}</span></div></div><b>${esc(mapRecordCount(rows.length,language))}</b></div>${regionRecordActionsMarkup(rows,latest)}</section></div></div>`;
   }
   function regionPage(region,rows,inline=false){
+    const language=document.documentElement.lang||'ko';
     const latest=rows[0];
-    const name=provinceAliases[region.sido] ? region.sido : displayRegionName(region);
+    const name=provinceAliases[region.sido] ? provinceMapLabelName(provinceAliases[region.sido],language) : displayRegionName(region);
     const foodButtons=renderRepresentativeFoods(region.sido);
     const wrapper=inline?`id="selectedRegionInfo" class="travel-view region-detail-view region-inline-view"`:'class="travel-view region-detail-view"';
-    return `<div ${wrapper}><div class="region-detail-card"><header class="region-hero"><span class="map-kicker">선택한 지역</span><h1>${esc(name)}</h1><p class="region-english">${esc(displayRegionEnglish(region))}</p><p>${esc(region.sido)}</p></header><section class="region-foods"><h2>지역 대표 음식</h2><div class="region-food-list">${foodButtons}</div></section><section class="my-records"><div class="section-row"><div><div class="heading-help-row"><h2>나의 방문 기록</h2><button class="heading-help-trigger" type="button" aria-label="방문 기록 안내" aria-describedby="regionMemoryHelp">?</button><span class="heading-help-tooltip" id="regionMemoryHelp" role="tooltip">대표 음식을 먹었다면 금색<br>먹지 않았다면 은색<br>사진을 넣으면 사진 마커<br>사진이 없으면 기본 마커</span></div></div><b>${rows.length}개</b></div>${regionRecordActionsMarkup(rows,latest)}</section></div></div>`;
+    const titleProvince=provinceAliases[region.sido] || (region.name===`${region.sido} ${region.sido}` ? region.sido : '');
+    const titleRegion=titleProvince ? '' : displayRegionName(region);
+    return `<div ${wrapper}><div class="region-detail-card"><header class="region-hero"><span class="map-kicker">선택한 지역</span><h1 ${titleProvince?`data-map-province-source="${esc(titleProvince)}"`:`data-map-region-source="${esc(titleRegion)}"`}>${esc(name)}</h1><p class="region-english">${esc(displayRegionEnglish(region))}</p><p data-map-province-source="${esc(region.sido)}">${esc(region.sido)}</p></header><section class="region-foods"><h2>지역 대표 음식</h2><div class="region-food-list">${foodButtons}</div></section><section class="my-records"><div class="section-row"><div><div class="heading-help-row"><h2>나의 방문 기록</h2><button class="heading-help-trigger" type="button" aria-label="방문 기록 안내" aria-describedby="regionMemoryHelp">?</button><span class="heading-help-tooltip" id="regionMemoryHelp" role="tooltip">${esc(mapUiText('기록을 하시면 지도에 도명이 사라지면서\n마커가 생깁니다',language))}<br>${esc(mapUiText('마커 기록은 최신순으로 표시됩니다.',language))}</span></div></div><b>${rows.length}개</b></div>${regionRecordActionsMarkup(rows,latest)}</section></div></div>`;
   }
   function photoPickerMarkup(language){
     const count=retainedSavedPhotos.length+pendingPhotoFiles.length, hasPhotos=count>0, canAddPhotos=count<maxTravelPhotos;
@@ -691,11 +822,14 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
     const language=document.documentElement.lang||'ko';
     const provinceOptions=provinceLabels.filter(item=>recordProvinces.has(item.name));
     const selectedDate=old?.date||new Date().toISOString().slice(0,10);
+    const markerHelp=`<button class="heading-help-trigger" type="button" aria-label="${esc(mapUiText('방문 기록 안내',language))}" aria-describedby="travelRecordMarkerHelp">?</button><span class="heading-help-tooltip" id="travelRecordMarkerHelp" role="tooltip">${esc(mapUiText('대표 음식을 먹었다면 금색',language))}<br>${esc(mapUiText('사진을 넣으면 사진 마커',language))}<br>${esc(mapUiText('사진이 없으면 기본 마커',language))}</span>`;
     calendarCursor=localDate(selectedDate);
-    return `<div class="travel-view travel-record-form-view"><section class="travel-record-form-card hanji-card"><header class="map-heading"><button class="text-back" data-action="cancel-form">← 취소</button><h1 class="page-title">방문 기록 ${old?'수정':'작성'}</h1></header><form id="travelForm" class="travel-form" novalidate><label>방문 도<select name="provinceName" required>${provinceOptions.map(item=>`<option value="${esc(item.name)}" ${item.name===currentProvince?'selected':''}>${esc(provinceOptionName(item.name,language))}</option>`).join('')}</select></label><label class="map-date-label">방문 날짜<div class="map-date-control"><input class="map-date-input" name="date" type="text" value="${selectedDate}" readonly required aria-label="방문 날짜" aria-haspopup="dialog" aria-controls="mapDateCalendar" data-action="date-toggle"><button type="button" class="map-date-trigger" data-action="date-toggle" aria-label="달력 열기" aria-expanded="false" aria-controls="mapDateCalendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="16" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 9.5h17"/></svg></button><div class="map-date-calendar" id="mapDateCalendar" role="dialog" aria-label="방문 날짜 선택" hidden>${dateCalendarMarkup(selectedDate)}</div></div></label><div class="map-photo-upload-heading heading-help-row"><span class="map-photo-upload-label">음식 사진 업로드</span><button class="heading-help-trigger" type="button" aria-label="${esc(mapUiText('사진 업로드 안내',language))}" aria-describedby="travelPhotoHelp">?</button><span class="heading-help-tooltip" id="travelPhotoHelp" role="tooltip">${esc(photoLimitText(photoLimitHelp,language))}</span></div>${photoPickerMarkup(language)}<p class="photo-upload-status form-hint" id="travelPhotoStatus" role="status" aria-live="polite"></p><label>기록 제목<input name="title" maxlength="60" placeholder="오늘의 음식 여행" value="${esc(old?.title||'')}" required></label><label>방문 메모<textarea name="memo" rows="4" placeholder="그날의 음식과 기억을 적어 주세요.">${esc(old?.memo||'')}</textarea></label><fieldset><legend>지역 대표 음식을 드셨나요?</legend>${[['yes','예, 먹었어요'],['no','아니요, 다른 음식을 먹었어요']].map(([value,label])=>`<label class="radio-line"><input type="radio" name="ateSignature" value="${value}" required ${old?.ateSignature===value?'checked':''}>${label}</label>`).join('')}</fieldset><button class="button button-red full-button map-record-text-action" type="submit">기록 저장하기</button></form></section></div>`;
+    return `<div class="travel-view travel-record-form-view"><section class="travel-record-form-card hanji-card"><header class="map-heading"><button class="text-back" data-action="cancel-form">← 취소</button><div class="heading-help-row travel-record-title-row"><h1 class="page-title">방문 기록 ${old?'수정':'작성'}</h1>${markerHelp}</div></header><form id="travelForm" class="travel-form" novalidate><label class="map-province-field">방문 도<span class="map-province-select"><input type="hidden" name="provinceName" value="${esc(currentProvince)}"><button type="button" class="map-province-select-trigger" data-action="province-select-toggle" aria-expanded="false" aria-controls="travelProvinceOptions"><span>${esc(provinceOptionName(currentProvince,language))}</span><span class="map-province-select-chevron" aria-hidden="true">⌄</span></button><span class="map-province-options" id="travelProvinceOptions" role="listbox" aria-label="방문 도 선택" hidden>${provinceOptions.map(item=>`<button type="button" role="option" class="map-province-option" data-action="province-select-option" data-province="${esc(item.name)}" aria-selected="${item.name===currentProvince?'true':'false'}">${esc(provinceOptionName(item.name,language))}</button>`).join('')}</span></span></label><label class="map-date-label">방문 날짜<div class="map-date-control"><input class="map-date-input" name="date" type="text" value="${selectedDate}" readonly required aria-label="방문 날짜" aria-haspopup="dialog" aria-controls="mapDateCalendar" data-action="date-toggle"><button type="button" class="map-date-trigger" data-action="date-toggle" aria-label="달력 열기" aria-expanded="false" aria-controls="mapDateCalendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="16" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 9.5h17"/></svg></button><div class="map-date-calendar" id="mapDateCalendar" role="dialog" aria-label="방문 날짜 선택" hidden>${dateCalendarMarkup(selectedDate)}</div></div></label><div class="map-photo-upload-heading heading-help-row"><span class="map-photo-upload-label">음식 사진 업로드</span><button class="heading-help-trigger" type="button" aria-label="${esc(mapUiText('사진 업로드 안내',language))}" aria-describedby="travelPhotoHelp">?</button><span class="heading-help-tooltip" id="travelPhotoHelp" role="tooltip">${esc(photoLimitText(photoLimitHelp,language))}</span></div>${photoPickerMarkup(language)}<p class="photo-upload-status form-hint" id="travelPhotoStatus" role="status" aria-live="polite"></p><label>기록 제목<input name="title" maxlength="60" placeholder="오늘의 음식 여행" value="${esc(old?.title||'')}" required></label><label>방문 메모<textarea name="memo" rows="4" placeholder="그날의 음식과 기억을 적어 주세요.">${esc(old?.memo||'')}</textarea></label><fieldset><legend>지역 대표 음식을 드셨나요?</legend>${[['yes','예, 먹었어요'],['no','아니요, 다른 음식을 먹었어요']].map(([value,label])=>`<label class="radio-line"><input type="radio" name="ateSignature" value="${value}" required ${old?.ateSignature===value?'checked':''}>${label}</label>`).join('')}</fieldset><button class="button button-red full-button map-record-text-action" type="submit">기록 저장하기</button></form></section></div>`;
   }
   function listPage(){
     const language=document.documentElement.lang||'ko';
+    const journalNotice = journalLoading ? '<p role="status">방문 기록을 불러오는 중이에요.</p>'
+      : journalError ? `<p role="alert">${esc(journalError)}</p><button type="button" class="button button-outline" data-action="retry-journal">다시 시도</button>` : '';
     const allRows=records().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
     const rows=recordProvinceFilter?allRows.filter(row=>provinceForRecord(row)===recordProvinceFilter):allRows;
     const pageSize=recordPageSize,pageCount=Math.max(1,Math.ceil(rows.length/pageSize));
@@ -704,6 +838,19 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
     const provinceOptions=provinceLabels.filter(item=>recordProvinces.has(item.name));
     const name=displayProvinceName(selectedProvince||'경기도');
     const backButton=allRecordsView?'<button class="text-back" data-action="back">← 지도</button>':`<button class="text-back" data-action="back-region">← ${esc(name)}</button>`;
+    const filterLabel=mapUiText('지역 선택',language);
+    const filterOptions=[{value:'',label:mapUiText('전체',language)},...provinceOptions.map(item=>({
+      value:item.name,label:provinceOptionName(item.name,language),
+    }))];
+    const currentFilter=filterOptions.find(option=>option.value===recordProvinceFilter) || filterOptions[0];
+    const recordFilter=`<div class="record-province-filter" data-i18n="off">
+      <button type="button" id="recordProvinceFilter" data-action="record-filter-toggle" aria-label="${esc(filterLabel)}: ${esc(currentFilter.label)}" aria-haspopup="listbox" aria-expanded="false" aria-controls="recordProvinceOptions">
+        <span>${esc(currentFilter.label)}</span><span aria-hidden="true">⌄</span>
+      </button>
+      <div id="recordProvinceOptions" role="listbox" aria-label="${esc(filterLabel)}" hidden>
+        ${filterOptions.map(option=>`<button type="button" role="option" tabindex="-1" data-action="record-filter-option" data-province="${esc(option.value)}" aria-selected="${option.value===recordProvinceFilter}">${esc(option.label)}</button>`).join('')}
+      </div>
+    </div>`;
     const selectControls=selectionMode
       ? `<div class="record-selection-actions"><button type="button" data-action="select-all">${esc(mapUiText(rows.length&&rows.every(row=>selectedRecordIds.has(String(row.id)))?'선택 해제':'전체 선택',language))}</button><button type="button" class="is-danger" data-action="delete-selected" ${selectedRecordIds.size?'':'disabled'}>${esc(mapUiText('선택 삭제',language))}${selectedRecordIds.size?` (${selectedRecordIds.size})`:''}</button><button type="button" data-action="cancel-selection">${esc(mapUiText('취소',language))}</button></div>`
       : `<button class="record-selection-toggle" type="button" data-action="toggle-selection">${esc(mapUiText('선택',language))}</button>`;
@@ -711,23 +858,63 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
       const id=String(row.id),isSelected=selectedRecordIds.has(id),photo=latestPhoto(row);
       return `<div class="map-record-row${isSelected?' is-selected':''}"><button type="button" class="record-card${selectionMode?' is-selectable':''}" data-action="record" data-id="${esc(id)}" ${selectionMode?`aria-pressed="${isSelected}"`:''}><span class="record-card-thumb">${selectionMode?`<span class="record-select-indicator" aria-hidden="true">${isSelected?'✓':''}</span>`:''}${photo?`<img src="${photo}" alt="방문 음식 사진">`:'<span class="record-placeholder">사진이 없어요</span>'}</span><span><b data-i18n="off">${esc(row.title)}</b><small><span>${esc(mapUiText(displayProvinceName(provinceForRecord(row)),language))}</span><span>${esc(formatDate(row.date))}</span></small></span><i>${selectionMode?'':'›'}</i></button></div>`;
     }).join('');
-    return `<div class="travel-view travel-record-list-view"><section class="travel-record-list-card hanji-card"><header class="map-heading">${backButton}<div class="record-list-heading-row"><h1 class="page-title">나의 방문 기록</h1><label class="record-province-filter"><select id="recordProvinceFilter" aria-label="도 선택"><option value="" ${recordProvinceFilter?'':'selected'}>전체</option>${provinceOptions.map(item=>`<option value="${esc(item.name)}" ${item.name===recordProvinceFilter?'selected':''}>${esc(provinceOptionName(item.name,language))}</option>`).join('')}</select></label></div><div class="record-count-row"><p class="record-count">${rows.length}개 · 최신순</p>${rows.length?selectControls:''}</div></header>${selectionMode?`<p class="record-selection-hint">${esc(mapUiText('삭제할 방문 기록을 선택해 주세요.',language))}</p>`:''}<div class="travel-record-list-items">${rows.length?recordCards:`<div class="empty-state"><b>기록이 없어요</b><p>음식 여행의 순간을 기록해 보세요.</p></div>`}</div>${pageCount>1?`<nav class="travel-record-pagination" aria-label="저장 기록 페이지"><button class="page-turn-arrow" type="button" data-action="record-page" data-page="${recordListCurrentPage-1}" aria-label="${esc(mapUiText('이전 페이지',language))}" ${recordListCurrentPage<=1?'disabled':''}><span aria-hidden="true">‹</span></button><span aria-current="page">${recordListCurrentPage} / ${pageCount}</span><button class="page-turn-arrow" type="button" data-action="record-page" data-page="${recordListCurrentPage+1}" aria-label="${esc(mapUiText('다음 페이지',language))}" ${recordListCurrentPage>=pageCount?'disabled':''}><span aria-hidden="true">›</span></button></nav>`:''}<button class="button button-red full-button" data-action="new">${esc(mapUiText('기록 작성하기',language))}</button></section></div>`;
+    return `<div class="travel-view travel-record-list-view"><section class="travel-record-list-card hanji-card"><header class="map-heading">${backButton}<div class="record-list-heading-row"><h1 class="page-title">나의 방문 기록</h1>${recordFilter}</div><div class="record-count-row"><p class="record-count">${rows.length}개 · 최신순</p>${rows.length?selectControls:''}</div></header>${selectionMode?`<p class="record-selection-hint">${esc(mapUiText('삭제할 방문 기록을 선택해 주세요.',language))}</p>`:''}<div class="travel-record-list-items">${journalNotice || (rows.length?recordCards:`<div class="empty-state"><b>기록이 없어요</b><p>음식 여행의 순간을 기록해 보세요.</p></div>`)}</div>${pageCount>1?`<nav class="travel-record-pagination" aria-label="저장 기록 페이지"><button class="page-turn-arrow" type="button" data-action="record-page" data-page="${recordListCurrentPage-1}" aria-label="${esc(mapUiText('이전 페이지',language))}" ${recordListCurrentPage<=1?'disabled':''}><span aria-hidden="true">‹</span></button><span aria-current="page">${recordListCurrentPage} / ${pageCount}</span><button class="page-turn-arrow" type="button" data-action="record-page" data-page="${recordListCurrentPage+1}" aria-label="${esc(mapUiText('다음 페이지',language))}" ${recordListCurrentPage>=pageCount?'disabled':''}><span aria-hidden="true">›</span></button></nav>`:''}<button class="button button-red full-button" data-action="new" ${journalNotice?'disabled':''}>${esc(mapUiText('기록 작성하기',language))}</button></section></div>`;
   }
   function recordPage(region,row){
     const provinceName=provinceForRecord(row)||provinceForRegion(region);
     const displayName=displayProvinceName(provinceName);
     if(!row){page='list';return listPage(provinceName,recordsForProvince(provinceName));}
-    return `<div class="travel-view travel-memory-page"><article class="travel-memory-detail hanji-card"><header class="map-heading travel-memory-heading"><div class="record-toolbar"><button class="text-back" data-action="list">← 기록 목록</button><span><button data-action="edit" data-id="${esc(row.id)}">수정</button></span></div><span class="map-kicker">음식 여행 기록</span><h1 class="page-title" data-i18n="off">${esc(row.title)}</h1><p class="record-meta">${esc(displayName)} · ${esc(formatDate(row.date))}</p></header><div class="record-gallery">${(row.photos||[]).map(src=>`<img src="${src}" alt="방문 음식 사진">`).join('')}</div><section class="food-copy travel-memory-facts"><article class="travel-memory-fact"><h2>지역 대표 음식 섭취 여부</h2><p>${row.ateSignature==='yes'?'예, 먹었어요':'아니요, 다른 음식을 먹었어요'}</p></article><article class="travel-memory-fact"><h2>방문 메모</h2><p ${row.memo?'data-i18n="off"':''}>${esc(row.memo)||'작성한 메모가 없습니다.'}</p></article></section></article></div>`;
+    const photoCount=(row.photos||[]).length;
+    const galleryLayout=photoCount===1?'is-single-photo':photoCount>1?'is-multiple-photos':'';
+    return `<div class="travel-view travel-memory-page"><article class="travel-memory-detail hanji-card"><header class="map-heading travel-memory-heading"><div class="record-toolbar"><button class="text-back" data-action="list">← 기록 목록</button><span><button data-action="edit" data-id="${esc(row.id)}">수정</button></span></div><span class="map-kicker">음식 여행 기록</span><h1 class="page-title" data-i18n="off">${esc(row.title)}</h1><p class="record-meta">${esc(displayName)} · ${esc(formatDate(row.date))}</p></header><div class="record-gallery ${galleryLayout}">${(row.photos||[]).map(journalPhoto).filter(Boolean).map(src=>`<img src="${esc(src)}" alt="방문 음식 사진">`).join('')}</div><section class="food-copy travel-memory-facts"><article class="travel-memory-fact"><h2>지역 대표 음식 섭취 여부</h2><p>${row.ateSignature==='yes'?'예, 먹었어요':'아니요, 다른 음식을 먹었어요'}</p></article><article class="travel-memory-fact"><h2>방문 메모</h2><p ${row.memo?'data-i18n="off"':''}>${esc(row.memo)||'작성한 메모가 없습니다.'}</p></article></section></article></div>`;
   }
   function photoPreviewsMarkup(){
     photoPreviewUrls.forEach(url=>URL.revokeObjectURL(url));
     photoPreviewUrls=[];
-    const saved=retainedSavedPhotos.map((src,index)=>`<figure class="photo-preview-item"><img src="${esc(src)}" alt="저장된 음식 사진"><button type="button" class="photo-preview-remove" data-action="remove-photo" data-kind="saved" data-index="${index}" aria-label="사진 삭제">×</button></figure>`);
+    const language=document.documentElement.lang||'ko';
+    const saved=retainedSavedPhotos.map((photoId,index)=>{
+      const src = journalPhoto(photoId);
+      const selected=markerPhotoSelection===photoId||(!markerPhotoSelection&&index===0);
+      return `<figure class="photo-preview-item${selected?' is-marker-photo':''}">${src ? `<img src="${esc(src)}" alt="저장된 음식 사진">` : ''}<button type="button" class="photo-marker-choice" data-action="select-marker-photo" data-kind="saved" data-index="${index}" aria-pressed="${selected}">${mapUiText(selected?'지도 마커 사진':'마커 사진으로 선택',language)}</button><button type="button" class="photo-preview-remove" data-action="remove-photo" data-kind="saved" data-index="${index}" aria-label="사진 삭제">×</button></figure>`;
+    });
     const pending=pendingPhotoFiles.map((file,index)=>{
       const url=URL.createObjectURL(file);photoPreviewUrls.push(url);
-      return `<figure class="photo-preview-item"><img src="${url}" alt="선택한 음식 사진 미리보기"><button type="button" class="photo-preview-remove" data-action="remove-photo" data-kind="pending" data-index="${index}" aria-label="사진 삭제">×</button></figure>`;
+      const selected=markerPhotoSelection===file||(!markerPhotoSelection&&!retainedSavedPhotos.length&&index===0);
+      return `<figure class="photo-preview-item${selected?' is-marker-photo':''}"><img src="${url}" alt="선택한 음식 사진 미리보기"><button type="button" class="photo-marker-choice" data-action="select-marker-photo" data-kind="pending" data-index="${index}" aria-pressed="${selected}">${mapUiText(selected?'지도 마커 사진':'마커 사진으로 선택',language)}</button><button type="button" class="photo-preview-remove" data-action="remove-photo" data-kind="pending" data-index="${index}" aria-label="사진 삭제">×</button></figure>`;
     });
     return [...saved,...pending].join('');
+  }
+  function refreshPhotoPreviews(){
+    const input=map.querySelector('#travelPhotoInput');
+    const preview=map.querySelector('#travelPhotoPreview');
+    if(!input||!preview)return;
+    const count=retainedSavedPhotos.length+pendingPhotoFiles.length;
+    const canAddPhotos=count<maxTravelPhotos;
+    preview.innerHTML=`${photoPreviewsMarkup()}${canAddPhotos?photoAddTileMarkup():''}`;
+    preview.classList.toggle('has-photos',count>0);
+    input.disabled=!canAddPhotos;
+  }
+  function setBasicMarker(marker){
+    const province=marker.dataset.province||'';
+    const language=document.documentElement.lang||'ko';
+    marker.classList.remove('map-photo-marker');
+    marker.classList.add('map-record-marker','is-saved');
+    marker.removeAttribute('data-photo-candidates');
+    marker.removeAttribute('data-photo-index');
+    marker.innerHTML=`<path class="marker-pin" d="M0 0C-4-10-31-34-31-51A31 31 0 1 1 31-51C31-34 4-10 0 0Z"/><circle class="marker-center" cx="0" cy="-53" r="25"/><title>${esc(displayProvinceName(province))} ${mapUiText('기본 마커',language)}</title>`;
+  }
+  function tryMapMarkerPhoto(marker,index){
+    let photos=[];
+    try{photos=JSON.parse(marker.dataset.photoCandidates||'[]');}catch{/* 손상된 사진 목록은 기본 마커로 전환합니다. */}
+    const image=marker.querySelector('.map-photo');
+    if(!image)return;
+    if(index>=photos.length){setBasicMarker(marker);requestAnimationFrame(layoutMapLabels);return;}
+    marker.dataset.photoIndex=String(index);
+    image.addEventListener('error',()=>tryMapMarkerPhoto(marker,index+1),{once:true});
+    image.setAttribute('href',photos[index]);
+  }
+  function wireMapMarkerPhotos(){
+    map.querySelectorAll('.map-photo-marker[data-photo-candidates]').forEach(marker=>tryMapMarkerPhoto(marker,0));
   }
   function refreshDateCalendar(){
     const calendar=map.querySelector('#mapDateCalendar'),field=map.querySelector('#travelForm [name="date"]');
@@ -735,26 +922,32 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
   }
   function render(){
     if(page!=='form'&&photoPreviewUrls.length){photoPreviewUrls.forEach(url=>URL.revokeObjectURL(url));photoPreviewUrls=[];}
-    if(!regions.length){map.innerHTML='<div class="travel-view"><p>지도를 불러오는 중이에요.</p></div>';return;}
+    if(!regions.length){
+      map.innerHTML=page==='map'?mapPage(true):'<div class="travel-view"><p role="status">지도를 불러오는 중이에요.</p></div>';
+      return;
+    }
     const region=selected?getRegion(selected):regionForProvince(selectedProvince), provinceName=selectedProvince||provinceForRegion(region), rows=recordsForProvince(provinceName);
     map.innerHTML=page==='map'?mapPage():page==='region'?regionPage(region,rows,true):page==='form'?formPage(region):page==='list'?listPage(provinceName,rows):page==='record'?recordPage(region,recordById(editing)):mapPage();
     if(page==='map'){
+      wireMapMarkerPhotos();
       requestAnimationFrame(()=>{layoutMapPhotoMarkers();layoutMapLabels();});
     }
   }
   function showLoginPrompt(resumePage){
     map.querySelector('.login-gate')?.remove();
-    const gate=document.createElement('dialog');gate.className='login-gate';
+    const language=document.documentElement.lang||'ko';
+    const gate=document.createElement('dialog');gate.className='login-confirm-dialog login-gate';
     gate.setAttribute('aria-labelledby', 'mapLoginTitle');
-    gate.innerHTML='<section><h2 id="mapLoginTitle">로그인이 필요해요</h2><p>방문 기록은 로그인 후 저장할 수 있어요. 로그인하고 나만의 음식 여행을 기록해 보세요.</p><div><button type="button" data-gate="cancel">취소</button><button type="button" class="button button-red" data-gate="login">로그인</button></div></section>';
+    gate.innerHTML=`<section><h2 id="mapLoginTitle">${esc(mapUiText('로그인하시겠습니까?',language))}</h2><div class="login-confirm-actions"><button type="button" class="login-confirm-no" data-gate="cancel">${esc(mapUiText('아니요',language))}</button><button type="button" class="login-confirm-yes" data-gate="login">${esc(mapUiText('예',language))}</button></div></section>`;
     map.append(gate);
     gate.showModal();
-    gate.addEventListener('close', () => gate.remove());
+    gate.addEventListener('close', () => gate.remove(), {once:true});
     gate.addEventListener('click',event=>{
-      if(event.target===gate||event.target.closest('[data-gate="cancel"]'))gate.remove();
+      if(event.target===gate||event.target.closest('[data-gate="cancel"]'))gate.close();
       else if(event.target.closest('[data-gate="login"]')){
         sessionStorage.setItem('kfoodMapReturnState',JSON.stringify({page:resumePage,selected,selectedProvince,editing,allRecordsView}));
         sessionStorage.setItem('kfoodMapReturn','true');
+        gate.close();
         onLogin?.();
       }
     });
@@ -771,24 +964,57 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
     dialog.innerHTML=`<section class="map-bulk-delete-card"><h2 id="mapDeletePrompt">${esc(mapUiText('선택한 방문 기록을 삭제할까요?',language))}</h2><div class="map-bulk-delete-actions"><button type="button" data-delete-action="cancel">${esc(mapUiText('취소',language))}</button><button type="button" class="button button-red" data-delete-action="confirm">${esc(mapUiText('삭제',language))}</button></div></section>`;
     map.append(dialog);dialog.showModal();
     dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-    dialog.addEventListener('click',event=>{
-      const action=event.target.closest('[data-delete-action]')?.dataset.deleteAction;
+    const errorMessage = document.createElement('p');
+    errorMessage.setAttribute('role', 'alert');
+    dialog.querySelector('section').append(errorMessage);
+    dialog.addEventListener('click', async event=>{
+      const button = event.target.closest('[data-delete-action]');
+      const action=button?.dataset.deleteAction;
       if(action==='cancel'||event.target===dialog){dialog.close();dialog.remove();return;}
-      if(action!=='confirm')return;
-      saveRecords(allRecords().filter(item=>!ids.has(String(item.id))));
+      if(action!=='confirm' || button.disabled)return;
+      const owner = journalOwner;
+      button.disabled = true;
+      errorMessage.textContent = '';
+      try {
+        await api('/travel-journal/remove', {method:'POST', auth:true, json:{ids:[...ids]}});
+      } catch (error) {
+        button.disabled = false;
+        errorMessage.textContent = error.message;
+        return;
+      }
+      if (disposed || owner !== sessionUserId() || owner !== journalOwner) return;
+      releasePhotos(journalRows.filter(row=>ids.has(row.id)).flatMap(row=>row.photos));
+      journalRows = journalRows.filter(item=>!ids.has(item.id));
       ids.forEach(id=>selectedRecordIds.delete(id));selectionMode=false;editing=null;
       const remaining=records().filter(row=>!recordProvinceFilter||provinceForRecord(row)===recordProvinceFilter);
       recordListCurrentPage=Math.min(recordListCurrentPage,Math.max(1,Math.ceil(remaining.length/recordPageSize)));
       page='list';dialog.close();dialog.remove();render();map.scrollTop=0;
     });
   }
-  function shrink(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{const scale=Math.min(1,1200/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.78));};img.src=reader.result;};reader.readAsDataURL(file);});}
+  function shrink(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{const scale=Math.min(1,1200/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);canvas.toBlob(blob=>blob ? resolve(blob) : reject(new Error('사진을 처리하지 못했어요.')), 'image/jpeg', .78);};img.src=reader.result;};reader.readAsDataURL(file);});}
 
   map.addEventListener('error', event => {
     if (!event.target.matches('.region-food-photo img')) return;
+    const fallbacks = (event.target.dataset.fallbackSrcs || '').split('\n').filter(Boolean);
+    const fallback = fallbacks.shift();
+    if (fallback) {
+      event.target.dataset.fallbackSrcs = fallbacks.join('\n');
+      event.target.src = fallback;
+      return;
+    }
     const placeholder = document.createElement('span');
     placeholder.className = 'region-food-photo-empty';
-    placeholder.textContent = '음식 사진을 불러올 수 없어요.';
+    const name = event.target.closest('.region-food-card')?.querySelector('[data-map-food-name]');
+    if (name) {
+      for (const attribute of name.attributes) {
+        if (attribute.name.startsWith('data-map-food-name') || ['data-ko', 'data-en', 'data-ja', 'data-zh-cn', 'data-zh-tw'].includes(attribute.name)) {
+          placeholder.setAttribute(attribute.name, attribute.value);
+        }
+      }
+      placeholder.textContent = name.textContent;
+    } else {
+      placeholder.textContent = '';
+    }
     event.target.replaceWith(placeholder);
   }, { capture: true, signal: listenerController.signal });
 
@@ -796,27 +1022,73 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
     allRecordsView=true;recordProvinceFilter='';recordListCurrentPage=1;page='list';selected='';selectedProvince='';editing=null;render();map.scrollTop=0;
   },{signal:listenerController.signal});
   map.addEventListener('change',event=>{
-    if(event.target.id==='recordProvinceFilter'){
-      recordProvinceFilter=event.target.value;
-      recordListCurrentPage=1;
-      selectionMode=false;selectedRecordIds.clear();
-      render();
-      return;
-    }
     if(event.target.matches('#travelForm input[name="photos"]')){
-      const input=event.target,preview=map.querySelector('#travelPhotoPreview'),status=map.querySelector('#travelPhotoStatus');
+      const input=event.target,status=map.querySelector('#travelPhotoStatus');
       const files=Array.from(input.files||[]);
       const currentCount=retainedSavedPhotos.length+pendingPhotoFiles.length;
       const remaining=Math.max(0,maxTravelPhotos-currentCount);
       pendingPhotoFiles.push(...files.slice(0,remaining));
       input.value='';
-      const count=retainedSavedPhotos.length+pendingPhotoFiles.length,canAddPhotos=count<maxTravelPhotos;
-      if(preview){preview.innerHTML=`${photoPreviewsMarkup()}${canAddPhotos?photoAddTileMarkup():''}`;preview.classList.toggle('has-photos',count>0);}
-      input.disabled=!canAddPhotos;
+      refreshPhotoPreviews();
       if(status){status.classList.remove('is-error');status.textContent=files.length>remaining?photoLimitText(photoLimitReached,document.documentElement.lang||'ko'):'';}
     }
   },{signal:listenerController.signal});
-  const refreshRecordListLanguage=()=>{if(page==='list')render();else if(page==='form')refreshDateCalendar();};
+  const closeProvinceDropdown=(restoreFocus=false)=>{
+    const menu=map.querySelector('#travelProvinceOptions'),trigger=map.querySelector('.map-province-select-trigger');
+    if(menu&&!menu.hidden){menu.hidden=true;trigger?.setAttribute('aria-expanded','false');if(restoreFocus)trigger?.focus({preventScroll:true});}
+  };
+  function closeRecordProvinceFilter(restoreFocus=false){
+    const menu=map.querySelector('#recordProvinceOptions');
+    if(!menu || menu.hidden)return;
+    menu.hidden=true;
+    const trigger=map.querySelector('#recordProvinceFilter');
+    trigger?.setAttribute('aria-expanded','false');
+    if(restoreFocus)trigger?.focus({preventScroll:true});
+  }
+  function openRecordProvinceFilter(trigger){
+    const menu=map.querySelector('#recordProvinceOptions');
+    if(!menu)return;
+    const anchor=trigger.getBoundingClientRect();
+    const bounds=map.getBoundingClientRect();
+    const viewport=window.visualViewport;
+    const margin=6;
+    const leftLimit=Math.max(bounds.left,viewport?.offsetLeft ?? 0)+margin;
+    const rightLimit=Math.min(bounds.right,(viewport?.offsetLeft ?? 0)+(viewport?.width ?? window.innerWidth))-margin;
+    const topLimit=Math.max(bounds.top,viewport?.offsetTop ?? 0)+margin;
+    const bottomLimit=Math.min(bounds.bottom,(viewport?.offsetTop ?? 0)+(viewport?.height ?? window.innerHeight))-margin;
+    const below=Math.max(0,bottomLimit-anchor.bottom-margin);
+    const above=Math.max(0,anchor.top-topLimit-margin);
+    if(rightLimit<=leftLimit || Math.max(above,below)<=0)return;
+    const width=Math.min(Math.max(anchor.width,168),rightLimit-leftLimit);
+    menu.style.width=`${width}px`;
+    menu.style.left=`${Math.max(leftLimit,Math.min(anchor.right-width,rightLimit-width))}px`;
+    menu.hidden=false;
+    const desiredHeight=Math.min(320,menu.scrollHeight+2);
+    const opensAbove=below<desiredHeight && above>below;
+    const height=Math.min(desiredHeight,opensAbove?above:below);
+    menu.style.maxHeight=`${height}px`;
+    menu.style.top=`${opensAbove?Math.min(bottomLimit,anchor.top-margin)-height:Math.max(topLimit,anchor.bottom+margin)}px`;
+    trigger.setAttribute('aria-expanded','true');
+    const selected=menu.querySelector('[aria-selected="true"]') || menu.firstElementChild;
+    if(selected){
+      menu.scrollTop=selected.offsetTop;
+      selected.focus({preventScroll:true});
+    }
+  }
+  const refreshRecordListLanguage=()=>{
+    if(page==='list'){render();return;}
+    if(page==='form'){
+      refreshDateCalendar();closeProvinceDropdown();
+      const language=document.documentElement.lang||'ko',field=map.querySelector('#travelForm [name="provinceName"]');
+      const trigger=map.querySelector('.map-province-select-trigger > span:first-child');
+      if(field&&trigger)trigger.textContent=provinceOptionName(field.value,language);
+      map.querySelectorAll('.map-province-option').forEach(option=>{option.textContent=provinceOptionName(option.dataset.province,language);});
+      map.querySelectorAll('.photo-marker-choice').forEach(option=>{
+        const selected=option.getAttribute('aria-pressed')==='true';
+        option.textContent=mapUiText(selected?'지도 마커 사진':'마커 사진으로 선택',language);
+      });
+    }
+  };
   window.addEventListener('kfood-language-change',refreshRecordListLanguage,{signal:listenerController.signal});
   window.addEventListener('kfood-translations-ready',refreshRecordListLanguage,{signal:listenerController.signal});
   let recordListTouchStart=null;
@@ -841,12 +1113,60 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
   map.addEventListener('click',async event=>{
     if(suppressRecordClick){event.preventDefault();event.stopImmediatePropagation();suppressRecordClick=false;return;}
     const button=event.target.closest('[data-action]');
+    const provinceMenu=map.querySelector('#travelProvinceOptions');
+    if(provinceMenu&&!provinceMenu.hidden&&!event.target.closest('.map-province-select'))closeProvinceDropdown();
     if(!button){
       const calendar=map.querySelector('#mapDateCalendar'),trigger=map.querySelector('.map-date-trigger');
       if(calendar&&!calendar.hidden&&!calendar.contains(event.target)){calendar.hidden=true;trigger?.setAttribute('aria-expanded','false');map.querySelector('.map-date-input')?.setAttribute('aria-expanded','false');}
       return;
     }
     const action=button.dataset.action;
+    if(action==='record-filter-toggle'){
+      if(map.querySelector('#recordProvinceOptions')?.hidden)openRecordProvinceFilter(button);
+      else closeRecordProvinceFilter();
+      return;
+    }
+    if(action==='record-filter-option'){
+      if(recordProvinceFilter===button.dataset.province){closeRecordProvinceFilter(true);return;}
+      recordProvinceFilter=button.dataset.province;
+      recordListCurrentPage=1;
+      selectionMode=false;
+      selectedRecordIds.clear();
+      render();
+      map.querySelector('#recordProvinceFilter')?.focus({preventScroll:true});
+      return;
+    }
+    if(action==='province-select-toggle'){
+      const menu=map.querySelector('#travelProvinceOptions'),field=map.querySelector('#travelForm [name="provinceName"]');
+      if(!menu)return;
+      const open=menu.hidden;
+      menu.hidden=!open;button.setAttribute('aria-expanded',String(open));
+      if(open){
+        const rect=button.getBoundingClientRect(),shell=map.closest('.app-shell')?.getBoundingClientRect(),nav=document.querySelector('.bottom-nav')?.getBoundingClientRect();
+        const topLimit=Math.max(8,shell?.top? shell.top+8:8),bottomLimit=Math.min(window.innerHeight-8,shell?.bottom?shell.bottom-8:window.innerHeight-8,nav?.top?nav.top-8:window.innerHeight-8);
+        const leftLimit=Math.max(8,shell?.left?shell.left+8:8),rightLimit=Math.min(window.innerWidth-8,shell?.right?shell.right-8:window.innerWidth-8);
+        const width=Math.max(120,Math.min(rect.width,rightLimit-leftLimit));
+        const left=Math.max(leftLimit,Math.min(rect.left,rightLimit-width));
+        const availableBelow=Math.max(0,bottomLimit-rect.bottom-6),availableAbove=Math.max(0,rect.top-topLimit-6);
+        const opensAbove=availableBelow<180&&availableAbove>availableBelow;
+        const available=opensAbove?availableAbove:availableBelow;
+        const height=Math.max(72,Math.min(320,available));
+        menu.classList.toggle('opens-above',opensAbove);
+        menu.style.left=`${left}px`;menu.style.width=`${width}px`;
+        menu.style.top=`${opensAbove?Math.max(topLimit,rect.top-height-6):rect.bottom+6}px`;
+        menu.style.maxHeight=`${height}px`;
+        const selected=Array.from(menu.querySelectorAll('.map-province-option')).find(option=>option.dataset.province===(field?.value||''));
+        if(selected)menu.scrollTop=selected.offsetTop;
+      }
+      return;
+    }
+    if(action==='province-select-option'){
+      const field=map.querySelector('#travelForm [name="provinceName"]'),label=map.querySelector('.map-province-select-trigger > span:first-child');
+      if(field){field.value=button.dataset.province||'';field.dispatchEvent(new Event('change',{bubbles:true}));}
+      if(label)label.textContent=button.textContent.trim();
+      map.querySelectorAll('.map-province-option').forEach(option=>option.setAttribute('aria-selected',String(option===button)));
+      closeProvinceDropdown(true);return;
+    }
     if(action==='record-page'){
       const rows=records().filter(row=>!recordProvinceFilter||provinceForRecord(row)===recordProvinceFilter);
       const pageCount=Math.max(1,Math.ceil(rows.length/recordPageSize)),nextPage=Number(button.dataset.page);
@@ -885,10 +1205,23 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
       const calendar=map.querySelector('#mapDateCalendar');if(calendar)calendar.hidden=true;
       map.querySelector('.map-date-trigger')?.setAttribute('aria-expanded','false');map.querySelector('.map-date-input')?.setAttribute('aria-expanded','false');return;
     }
+    if(action==='retry-journal'){loadJournal();return;}
     if(action==='retry'){dataPromise=null;openMap();return;}
     if(action==='retry-region-foods'){loadRegionFoods();render();return;}
     if(action==='province'){selectProvince(button.dataset.sido);return;}
     if(action==='country-view'){showCountryMap();return;}
+    if(action==='select-marker-photo'){
+      event.preventDefault();
+      const index=Number(button.dataset.index);
+      markerPhotoSelection=button.dataset.kind==='saved'?retainedSavedPhotos[index]:pendingPhotoFiles[index]||null;
+      for(const option of map.querySelectorAll('.photo-marker-choice')){
+        const selected=option===button;
+        option.setAttribute('aria-pressed',String(selected));
+        option.closest('.photo-preview-item')?.classList.toggle('is-marker-photo',selected);
+        option.textContent=mapUiText(selected?'지도 마커 사진':'마커 사진으로 선택',document.documentElement.lang||'ko');
+      }
+      return;
+    }
     if(action==='new'){
       editing=null;
       if(!loggedIn()){showLoginPrompt('form');return;}
@@ -907,17 +1240,19 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
       return;
     }
     else if(action==='new'){
-      recordFormOrigin=page;editing=null;pendingPhotoFiles=[];retainedSavedPhotos=[];page='form';
+      recordFormOrigin=page;editing=null;pendingPhotoFiles=[];retainedSavedPhotos=[];markerPhotoSelection=null;page='form';
     }
     else if(action==='edit'){
-      editing=button.dataset.id;pendingPhotoFiles=[];retainedSavedPhotos=[...(recordById(editing)?.photos||[])];page='form';
+      editing=button.dataset.id;pendingPhotoFiles=[];retainedSavedPhotos=[...(recordById(editing)?.photos||[])];markerPhotoSelection=retainedSavedPhotos.includes(recordById(editing)?.markerPhoto)?recordById(editing).markerPhoto:retainedSavedPhotos[0]||null;page='form';
     }
     else if(action==='remove-photo'){
       event.preventDefault();
       const index=Number(button.dataset.index);
+      const removed=button.dataset.kind==='saved'?retainedSavedPhotos[index]:pendingPhotoFiles[index];
       if(button.dataset.kind==='saved')retainedSavedPhotos.splice(index,1);
       else if(button.dataset.kind==='pending')pendingPhotoFiles.splice(index,1);
-      render();
+      if(markerPhotoSelection===removed)markerPhotoSelection=retainedSavedPhotos[0]||pendingPhotoFiles[0]||null;
+      refreshPhotoPreviews();
       const status=map.querySelector('#travelPhotoStatus');
       if(status){status.classList.remove('is-error');status.textContent='';}
       return;
@@ -930,7 +1265,7 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
     else if(action==='back'){allRecordsView=false;page='map';selected='';selectedProvince='';delete map.dataset.selectedProvince;zoom=1;mapView={...viewBox};}
     else if(action==='back-region'){allRecordsView=false;page='map';render();return;}
     else if(action==='cancel-form'){
-      pendingPhotoFiles=[];retainedSavedPhotos=[];
+      pendingPhotoFiles=[];retainedSavedPhotos=[];markerPhotoSelection=null;
       if(editing)page='record';
       else{page=recordFormOrigin;render();return;}
     }
@@ -941,15 +1276,60 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
     }
     render();map.scrollTop=0;
   },{signal:listenerController.signal});
+  map.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return;
+    const menu=map.querySelector('#travelProvinceOptions');
+    if(menu&&!menu.hidden){event.preventDefault();closeProvinceDropdown(true);}
+  },{signal:listenerController.signal});
+  map.addEventListener('scroll',()=>closeProvinceDropdown(),{passive:true,signal:listenerController.signal});
+  map.addEventListener('keydown',event=>{
+    const menu=map.querySelector('#recordProvinceOptions');
+    if(event.target.id==='recordProvinceFilter' && menu?.hidden && ['ArrowDown','ArrowUp'].includes(event.key)){
+      event.preventDefault();
+      openRecordProvinceFilter(event.target);
+      return;
+    }
+    if(!menu || menu.hidden || !event.target.closest('.record-province-filter'))return;
+    if(event.key==='Escape'){
+      event.preventDefault();
+      closeRecordProvinceFilter(true);
+      return;
+    }
+    if(event.key==='Tab'){
+      closeRecordProvinceFilter(true);
+      return;
+    }
+    const options=Array.from(menu.children);
+    const current=options.indexOf(event.target);
+    const next={ArrowDown:current+1,ArrowUp:Math.max(0,current-1),Home:0,End:options.length-1}[event.key];
+    if(next===undefined)return;
+    event.preventDefault();
+    const option=options[Math.min(next,options.length-1)];
+    option?.focus({preventScroll:true});
+    if(option && option.offsetTop<menu.scrollTop)menu.scrollTop=option.offsetTop;
+    else if(option && option.offsetTop+option.offsetHeight>menu.scrollTop+menu.clientHeight)
+      menu.scrollTop=option.offsetTop+option.offsetHeight-menu.clientHeight;
+  },{signal:listenerController.signal});
+  document.addEventListener('pointerdown',event=>{
+    if(!event.target.closest('.record-province-filter'))closeRecordProvinceFilter();
+  },{signal:listenerController.signal});
+  map.addEventListener('scroll',()=>closeRecordProvinceFilter(),{passive:true,signal:listenerController.signal});
+  window.addEventListener('resize',()=>closeRecordProvinceFilter(),{passive:true,signal:listenerController.signal});
+  window.visualViewport?.addEventListener('resize',()=>closeRecordProvinceFilter(),{passive:true,signal:listenerController.signal});
+  window.addEventListener('resize',()=>closeProvinceDropdown(),{passive:true,signal:listenerController.signal});
   map.addEventListener('kfood-map-back',event=>{
     if(page==='form'){
-      pendingPhotoFiles=[];retainedSavedPhotos=[];
+      pendingPhotoFiles=[];retainedSavedPhotos=[];markerPhotoSelection=null;
       page=editing?'record':recordFormOrigin;
     }else if(page==='record'){
       page='list';
     }else if(page==='list'){
       page='map';
       if(allRecordsView){allRecordsView=false;selected='';selectedProvince='';delete map.dataset.selectedProvince;zoom=1;mapView={...viewBox};}
+    }else if(page==='map' && (selected || selectedProvince)){
+      event.preventDefault();
+      showCountryMap();
+      return;
     }else return;
     event.preventDefault();
     render();map.scrollTop=0;
@@ -1040,6 +1420,7 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
   map.addEventListener('submit',async event=>{
     if(event.target.id!=='travelForm')return;
     event.preventDefault();
+    if (!loggedIn()) return;
     const form=event.target,data=new FormData(form);
     const status=map.querySelector('#travelPhotoStatus');
     const provinceField=form.elements.provinceName;
@@ -1060,6 +1441,9 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
     }
     status?.classList.remove('is-error');
     const existing=editing?recordById(editing):null;
+    const owner = journalOwner;
+    if (form.querySelector('[type="submit"]')?.disabled) return;
+    if (journalLoading || journalError || owner === null || owner !== sessionUserId()) return;
     const submit=form.querySelector('[type="submit"]'),files=[...pendingPhotoFiles];
     if(submit){submit.disabled=true;submit.dataset.originalText=submit.textContent;submit.textContent=mapUiText('기록을 저장하고 있어요…',document.documentElement.lang||'ko');}
     try{
@@ -1067,24 +1451,52 @@ export function mountMapFeature(map, { mapDataUrl, onLogin, onRepresentativeFood
       for(let index=0;index<files.length;index++){
         if(status)status.textContent=`${index+1}/${files.length} · ${mapUiText('사진을 처리하고 있어요.',document.documentElement.lang||'ko')}`;
         newPhotos.push(await shrink(files[index]));
+        if (!loggedIn()) return;
       }
       if(status&&files.length)status.textContent=mapUiText('사진 처리가 끝났어요. 기록과 함께 저장하고 있어요.',document.documentElement.lang||'ko');
       const provinceName=String(data.get('provinceName')||selectedProvince);
       const provinceRegion=regionForProvince(provinceName);
-      const row={id:existing?.id||crypto.randomUUID(),regionId:provinceRegion?.id||existing?.regionId||'',provinceName,date:String(data.get('date')),title:String(data.get('title')).trim(),memo:String(data.get('memo')||''),ateSignature:String(data.get('ateSignature')),photos:[...retainedSavedPhotos,...newPhotos],savedAt:new Date().toISOString()};
-      saveRecords([...allRecords().filter(item=>!sameRecordId(item.id,row.id)),row]);pendingPhotoFiles=[];retainedSavedPhotos=[];selected='';selectedProvince=provinceName;editing=existing?row.id:null;recordListCurrentPage=1;page=existing?'record':'list';render();map.scrollTop=0;
+      const selectedPendingIndex=pendingPhotoFiles.indexOf(markerPhotoSelection);
+      const savedIndex=retainedSavedPhotos.indexOf(markerPhotoSelection);
+      const markerIndex=savedIndex>=0 ? savedIndex
+        : selectedPendingIndex>=0 ? retainedSavedPhotos.length+selectedPendingIndex : null;
+      const recordId=existing?.id || (form.dataset.recordId ||= crypto.randomUUID());
+      const request = new FormData();
+      request.append('metadata', JSON.stringify({
+        regionId: provinceRegion?.id || existing?.regionId || '',
+        provinceName, date:String(data.get('date')), title:String(data.get('title')).trim(),
+        memo:String(data.get('memo')||''), ateSignature:String(data.get('ateSignature')),
+        retainedPhotos:retainedSavedPhotos, markerIndex,
+      }));
+      newPhotos.forEach(photo=>request.append('images',photo,'visit.jpg'));
+      if (disposed || owner !== sessionUserId() || owner !== journalOwner) return;
+      const row = await api('/travel-journal/' + recordId, { method:'PUT', body:request, auth:true });
+      if (disposed || owner !== sessionUserId() || owner !== journalOwner) return;
+      releasePhotos((existing?.photos || []).filter(id=>!row.photos.includes(id)));
+      journalRows = [...journalRows.filter(item=>!sameRecordId(item.id,row.id)),row];
+      pendingPhotoFiles=[];retainedSavedPhotos=[];markerPhotoSelection=null;selected='';
+      selectedProvince=provinceName;editing=existing?row.id:null;recordListCurrentPage=1;
+      page=existing?'record':'list';render();map.scrollTop=0;
     }catch(error){
+      if (!loggedIn()) return;
       if(submit){submit.disabled=false;submit.textContent=submit.dataset.originalText||mapUiText('기록 저장하기',document.documentElement.lang||'ko');}
-      const message=error?.name==='QuotaExceededError'?'저장 공간이 부족해요. 사진 크기나 개수를 줄여 다시 시도해 주세요.':files.length?'사진 또는 기록을 저장하지 못했어요. 선택한 사진을 확인하고 다시 시도해 주세요.':'기록을 저장하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.';
+      const message=error?.message || '방문 기록을 저장하지 못했어요.';
       if(status){status.textContent=mapUiText(message,document.documentElement.lang||'ko');status.classList.add('is-error');}
     }
   },{signal:listenerController.signal});
   map.addEventListener('kfood-map-labels-change',()=>requestAnimationFrame(()=>{if(!disposed)layoutMapLabels();}),{signal:listenerController.signal});
+  window.addEventListener('kfood:auth-state-change', loadJournal, { signal:listenerController.signal });
+  window.addEventListener('focus', () => {
+    if (journalOwner !== sessionUserId()) loadJournal();
+  }, { signal:listenerController.signal });
   openMap();
   loadRegionFoods();
+  loadJournal();
 
   return () => {
     disposed = true;
+    cancelAnimationFrame(photoRenderFrame);
+    clearJournalImages();
     photoPreviewUrls.forEach(url=>URL.revokeObjectURL(url));photoPreviewUrls=[];
     listenerController.abort();
     map.replaceChildren();

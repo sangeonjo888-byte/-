@@ -55,16 +55,6 @@
   cursor: pointer;
 }
 
-.review-area-chevron {
-  position: absolute;
-  right: 12px;
-  width: 7px;
-  height: 7px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-}
-
 .review-area-tabs button.is-active {
   background: #ead5b3;
   color: #4b321e;
@@ -410,6 +400,27 @@
   text-decoration: none;
 }
 
+.review-subject-name-row {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.review-subject-name-row > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.review-subject-count {
+  flex: 0 0 auto;
+  color: #80634a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .review-subject-photo {
   display: block;
   width: 100%;
@@ -716,8 +727,6 @@
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
-
-
 
 .reviews-page-shell > .reviews-main,
 .reviews-page-shell > .reviews-composer-screen {

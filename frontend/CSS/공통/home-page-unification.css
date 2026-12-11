@@ -919,6 +919,19 @@
   object-fit: contain;
 }
 
+.app-shell.finder-shell .found-food-photo {
+  height: auto;
+  min-height: 0;
+}
+
+.app-shell.finder-shell .found-food-photo > .empty-food-image,
+.app-shell.finder-shell .found-food-photo > .food-image-name-fallback {
+  height: auto;
+  min-height: 176px;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+
 .app-shell.encyclopedia-shell .encyclopedia-photo {
   height: auto;
   min-height: 0;

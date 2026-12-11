@@ -76,7 +76,6 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
 #mapScreen .map-area.is-selectable{cursor:pointer}
 #mapScreen #koreaSvg.province-map .map-area{fill:transparent!important;stroke:none!important;pointer-events:all}
 #mapScreen #koreaSvg.province-map .map-area.dokdo-island{fill:var(--province-fill,#657653)!important;stroke:#4d5040!important;stroke-width:.65px!important;pointer-events:none!important;cursor:default!important}
-#mapScreen #koreaSvg.province-map :is(.dong-boundary-layer,.map-label){display:none!important}
 #mapScreen #koreaSvg.province-map .map-label{display:none!important}
 #mapScreen #koreaSvg.province-map .map-area.map-area-city {
   stroke: #514a36 !important;
@@ -97,14 +96,14 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
 #mapScreen #koreaSvg.province-map .map-area.has-gold-record:not(.selected){fill:transparent!important;stroke:none!important;filter:none!important;vector-effect:non-scaling-stroke}
 #mapScreen #koreaSvg.province-map .province-fill{fill:var(--province-fill,#657653);stroke:none;pointer-events:none}
 #mapScreen #koreaSvg.province-map .province-fill.has-gold-record{fill:url(#province-gold-fill)!important}
-#mapScreen .dong-boundary-layer{pointer-events:none}
-#mapScreen .dong-outline{fill:none;stroke:#a7aa88;stroke-width:.38;stroke-opacity:.78;vector-effect:non-scaling-stroke}
 #mapScreen .map-area.selected{fill:#b95f3f;stroke:#f6dfb5;stroke-width:1.5;filter:drop-shadow(0 0 1.5px #21170f)}
 #mapScreen #koreaSvg.province-map .map-area.selected{fill:transparent!important;stroke:none!important;filter:none!important}
 #mapScreen #koreaSvg.province-map .map-area.selected.has-gold-record{fill:transparent!important;stroke:none!important;filter:none!important}
 #mapScreen .map-record-marker{pointer-events:none}
 #mapScreen .map-record-marker .marker-pin,#mapScreen .map-photo-marker .marker-pin{fill:#e8d7b5;stroke:#754b2f;stroke-width:2;vector-effect:non-scaling-stroke}
 #mapScreen .map-record-marker .marker-center{fill:#d8c39f;stroke:#754b2f;stroke-width:1.5;vector-effect:non-scaling-stroke}
+#mapScreen .map-record-marker.is-preview .marker-pin{fill:#ed493f;stroke:#a92d26;stroke-width:1.7}
+#mapScreen .map-record-marker.is-preview .marker-center{fill:#fff;stroke:#a92d26;stroke-width:1.7}
 #mapScreen .map-photo-marker{pointer-events:none}
 #mapScreen .map-photo-marker .map-photo{pointer-events:none}
 #mapScreen .map-photo-marker .marker-photo-ring{fill:none;stroke:#f6f4ed;stroke-width:2;vector-effect:non-scaling-stroke}
@@ -159,7 +158,7 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
 
 /* Center the photo picker icon and let the native file input stay accessible but invisible. */
 #mapScreen .map-photo-picker{position:relative;display:block;box-sizing:border-box;min-height:54px;padding:8px;border:1px dashed #90714b;border-radius:9px;background:#f0dfc2;cursor:pointer}
-#mapScreen .map-photo-upload-heading{display:flex;align-items:center;gap:6px;position:relative;margin-bottom:-8px;color:#87543a;font-size:12px;font-weight:700}
+#mapScreen .map-photo-upload-heading{display:flex;align-items:center;gap:6px;position:relative;margin-bottom:0;color:#87543a;font-size:12px;font-weight:700}
 #mapScreen .map-photo-upload-heading .map-photo-upload-label{color:inherit}
 #mapScreen .travel-form input.map-photo-input{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 #mapScreen .map-photo-picker-button{display:grid;box-sizing:border-box;width:42px;height:42px;place-items:center;border:1px solid #ad835b;border-radius:8px;background:#f7e9d2;color:#87543a;cursor:pointer;justify-self:center}
@@ -193,6 +192,7 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
 #mapScreen .region-detail-view .my-records .section-row>div{min-width:0}
 #mapScreen .region-detail-view .my-records .section-row>div .heading-help-row{z-index:3;width:auto;gap:7px}
 #mapScreen .region-detail-view .my-records .section-row>div .heading-help-row h2{margin:0}
+#mapScreen .region-detail-view .my-records .heading-help-row>.region-record-count{flex:none;margin:0;padding:0;color:#bd9451;font-size:13px;line-height:1.2}
 #mapScreen .region-detail-view .my-records .section-row>div .heading-help-row .heading-help-tooltip{letter-spacing:normal;text-align:left}
 #mapScreen .region-detail-view .my-records .map-kicker{margin:0 0 3px;text-align:left}
 #mapScreen .region-detail-view .my-records h2{margin:0;font-size:18px;line-height:1.45;text-align:left}
@@ -458,10 +458,13 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
 
 /* Replace the browser-native date popup with a map-screen hanji calendar. */
 #mapScreen .map-date-control{position:relative;display:flex;align-items:stretch;width:100%}
+#mapScreen .map-date-control:has(>.map-date-calendar:not([hidden])){flex-wrap:wrap}
+#mapScreen .map-date-label{position:relative;z-index:2}
 #mapScreen .map-date-control .map-date-input{box-sizing:border-box;flex:1;min-width:0;padding-right:46px;border-color:#a88b66;background:#f2e5cf;color:#38291e;font:500 16px var(--font);cursor:pointer}
-#mapScreen .map-date-trigger{position:absolute;top:0;right:0;display:grid;width:44px;height:100%;min-height:44px;place-items:center;border:0;border-radius:0 10px 10px 0;background:transparent;color:#805436;cursor:pointer}
+#mapScreen .map-date-trigger{position:absolute;top:0;right:0;z-index:1;display:grid;width:44px;height:44px;min-height:44px;place-items:center;border:0;border-radius:0 10px 10px 0;background:transparent;color:#805436;cursor:pointer}
 #mapScreen .map-date-trigger svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#mapScreen .map-date-calendar{position:absolute;z-index:22;top:calc(100% + 6px);left:0;box-sizing:border-box;width:min(100%,340px);padding:12px;border:1px solid #a98256;border-radius:12px;background:linear-gradient(145deg,#fff3dc,#f1dfc2);color:#38291e;box-shadow:0 12px 28px #1d120c55}
+#mapScreen .map-date-calendar{position:absolute;z-index:100;top:calc(100% + 6px);left:0;box-sizing:border-box;width:min(100%,340px);padding:12px;border:1px solid #a98256;border-radius:12px;background:linear-gradient(145deg,#fff3dc,#f1dfc2);color:#38291e;box-shadow:0 12px 28px #1d120c55}
+#mapScreen .map-date-calendar:not([hidden]){position:relative;top:auto;left:auto;flex:0 0 100%;width:100%;max-width:340px;margin-top:6px}
 #mapScreen .map-date-calendar[hidden]{display:none!important}
 #mapScreen .map-date-calendar-head{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:6px;margin-bottom:8px;text-align:center}
 #mapScreen .map-date-calendar-head strong{font-size:15px;color:#543821}
@@ -911,7 +914,8 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
 /* Keep the visit-province menu inside the mobile app viewport. */
 #root .app-shell.map-app-shell #mapScreen .travel-form > .map-province-field {
   position: relative;
-  z-index: 12;
+  z-index: 50;
+  isolation: isolate;
 }
 #root .app-shell.map-app-shell #mapScreen .map-province-select {
   position: relative;
@@ -951,13 +955,14 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
   left: 0;
   display: block;
   width: min(100%, 360px);
-  max-height: 280px;
+  max-height: 360px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid #ad9167;
   border-radius: 10px;
   background: #f4ead8;
+  opacity: 1;
   color: #382417;
   box-shadow: 0 8px 22px #1b120b55;
   scrollbar-width: thin;
@@ -968,13 +973,13 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
 #root .app-shell.map-app-shell #mapScreen .map-province-option {
   display: block;
   width: 100%;
-  min-height: 44px;
-  padding: 9px 11px;
+  min-height: 34px;
+  padding: 6px 11px;
   border: 0;
   border-bottom: 1px solid #e1cfb2;
   background: transparent;
   color: #382417;
-  font: 400 13px/1.45 var(--font);
+  font: 400 12px/1.3 var(--font);
   text-align: left;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -1509,21 +1514,22 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
 }
 
 #root .app-shell.map-app-shell #mapScreen .travel-record-form-card .travel-form > button[type="submit"].full-button {
-  display: block;
+  display: inline-flex;
   justify-self: start;
+  align-items: center;
+  justify-content: center;
   width: auto;
-  min-height: 0;
+  min-height: 32px;
   margin: 0;
-  padding: 2px 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  color: #a24d30;
-  font: 700 14px/1.4 var(--font);
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  padding: 5px 10px;
+  border: 1px solid #783d2c;
+  border-radius: 7px;
+  background: #97492f;
+  box-shadow: 0 1px 2px rgb(40 20 8 / 12%);
+  color: #fff5e8;
+  font: 700 13px/1.3 var(--font);
+  text-align: center;
+  text-decoration: none;
 }
 
 #root .app-shell.map-app-shell #mapScreen .travel-record-form-card .travel-form > button[type="submit"].full-button:focus-visible {
@@ -1588,7 +1594,96 @@ html[lang="id"] #mapScreen :is(.map-zoom-hint, .map-visit-hint) > [lang="id"] {
   text-align: center;
 }
 
-#root .map-app-shell:has(#mapScreen .map-page-view .map-panel:not(.has-selected-region)) > .app-header .app-back-button {
+#root .map-app-shell:has(#mapScreen .map-page-view .map-panel:not(.has-selected-region):not(.is-zoomed)) > .app-header .app-back-button {
   display: none;
 }
 
+
+#mapScreen .map-details-arrow {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #95613c;
+  border-radius: 50%;
+  background: #f2dfbf;
+  color: #8b462c;
+  cursor: pointer;
+  box-shadow: 0 2px 7px #1b16128c;
+}
+#mapScreen .map-details-arrow[hidden] { display: none; }
+#mapScreen .map-details-arrow:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+/* 지도 방문 기록의 확인·작성·저장 동작은 문구에 맞는 작은 버튼으로 표시합니다. */
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-record-actions > .map-record-text-action,
+#root .app-shell.map-app-shell #mapScreen .travel-record-form-card .travel-form > .map-record-text-action,
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card > .full-button {
+  display: inline-flex;
+  justify-self: start;
+  align-self: start;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 0;
+  min-height: 32px;
+  height: auto;
+  margin: 0;
+  padding: 5px 10px;
+  border: 1px solid #a8875e;
+  border-radius: 7px;
+  background: #f4e8d2;
+  box-shadow: 0 1px 2px rgb(40 20 8 / 12%);
+  color: #594630;
+  font: 700 13px/1.3 var(--font);
+  text-align: center;
+  text-decoration: none;
+  text-underline-offset: 0;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-record-actions > .record-write-link,
+#root .app-shell.map-app-shell #mapScreen .travel-record-form-card .travel-form > button[type="submit"].map-record-text-action,
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card > .full-button {
+  border-color: #783d2c;
+  background: #97492f;
+  color: #fff5e8;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-form-card .travel-form > button[type="submit"].map-record-text-action {
+  text-decoration: none;
+}
+
+#root .app-shell.map-app-shell #mapScreen .region-detail-view .region-record-actions > .map-record-text-action:focus-visible,
+#root .app-shell.map-app-shell #mapScreen .travel-record-form-card .travel-form > .map-record-text-action:focus-visible,
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card > .full-button:focus-visible {
+  outline: 2px solid #8a4529;
+  outline-offset: 2px;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card > .full-button {
+  display: flex;
+  margin: 12px auto 0;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card .record-card-thumb > .record-placeholder {
+  background: #e7d3b1;
+  color: #5b442d;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+#root .app-shell.map-app-shell #mapScreen .travel-record-list-card .record-card > span:nth-child(2) > small > span:first-child {
+  color: #594630;
+  font-size: 11px;
+  line-height: 1.35;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}

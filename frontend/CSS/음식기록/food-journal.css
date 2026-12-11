@@ -214,3 +214,4 @@
 }
 #root .app-shell.journal-shell .bottom-nav button { color: var(--journal-text); }
 #root .app-shell.journal-shell .bottom-nav button.active { color: var(--journal-red); background: #f4ded6; border-radius: 9px; }
+

@@ -1,16 +1,34 @@
 import { useDialogFocus } from '../../JS/공통/useDialogFocus.js';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { translate, useLanguage } from './i18n/language.js';
-import { api, hasSession, storeSession } from '../../JS/공통/backendApi.js';
-import { foodCategories } from '../../JS/음식 도감/foodCatalog.js';
-import FoodCategoryIcon from '../음식도감/FoodCategoryIcon.jsx';
+import { KFoodWelcomeScreen } from '../로딩_시작_홈/KFoodEntryScreens.jsx';
+import { api, hasSession, logoutSession } from '../../JS/공통/backendApi.js';
 import { ProfileAvatar } from './ProfileIcon.jsx';
-import '../../CSS/공통/category-menu.css';
+import GoogleLoginButton from './GoogleLoginButton.jsx';
+import LanguageSelector from './i18n/LanguageSelector.jsx';
+import '../../CSS/공통/profile-sidebar-login.css';
+import '../../CSS/공통/profile-sidebar-reference.css';
+import googleMark from '../../assets/entry/google-g-logo.png';
+
+const nicknameStorageKey = 'kfoodNickname';
+const visitRecordsPath = '/map?view=records';
+function SidebarIcon({ name }) {
+  const paths = {
+    profile: <><circle cx="12" cy="8" r="3" /><path d="M5 20v-2a7 7 0 0 1 14 0v2z" /></>,
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 4h2" /></>,
+    heart: <path d="M20.8 8.5c0 4.7-8.8 10.7-8.8 10.7S3.2 13.2 3.2 8.5a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2z" />,
+    review: <><path d="M5 3h10l4 4v14H5zM15 3v4h4" /><path d="M8 11h8m-8 3h8m-8 3h5" /></>,
+    settings: <><circle cx="12" cy="12" r="3" /><path d="M10 2h4l.6 2.3 2 .9 2.1-1.1 2.8 2.8-1.1 2.1.9 2L23 11v4l-2.3.6-.9 2 1.1 2.1-2.8 2.8-2.1-1.1-2 .9L14 23h-4l-.6-2.3-2-.9-2.1 1.1-2.8-2.8 1.1-2.1-.9-2L1 15v-4l2.3-.6.9-2-1.1-2.1 2.8-2.8 2.1 1.1 2-.9z" /></>,
+    logout: <><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5" /><path d="m14 8 4 4-4 4M8 12h10" /></>,
+  };
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+}
 
 export default function ProfileSidebar({
   isOpen,
   isLoggedIn,
+  onOpen,
   onClose,
   onLogout,
   guidePageEnabled,
@@ -21,62 +39,169 @@ export default function ProfileSidebar({
   const language = useLanguage();
   // Treat a stale UI flag as a guest unless an authenticated backend session
   // is present. This keeps member-only rows out of guest sidebars everywhere.
-  const isAuthenticated = Boolean(isLoggedIn && hasSession());
-  const [isRendered, setIsRendered] = useState(isOpen);
-  const [isVisible, setIsVisible] = useState(false);
-  const [encyclopediaCategoriesOpen, setEncyclopediaCategoriesOpen] = useState(false);
+  const [localAuthOverride, setLocalAuthOverride] = useState(false);
+  const isAuthenticated = Boolean((isLoggedIn || localAuthOverride) && hasSession());
+  const drawerId = useId();
+  const loginDialogId = useId();
+  const loginDialogRef = useRef(null);
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [loginMessage, setLoginMessage] = useState('');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [storedGuidePageEnabled, setStoredGuidePageEnabled] = useState(
-    () => localStorage.getItem('kfoodGuidePageEnabled') !== 'false'
+    () => localStorage.getItem('kfoodGuidePageEnabled.v2') !== 'false'
   );
+  const [nickname, setNickname] = useState(() => localStorage.getItem(nicknameStorageKey) || '');
   const drawerDragRef = useRef(null);
   const drawerDragFrameRef = useRef(null);
   const drawerDragPendingRef = useRef(null);
   const suppressDrawerClickRef = useRef(false);
+  const triggerSwipeRef = useRef(null);
+  const suppressTriggerClickRef = useRef(false);
   const isGuidePageEnabled = guidePageEnabled ?? storedGuidePageEnabled;
+
   useEffect(() => {
-    if (isOpen) {
-      setIsRendered(true);
-      const animationFrame = window.requestAnimationFrame(() => setIsVisible(true));
-      return () => window.cancelAnimationFrame(animationFrame);
+    if (!onOpen || isOpen) return;
+    let start = null;
+    function startEdgeSwipe(event) {
+      const touch = event.touches[0];
+      const shell = panelRef.current?.parentElement.getBoundingClientRect();
+      start = event.touches.length === 1 && shell
+        && touch.clientX >= shell.right - 56 && touch.clientX <= shell.right
+        && !event.target.closest('.account-drawer-edge-trigger, dialog, input, select, textarea, [data-swipe-back="off"]')
+        ? { x: touch.clientX, y: touch.clientY } : null;
+    }
+    function finishEdgeSwipe(event) {
+      const touch = event.changedTouches[0];
+      if (start && touch) {
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
+        if (dx < -28 && Math.abs(dx) > Math.abs(dy) * 1.15) onOpen();
+      }
+      start = null;
+    }
+    function cancelEdgeSwipe() { start = null; }
+    document.addEventListener('touchstart', startEdgeSwipe, { passive: true });
+    document.addEventListener('touchend', finishEdgeSwipe, { passive: true });
+    document.addEventListener('touchcancel', cancelEdgeSwipe, { passive: true });
+    return () => {
+      document.removeEventListener('touchstart', startEdgeSwipe);
+      document.removeEventListener('touchend', finishEdgeSwipe);
+      document.removeEventListener('touchcancel', cancelEdgeSwipe);
+    };
+  }, [onOpen, isOpen]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setNickname('');
+      return undefined;
     }
 
-    setIsVisible(false);
-    // Keep the drawer mounted until its transform transition has fully settled.
-    const closeTimer = window.setTimeout(() => setIsRendered(false), 360);
-    return () => window.clearTimeout(closeTimer);
-  }, [isOpen]);
+    let active = true;
+    const cachedNickname = localStorage.getItem(nicknameStorageKey) || '';
+    setNickname(cachedNickname);
+    if (isOpen) {
+      api('/auth/me', { auth: true })
+        .then(user => {
+          if (!active) return;
+          const nextNickname = user.nickname_configured === false ? '' : user.nickname || '';
+          setNickname(nextNickname);
+          if (nextNickname) localStorage.setItem(nicknameStorageKey, nextNickname);
+          else localStorage.removeItem(nicknameStorageKey);
+        })
+        .catch(() => {});
+    }
 
+    const syncNickname = event => {
+      if (event.type === 'storage' && event.key !== nicknameStorageKey) return;
+      setNickname(localStorage.getItem(nicknameStorageKey) || '');
+    };
+    window.addEventListener('storage', syncNickname);
+    window.addEventListener('kfood:nickname-change', syncNickname);
+    return () => {
+      active = false;
+      window.removeEventListener('storage', syncNickname);
+      window.removeEventListener('kfood:nickname-change', syncNickname);
+    };
+  }, [isAuthenticated, isOpen]);
   useEffect(() => () => {
     if (drawerDragFrameRef.current !== null) window.cancelAnimationFrame(drawerDragFrameRef.current);
   }, []);
+  useEffect(() => {
+    if (isOpen) suppressDrawerClickRef.current = false;
+    else closeLogin();
+  }, [isOpen]);
+
+  useLayoutEffect(() => {
+    if (!isOpen || !isLoginOpen || isAuthenticated) return;
+    const dialog = loginDialogRef.current;
+    function keepModalKeys(event) {
+      if (event.key === 'Escape' || event.key === 'Tab') event.stopPropagation();
+    }
+    dialog.addEventListener('keydown', keepModalKeys);
+    dialog.showModal();
+    return () => {
+      dialog.removeEventListener('keydown', keepModalKeys);
+      dialog.close();
+    };
+  }, [isOpen, isLoginOpen, isAuthenticated]);
+
+  useEffect(() => {
+    if (!guideOpen) return undefined;
+    const previousFocus = document.activeElement;
+    const onKeyDown = event => {
+      if (event.key === 'Escape') setGuideOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.querySelector('.account-guide-popup-close')?.focus();
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      previousFocus?.focus?.();
+    };
+  }, [guideOpen]);
 
   const panelRef = useDialogFocus(isOpen, onClose);
-  if (!isRendered) return null;
+  const openClass = isOpen ? ' is-open' : '';
 
-  const openClass = isOpen && isVisible ? ' is-open' : '';
-
-  function openLogin() {
-    sessionStorage.removeItem('kfoodBackScreen');
-    sessionStorage.removeItem('kfoodReturnToFinder');
-    sessionStorage.removeItem('kfoodReturnToProfile');
-    sessionStorage.removeItem('kfoodReturnToFoodEncyclopedia');
-
-    if (location.pathname === '/') {
-      sessionStorage.setItem('kfoodBackScreen', 'home');
-      sessionStorage.setItem('kfoodReturnToProfile', 'true');
-    } else if (location.pathname === '/food-finder' || location.pathname === '/food-encyclopedia') {
-      sessionStorage.setItem('kfoodReturnToFinder', 'true');
-    }
-
+  function openDestination(path) {
     onClose();
-    navigate('/?screen=login');
+    if (path === visitRecordsPath && location.pathname === '/map') {
+      window.dispatchEvent(new CustomEvent('kfood:show-map-records'));
+    } else {
+      navigate(path);
+    }
+  }
+
+  function chooseDestination(path) {
+    if (isAuthenticated) {
+      openDestination(path);
+      return;
+    }
+    setLoginMessage('');
+    setIsLoginOpen(true);
+  }
+
+  function closeLogin() {
+    setIsLoginOpen(false);
+    setLoginMessage('');
+  }
+
+  function finishSidebarLogin() {
+    if (!hasSession()) {
+      setLoginMessage('Google 로그인 요청에 실패했어요.');
+      return;
+    }
+    sessionStorage.setItem('kfoodLoggedIn', 'true');
+    setLocalAuthOverride(true);
+    closeLogin();
+    window.dispatchEvent(new CustomEvent('kfood:auth-state-change', { detail: { loggedIn: true } }));
   }
 
   function logout() {
-    const revokeSession = hasSession()
-      ? api('/auth/logout', { method: 'POST', auth: true }).catch(() => {})
-      : Promise.resolve();
-    storeSession(null);
+    const revokeSession = logoutSession().catch(() => {});
+    localStorage.removeItem(nicknameStorageKey);
+    setLocalAuthOverride(false);
+    closeLogin();
     ['kfoodBackScreen', 'kfoodReturnToFinder', 'kfoodReturnToProfile', 'kfoodReturnToFoodEncyclopedia', 'kfoodMapReturn']
       .forEach(key => sessionStorage.removeItem(key));
     onClose();
@@ -85,24 +210,16 @@ export default function ProfileSidebar({
     return revokeSession;
   }
 
-  function openMapRecords() {
-    onClose();
-    if (location.pathname === '/map') {
-      window.dispatchEvent(new CustomEvent('kfood:show-map-records'));
-      return;
-    }
-    navigate('/map?view=records');
-  }
-
   function updateGuidePageEnabled(enabled) {
     setStoredGuidePageEnabled(enabled);
-    localStorage.setItem('kfoodGuidePageEnabled', String(enabled));
+    localStorage.setItem('kfoodGuidePageEnabled.v2', String(enabled));
     onGuidePageEnabledChange?.(enabled);
   }
 
   function startDrawerDrag(event) {
+    if (!isOpen) return;
     const startedOnBackdrop = event.currentTarget.classList.contains('account-drawer-backdrop');
-    if (event.button !== 0 || (!startedOnBackdrop && event.target.closest('a, button, input, select, textarea'))) return;
+    if (event.button !== 0 || (!startedOnBackdrop && event.target.closest('a, button, input, select, textarea, summary'))) return;
     const panel = panelRef.current;
     if (!panel) return;
     drawerDragRef.current = {
@@ -192,14 +309,15 @@ export default function ProfileSidebar({
         className={'account-drawer-backdrop' + openClass}
         type="button"
         aria-label="사이드바 닫기"
+        inert={!isOpen}
         tabIndex={-1}
         onClick={onClose}
       />
       <aside
         ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        className={'account-drawer' + openClass}
+        role={isOpen ? 'dialog' : undefined}
+        aria-modal={isOpen || undefined}
+        className={'account-drawer account-drawer--reference' + openClass}
         aria-label="프로필 사이드바"
         onPointerDown={startDrawerDrag}
         onPointerMove={moveDrawerDrag}
@@ -212,104 +330,138 @@ export default function ProfileSidebar({
           event.stopPropagation();
         }}
       >
-        <div className="account-drawer-user">
-          <ProfileAvatar />
-          <div>
-            <strong>{isAuthenticated ? '회원님, 반가워요' : '비회원으로 이용 중이에요'}</strong>
-          </div>
-        </div>
+        <button type="button" className="account-drawer-edge-trigger"
+          aria-label={isOpen ? '사이드바 닫기' : '프로필 메뉴 열기'}
+          aria-controls={drawerId} aria-expanded={isOpen}
+          onPointerDown={event => {
+            if (!event.isPrimary || event.button !== 0) return;
+            suppressTriggerClickRef.current = false;
+            triggerSwipeRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerUp={event => {
+            const start = triggerSwipeRef.current;
+            triggerSwipeRef.current = null;
+            if (start?.id !== event.pointerId) return;
+            const dx = event.clientX - start.x;
+            const min = event.pointerType === 'touch' ? 24 : 32;
+            const slope = event.pointerType === 'touch' ? 1.15 : 1.25;
+            if (Math.abs(dx) < min || Math.abs(dx) <= Math.abs(event.clientY - start.y) * slope) return;
+            suppressTriggerClickRef.current = true;
+            if (dx < 0 && !isOpen) onOpen?.();
+            if (dx > 0 && isOpen) onClose();
+          }}
+          onPointerCancel={() => { triggerSwipeRef.current = null; }}
+          onClick={() => {
+            if (!suppressTriggerClickRef.current) (isOpen ? onClose : onOpen)?.();
+            suppressTriggerClickRef.current = false;
+          }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3" /><path d="M4.5 21c.3-4.6 3-7 7.5-7s7.2 2.4 7.5 7" /></svg>
+        </button>
+        <div id={drawerId} className="account-drawer-content" inert={!isOpen} aria-hidden={!isOpen}>
+          <div className="account-drawer-scroll">
+            <div className="account-drawer-user">
+              <ProfileAvatar icon={isAuthenticated ? undefined : 'wood-1'} />
+              <div>
+                {isAuthenticated && nickname
+                  ? <strong>{nickname}</strong>
+                  : <button
+                    type="button"
+                    className="account-drawer-login-entry"
+                    onClick={() => {
+                      setLoginMessage('');
+                      setIsLoginOpen(true);
+                    }}
+                  >
+                    <strong>{translate('로그인하기', language)}</strong>
+                  </button>}
+              </div>
+            </div>
 
-        {isAuthenticated ? (
-          <>
             <nav className="account-drawer-menu" aria-label="프로필 메뉴">
-              <Link to="/profile/edit" onClick={onClose}>
-                <span className="account-drawer-icon" aria-hidden="true">♙</span>
-                <span>개인 정보 및 수정</span>
-              </Link>
-              <Link to="/profile" onClick={onClose}>
-                <span className="account-drawer-icon" aria-hidden="true">▤</span>
+              <button type="button" onClick={() => chooseDestination('/profile/edit')}>
+                <span className="account-drawer-icon"><SidebarIcon name="profile" /></span>
+                <span>{translate('마이페이지', language)}</span>
+              </button>
+              <button type="button" onClick={() => chooseDestination('/profile')}>
+                <span className="account-drawer-icon"><SidebarIcon name="heart" /></span>
                 <span>{translate('관심 목록', language)}</span>
-              </Link>
+              </button>
               <Link to="/reviews" onClick={onClose}>
-                <span className="account-drawer-icon" aria-hidden="true">☆</span>
+                <span className="account-drawer-icon"><SidebarIcon name="review" /></span>
                 <span>{translate('리뷰', language)}</span>
               </Link>
-              <button type="button" onClick={openMapRecords}>
-                <span className="account-drawer-icon" aria-hidden="true">⌖</span>
-                <span>{translate('지도 기록', language)}</span>
+              <button type="button" onClick={() => chooseDestination(visitRecordsPath)}>
+                <span className="account-drawer-icon"><SidebarIcon name="calendar" /></span>
+                <span>{translate('방문 기록', language)}</span>
               </button>
+              <button type="button" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(open => !open)}>
+                <span className="account-drawer-icon"><SidebarIcon name="settings" /></span>
+                <span>{translate('설정', language)}</span>
+              </button>
+              {settingsOpen && <label className="account-drawer-guide-setting account-drawer-reference-guide">
+                <span>{translate('가이드 표시', language)}</span>
+                <input type="checkbox" role="switch" aria-label={translate('가이드 표시', language)} checked={isGuidePageEnabled} onChange={event => updateGuidePageEnabled(event.target.checked)} />
+              </label>}
+              {settingsOpen && <button type="button" className="account-drawer-show-guide" onClick={() => setGuideOpen(true)}>
+                {translate('가이드 보기', language)}
+              </button>}
             </nav>
-          </>
-        ) : (
-          <section className="account-drawer-login">
-            <span className="account-drawer-icon" aria-hidden="true">♙</span>
-            <p>로그인을 하셔야 기록이 저장됩니다</p>
-            <button className="button button-red" type="button" onClick={openLogin}>
-              로그인하기
-            </button>
-            <button className="account-drawer-continue" type="button" onClick={onClose}>
-              계속 둘러보기
-            </button>
-          </section>
-        )}
-
-        <section
-          id="profileMegaMenu"
-          className="account-drawer-mega-menu"
-          aria-label="전체 메뉴"
-        >
-          <div className="mega-menu-grid account-drawer-mega-grid">
-            <label className={`account-drawer-guide-setting account-drawer-guide-setting--grid ${isGuidePageEnabled ? 'is-enabled' : 'is-disabled'}`}>
-              <span className="account-drawer-guide-copy">
-                <strong>{translate('Guide', language)}</strong>
-              </span>
-              <input
-                type="checkbox"
-                role="switch"
-                aria-label={translate(isGuidePageEnabled ? '가이드 끄기' : '가이드 켜기', language)}
-                checked={isGuidePageEnabled}
-                onChange={event => updateGuidePageEnabled(event.target.checked)}
-              />
-            </label>
-            <Link to="/?openSearch=1" onClick={onClose}><span>음식찾기</span></Link>
-            <Link to="/store-combos" onClick={onClose}><span>편의점</span></Link>
-            <Link to="/challenge" onClick={onClose}><span>챌린지</span></Link>
-            <Link to="/map" onClick={onClose}><span>지도</span></Link>
-            <button
-              type="button"
-              aria-expanded={encyclopediaCategoriesOpen}
-              aria-controls="profile-encyclopedia-categories"
-              onClick={() => setEncyclopediaCategoriesOpen(open => !open)}
+          </div>
+          <footer className="account-drawer-footer-controls">
+            <div className="account-drawer-globe"><LanguageSelector showCurrentLanguage /></div>
+            {isAuthenticated && (
+              <button className="account-drawer-footer-logout" type="button" aria-label="로그아웃" onClick={logout}>
+                <span className="account-drawer-icon"><SidebarIcon name="logout" /></span>
+              </button>
+            )}
+          </footer>
+        </div>
+        {isOpen && isLoginOpen && !isAuthenticated && (
+          <>
+            <span className="account-drawer-login-scrim" aria-hidden="true" />
+            <dialog
+              ref={loginDialogRef}
+              className="account-drawer-login-popover"
+              aria-labelledby={loginDialogId}
+              onCancel={event => {
+                event.preventDefault();
+                closeLogin();
+              }}
+              onPointerDown={event => event.stopPropagation()}
+              onClick={event => {
+                if (event.target !== event.currentTarget) return;
+                const bounds = event.currentTarget.getBoundingClientRect();
+                if (event.clientX < bounds.left || event.clientX > bounds.right
+                  || event.clientY < bounds.top || event.clientY > bounds.bottom) closeLogin();
+              }}
             >
-              음식 도감 <span aria-hidden="true">{encyclopediaCategoriesOpen ? '−' : '⌄'}</span>
-            </button>
-          </div>
-          <div
-            id="profile-encyclopedia-categories"
-            className={'mega-menu-categories' + (encyclopediaCategoriesOpen ? ' is-open' : '')}
-            aria-hidden={!encyclopediaCategoriesOpen}
-            inert={!encyclopediaCategoriesOpen}
-          >
-            <nav className="category-menu-grid account-drawer-mega-grid" aria-label="음식 도감 카테고리">
-              {foodCategories.map(({ icon, name, route }) => (
-                <Link key={route} to={'/encyclopedia/' + route} onClick={onClose}>
-                  <span><FoodCategoryIcon icon={icon} /></span>
-                  <strong>{name}</strong>
-                </Link>
-              ))}
-            </nav>
-          </div>
-        </section>
-        {isAuthenticated && (
-          <div className="account-drawer-logout-footer">
-            <button className="account-drawer-logout" type="button" aria-label={translate('로그아웃', language)} title={translate('로그아웃', language)} onClick={logout}>
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M14 16l4-4-4-4M8 12h10" />
-              </svg>
-            </button>
-          </div>
+              <h2 id={loginDialogId}>Google 로그인</h2>
+              <p>처음 오셨다면 Google 계정으로<br />가입까지 한 번에 진행돼요.</p>
+              <GoogleLoginButton onSuccess={finishSidebarLogin} onMessage={setLoginMessage}
+                label="계속하기" icon={googleMark} />
+              {loginMessage && <p className="account-drawer-login-message" role="status">{translate(loginMessage, language)}</p>}
+            </dialog>
+          </>
         )}
       </aside>
+      {guideOpen && <div className="account-guide-overlay" role="presentation" onClick={event => {
+        if (event.target === event.currentTarget) setGuideOpen(false);
+      }}>
+        <section className="account-guide-popup" role="dialog" aria-modal="true" aria-label={translate('Guide', language)}>
+          <button type="button" className="account-guide-popup-close" aria-label={translate('닫기', language)} onClick={() => setGuideOpen(false)}>×</button>
+          <KFoodWelcomeScreen
+            heading="Guide"
+            description="Review the main app features."
+            guidePageEnabled={isGuidePageEnabled}
+            onGuidePageEnabledChange={updateGuidePageEnabled}
+            showStartButton={false}
+            showGuideToggle={false}
+            showHeading={false}
+            showDescription={false}
+          />
+        </section>
+      </div>}
     </>
   );
 }

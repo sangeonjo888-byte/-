@@ -1,4 +1,4 @@
-"""Keep the original composition for convenience-store combination photos."""
+"""편의점 조합 사진의 원본 파일 메타데이터를 저장합니다."""
 
 from alembic import op
 import sqlalchemy as sa

@@ -32,7 +32,7 @@ export async function readSavedRecords() {
     const food = asFood(item);
     return Object.entries(actions).filter(([, flag]) => item[flag]).map(([action]) => ({
       foodId: food.id, foodName: food.name, category: getFoodCategoryName(food.category),
-      image: food.image, action
+      image: food.image, imageFallback: food.imageFallback, photos: food.photos, action
     }));
   });
 }

@@ -24,6 +24,6 @@ npm run typecheck
 npx expo export --platform android
 ```
 
-`npm test`는 통신 실패와 토큰 갱신 경합을 모의 환경에서 검사합니다. 카메라·사진 선택·지도 터치 등 실제 기기 검사는 별도로 필요합니다. Google 로그인은 별도 연동 예정이며 임시 인증 우회는 제공하지 않습니다.
+`npm test`는 통신 실패와 토큰 갱신 경합을 모의 환경에서 검사합니다. 카메라·사진 선택·지도 터치 등 실제 기기 검사는 별도로 필요합니다. Google 로그인은 백엔드의 Google OAuth 설정을 사용합니다. 설정 절차는 [백엔드 안내](../backend/README.md#google-로그인)를 참고합니다.
 
 API 연동 기준은 `../docs/frontend-integration.md`에 있습니다.

@@ -42,7 +42,6 @@ def environment(tmp_path,monkeypatch,request):
     monkeypatch.setattr(settings,'rate_limit_enabled',False)
     monkeypatch.setattr(settings,'demo_data',False)
     monkeypatch.setattr(settings,'catalog_source_media',False)
-    monkeypatch.setattr(settings,'allow_unreviewed_media',False)
     with Session(engine) as db:
         db.add(Food(food_id=1,name_ko='비빔밥',name_en='Bibimbap',description_ko='밥',description_en='mixed rice',category='rice',spice_level=1,eating_guide_ko='',eating_guide_en='',ingredient_summary_ko=[],ingredient_summary_en=[],verified=True,is_demo=False))
         db.add(Region(region_id=1,name_ko='서울',name_en='Seoul',map_x=1,map_y=1)); db.flush()

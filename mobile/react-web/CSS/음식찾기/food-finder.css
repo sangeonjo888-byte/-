@@ -41,3 +41,21 @@
   font-size: 12px;
   line-height: 1.45;
 }
+.finder-catalog-search {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 12px 0;
+}
+
+.finder-catalog-search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #8c6847;
+  border-radius: 8px;
+  background: #fff9ee;
+  color: #402818;
+  font: inherit;
+}

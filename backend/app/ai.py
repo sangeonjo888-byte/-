@@ -69,8 +69,7 @@ def model_pair(encoder):
                                    local_files_only=True)
         return model,processor
     except Exception as error:
-        logger.warning('analysis_model_unavailable encoder=%s error=%s detail=%s',
-                       encoder, type(error).__name__, error, exc_info=True)
+        logger.warning('analysis_model_unavailable encoder=%s error=%s', encoder, type(error).__name__)
         raise InputError(503,'MODEL_UNAVAILABLE','로컬 AI 모델을 준비 중입니다. 모델 다운로드 상태를 확인하세요.') from None
 
 def normalized(tensor):
@@ -436,13 +435,13 @@ def rank_foods(foods, photos, raw=None, description='', *, description_matches=N
     ranked = []
     for score, food in scored:
         exact_name, evidence = description_matches[food['food_id']]
-        # 정확한 음식명은 재료와 모델 유사도보다 먼저 반영합니다.
+        # 정확한 메뉴명은 재료나 모델 유사도보다 우선합니다.
         if exact_name:
-            score = 90 + 0.1 * score
+            score = 90 + .1 * score
         elif strongest_evidence:
-            score = 0.35 * score + 52 * evidence / strongest_evidence
+            score = .35 * score + 52 * evidence / strongest_evidence
         else:
-            score *= 0.88
+            score *= .88
         ranked.append((score, {**food, 'score': round(score, 2)}))
     return top_foods(ranked)
 

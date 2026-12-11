@@ -11,10 +11,11 @@ import CameraIcon from '../공통/CameraIcon.jsx';
 import FoodImage from '../공통/FoodImage.jsx';
 import { translate, useLanguage } from '../공통/i18n/language.js';
 import { scanMenuImage, translateMenuText } from '../../JS/공통/backendApi.js';
+import '../../CSS/공통/hover-help.css';
 import '../../CSS/음식찾기/menu-translation.css';
 
-function localizedLines(original = [], translated = []) {
-  return (original || []).map((line, index) => translated?.[index] || line);
+function localizedLines(original = [], translations = []) {
+  return original.map((line, index) => translations?.[index] || line).join(' · ');
 }
 
 export default function MenuTranslationPage() {
@@ -30,7 +31,8 @@ export default function MenuTranslationPage() {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
-  const [submitted, setSubmitted] = useState(null);
+  // 한국어 화면에서는 한국어 메뉴판을 영어로 읽는 기존 동작을 유지합니다.
+  const targetLanguage = language === 'ko' ? 'en' : language;
 
   useEffect(() => {
     if (!file) { setPreview(''); return undefined; }
@@ -40,61 +42,46 @@ export default function MenuTranslationPage() {
   }, [file]);
 
   function choosePhoto(camera = false) {
-    if (busy || !inputRef.current) return;
+    if (!inputRef.current) return;
     if (camera) { setCameraOpen(true); return; }
     inputRef.current.removeAttribute('capture');
     inputRef.current.click();
   }
 
   async function recognizeMenu() {
-    if (busy) return;
-    if (!file) {
-      setError(translate('메뉴판 사진을 먼저 선택해 주세요.', language));
-      return;
-    }
-    analyze('scan', file, language);
-  }
-
-  async function translateText(event) {
-    event?.preventDefault();
-    if (busy) return;
-    if (!text.trim()) {
-      setError(translate('메뉴 내용을 입력해 주세요.', language));
-      return;
-    }
-    analyze('translate', text, language);
-  }
-
-  function updateInput() {
-    setSubmitted(null);
-    setResult(null);
+    if (!file) return;
+    setBusy('scan');
     setError('');
-  }
-
-  async function analyze(kind, input, locale) {
-    setSubmitted({ kind, input, locale });
-    setBusy(kind);
-    setError('');
-    setResult(null);
     try {
-      const data = kind === 'scan' ? await scanMenuImage(input, locale) : await translateMenuText(input, locale);
+      const data = await scanMenuImage(file, targetLanguage);
       setResult(data);
-      if (kind === 'scan') setText(data?.text || '');
-    } catch {
-      setError(translate('요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.', language));
+      setText(data?.text || '');
+    } catch (failure) {
+      setError(translate(failure.message || '요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.', language));
     } finally {
       setBusy('');
     }
   }
 
-  useEffect(() => {
-    if (submitted && submitted.locale !== language && !busy) analyze(submitted.kind, submitted.input, language);
-  }, [submitted, language, busy]);
+  async function translateText(event) {
+    event?.preventDefault();
+    if (!text.trim()) {
+      setError(translate('메뉴 내용을 입력해 주세요.', language));
+      return;
+    }
+    setBusy('translate');
+    setError('');
+    try {
+      setResult(await translateMenuText(text, targetLanguage));
+    } catch (failure) {
+      setError(translate(failure.message || '요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.', language));
+    } finally {
+      setBusy('');
+    }
+  }
 
-  const resultLanguage = result?.language || 'en';
-  const showOrigin = item => localizedLines(item.origin, resultLanguage === 'en' ? item.origin_en : item.origin_translation);
-  const showNotes = item => localizedLines(item.notes, resultLanguage === 'en' ? item.notes_en : item.notes_translation);
-  const items = Array.isArray(result?.items) ? result.items : [];
+  const visibleResult = result?.language === targetLanguage ? result : null;
+  const items = Array.isArray(visibleResult?.items) ? visibleResult.items : [];
   const goBack = () => {
     if (location.key !== 'default' && Number(window.history.state?.idx) > 0) navigate(-1);
     else navigate('/?openSearch=1', { replace: true });
@@ -102,16 +89,21 @@ export default function MenuTranslationPage() {
 
   return (
     <div className="app-shell menu-translation-page">
-      <AppHeader showBrand={false} onBack={goBack} onProfileClick={() => setSidebarOpen(open => !open)} />
+      <AppHeader onBack={goBack} />
       <main className="menu-translation-main">
         <HanjiCard className="menu-translation-card">
           <header className="menu-translation-heading">
-            <h1>{translate('메뉴판 번역', language)}</h1>
-            <p>{translate('메뉴판을 촬영하면 글자를 읽고 음식 이름을 번역해요. 인식이 안 되면 메뉴를 직접 입력하세요.', language)}</p>
+            <div className="heading-help-row menu-translation-title-row" data-help-anchor="">
+              <h1>{translate('메뉴판 번역', language)}</h1>
+              <button type="button" className="heading-help-trigger"
+                aria-label={translate('메뉴판 번역 안내', language)} aria-describedby="menuTranslationIntroHelp">?</button>
+              <span className="heading-help-tooltip" id="menuTranslationIntroHelp" role="tooltip">
+                {translate('메뉴판을 촬영하면 글자를 읽고 음식 이름을 번역해요.', language)}
+              </span>
+            </div>
           </header>
 
-          <section className="menu-photo-section" aria-labelledby="menu-photo-step-title">
-            <h2 id="menu-photo-step-title" className="menu-step-heading"><span>1</span>{translate('메뉴판 사진 읽기', language)}</h2>
+          <section className="menu-photo-section" aria-label={translate('메뉴판 사진 읽기', language)}>
             <div className="menu-photo-preview">
               {preview ? <img src={preview} alt={translate('선택한 메뉴판 사진', language)} /> : (
                 <span>{translate('메뉴판 사진을 올리거나 촬영해 주세요.', language)}</span>
@@ -122,69 +114,69 @@ export default function MenuTranslationPage() {
               className="menu-photo-input"
               type="file"
               accept="image/*"
-              disabled={Boolean(busy)}
               aria-label={translate('메뉴판 사진 선택', language)}
               onChange={event => {
                 setFile(event.target.files?.[0] || null);
-                updateInput();
+                setResult(null);
+                setError('');
                 event.target.value = '';
               }}
             />
             <div className="menu-photo-actions">
-              <HanjiButton type="button" disabled={Boolean(busy)} onClick={() => choosePhoto(false)}><PhotoStackIcon />{translate('갤러리', language)}</HanjiButton>
-              <HanjiButton variant="red" type="button" disabled={Boolean(busy)} onClick={() => choosePhoto(true)}><CameraIcon />{translate('촬영', language)}</HanjiButton>
+              <HanjiButton type="button" onClick={() => choosePhoto(false)}><PhotoStackIcon />{translate('갤러리', language)}</HanjiButton>
+              <HanjiButton variant="red" type="button" onClick={() => choosePhoto(true)}><CameraIcon />{translate('촬영', language)}</HanjiButton>
             </div>
-            <HanjiButton variant="red" className="menu-translate-action" type="button" disabled={Boolean(busy)} onClick={recognizeMenu}>
-              {busy === 'scan' ? translate('메뉴판을 인식하고 있어요…', language) : translate('사진에서 메뉴 읽기', language)}
+            <HanjiButton variant="red" className="menu-translate-action" type="button" disabled={Boolean(busy) || !file} onClick={recognizeMenu}>
+              {busy === 'scan' ? translate('메뉴판을 인식하고 있어요…', language) : translate('번역하기', language)}
             </HanjiButton>
+            {error && <p className="menu-translation-error" role="alert">{error}</p>}
           </section>
 
-          <section className="menu-text-section" aria-labelledby="menu-text-step-title">
-            <h2 id="menu-text-step-title" className="menu-step-heading"><span>2</span>{translate('메뉴 글 확인 또는 직접 입력', language)}</h2>
+          <section className="menu-text-section">
+            <h2 id="menu-text-step-title" className="menu-step-heading">{translate('메뉴 글 확인 또는 직접 입력', language)}</h2>
             <form className="menu-text-form" aria-labelledby="menu-text-step-title" onSubmit={translateText}>
               <label className="sr-only" htmlFor="menu-source-text">{translate('메뉴 이름과 가격', language)}</label>
               <textarea
                 id="menu-source-text"
                 rows={4}
                 value={text}
-                readOnly={Boolean(busy)}
-                onChange={event => {
-                  setText(event.target.value);
-                  updateInput();
-                }}
+                onChange={event => setText(event.target.value)}
                 placeholder={translate('예: 비빔밥 10,000원\n김치찌개 8,000원', language)}
                 maxLength={4000}
               />
-              <HanjiButton variant="red" type="submit" disabled={Boolean(busy)}>
+              <HanjiButton variant="red" type="submit" disabled={Boolean(busy) || !text.trim()}>
                 {busy === 'translate' ? translate('메뉴를 번역하고 있어요…', language) : translate('입력한 메뉴 확인하기', language)}
               </HanjiButton>
             </form>
           </section>
+
         </HanjiCard>
 
-        {error && <p className="menu-translation-error" role="alert">{error}</p>}
-        {result && (
+        {visibleResult && (
           <section className="menu-translation-results" aria-live="polite">
             <h2>{translate('메뉴판 결과', language)}</h2>
-            {result.text && <p className="menu-result-source" translate="no">{result.text}</p>}
+            {visibleResult.text && <p className="menu-result-source">{visibleResult.text}</p>}
             {items.length ? items.map((item, index) => (
               <article className="menu-result-item" key={`${item.original || item.name || 'item'}-${index}`}>
                 <div className="menu-result-title">
-                  <strong translate="no">{(item.name_status === 'ocr_corrected' ? item.name : item.original) || item.name || item.recognized_name || '—'}</strong>
-                  {item.price_original && <span translate="no">{item.price_original}</span>}
+                  <strong>{item.original || item.name || item.recognized_name || '—'}</strong>
+                  {item.price_original && <span>{item.price_original}</span>}
                 </div>
-                <p className="menu-result-translation"><b>{translate('번역', language)}:</b> <span translate="no">{item.translation || item.short_translation || item.name}</span></p>
-                {!item.translation && <p>{translate('정확한 번역이 준비되지 않았어요.', language)}</p>}
-                {item.origin?.length > 0 && <p><b>{translate('원산지', language)}:</b> <span translate="no">{showOrigin(item).join(' · ')}</span></p>}
-                {item.notes?.length > 0 && <p><b>{translate('추가 정보', language)}:</b> <span translate="no">{showNotes(item).join(' · ')}</span></p>}
+                <p className="menu-result-translation"><b>{translate('번역 결과', language)}:</b> {item.translation || item.short_translation || translate('정확한 번역이 준비되지 않았어요.', language)}</p>
+                {(item.origin?.length > 0 || item.origin_en?.length > 0) && <p><b>{translate('원산지', language)}:</b> {localizedLines(item.origin, item.origin_translation || item.origin_en)}</p>}
+                {(item.notes?.length > 0 || item.notes_en?.length > 0) && <p><b>{translate('추가 정보', language)}:</b> {localizedLines(item.notes, item.notes_translation || item.notes_en)}</p>}
                 {item.candidates?.length > 0 && (
                   <div className="menu-result-candidates">
                     <b>{translate('비슷한 음식 후보', language)}</b>
                     <div className="menu-candidate-list">
                       {item.candidates.map((candidate, candidateIndex) => (
                         <div className="menu-candidate" key={`${candidate.food_id || candidate.name_ko || 'candidate'}-${candidateIndex}`}>
-                          <FoodImage food={{ id: candidate.food_id }} src={candidate.photos?.[0]} alt="" />
-                          <span translate="no">{candidate.name_localized || (resultLanguage === 'en' ? candidate.name_en || candidate.name_ko : candidate.name_ko)}</span>
+                          <FoodImage
+                            food={{ id: candidate.food_id, photos: candidate.photos, name_ko: candidate.name_ko, name_en: candidate.name_en }}
+                            fallbackLabel={candidate.name_ko || candidate.name_en || candidate.name}
+                            alt=""
+                          />
+                          <span>{candidate.name_localized || (language === 'en' ? candidate.name_en : candidate.name_ko) || candidate.name_en}</span>
                         </div>
                       ))}
                     </div>
@@ -192,19 +184,20 @@ export default function MenuTranslationPage() {
                 )}
               </article>
             )) : !result.text && <p>{translate('메뉴판을 읽지 못했어요.', language)}</p>}
-            {result.notes?.length > 0 && <ul className="menu-translation-notes">{showNotes(result).map((note, index) => <li key={`${note}-${index}`} translate="no">{note}</li>)}</ul>}
+            {result.notes?.length > 0 && <ul className="menu-translation-notes">{result.notes.map((note, index) => <li key={`${note}-${index}`}>{result.notes_translation?.[index] || note}</li>)}</ul>}
           </section>
         )}
       </main>
       <BottomNavigation />
       <FloatingScrollButton />
-      <ProfileSidebar isOpen={isSidebarOpen} isLoggedIn={sessionStorage.getItem('kfoodLoggedIn') === 'true'} onClose={() => setSidebarOpen(false)} />
+      <ProfileSidebar onOpen={() => setSidebarOpen(true)} isOpen={isSidebarOpen} isLoggedIn={sessionStorage.getItem('kfoodLoggedIn') === 'true'} onClose={() => setSidebarOpen(false)} />
       <LiveCameraCapture
         open={cameraOpen}
         onClose={() => setCameraOpen(false)}
         onCapture={capturedFile => {
           setFile(capturedFile);
-          updateInput();
+          setResult(null);
+          setError('');
         }}
       />
     </div>

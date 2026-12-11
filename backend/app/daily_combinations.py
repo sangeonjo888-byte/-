@@ -39,5 +39,7 @@ def recommended_combination(db, day):
 
     if recommendation is None or recommendation.combination_id is None:
         return None
-    choices = database_combinations(db, combination_id=recommendation.combination_id, include_demo=False)
+    choices = database_combinations(
+        db, combination_id=recommendation.combination_id, include_demo=False,
+    )
     return choices[0] if choices else None

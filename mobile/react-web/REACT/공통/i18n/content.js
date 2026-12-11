@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../../JS/공통/backendApi.js';
-import { translate, useLanguage } from './language.js';
+import { markLocalizedOutput, translate, useLanguage } from './language.js';
 import { reviewedCombinationTitleTranslation } from './reviewedTranslationOverrides.js';
 import { reviewedJapaneseComboDetailTranslation } from './reviewedJapaneseComboDetails.js';
 import {
@@ -161,7 +161,7 @@ export function useTranslatedContent(texts, enabled = true) {
   }, [key, language]);
   const relevant = state.key === key && state.language === language;
   return {
-    text: source => reviewedTranslation(language, source) || translations.get(cacheKey(language, source)) || source,
+    text: source => markLocalizedOutput(language, reviewedTranslation(language, source) || translations.get(cacheKey(language, source)) || source),
     status: relevant && state.status === 'loading' ? translate('번역된 내용을 불러오는 중이에요.', language)
       : relevant && state.status === 'error' ? translate('번역을 불러오지 못해 원문을 표시하고 있어요.', language) : ''
   };

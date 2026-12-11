@@ -203,8 +203,8 @@ body > #root {
 
 .app-shell header .profile-button > .profile-avatar {
   position: relative;
-  width: 26px;
-  height: 29px;
+  width: 24px;
+  height: 24px;
   justify-self: center;
   border: 0;
   transform: none;

@@ -23,6 +23,7 @@ from .entities import (Audit, ChallengeRecord, Credential, GradeHistory, LoginSe
                        SavedCombination, Ticket, TravelCheck, TravelPhoto, User, UserFood, UserStats, now)
 from .images import InputError
 from .storage import remove_photo
+from .nickname_policy import ensure_allowed_nickname
 
 router = APIRouter(prefix='/api/auth', tags=['auth'])
 logger = logging.getLogger(__name__)
@@ -188,6 +189,7 @@ def withdraw(data: EmailInput, user: User = Depends(current_user), db: Session =
 
 @router.put('/me/nickname')
 def update_nickname(data: NicknameInput, user: User = Depends(current_user), db: Session = Depends(get_session)):
+    ensure_allowed_nickname(data.nickname)
     key = digest(unicodedata.normalize('NFKC', data.nickname).casefold())
     owner = db.scalar(select(User.user_id).where(User.nickname_key == key, User.user_id != user.user_id))
     if owner is not None:

@@ -4,15 +4,17 @@ import type {ImagePickerAsset} from 'expo-image-picker';
 import {Text,useLanguage} from './i18n';
 import {Photo,request} from './api';
 import {menuOverlay} from './menuOverlay';
+import type {Locale} from './locales';
 import {Btn,Loading,Notice,PhotoCredit,pick,photoBody,u} from './ui';
 
-export type MenuCandidate={food_id:number;name_ko:string;name_en:string;photos:Photo[]};
-export type MenuItem={original:string;name:string;price:string;price_original?:string;price_status?:string;origin?:string[];origin_en?:string[];notes?:string[];notes_en?:string[];translation:string;short_translation?:string;translation_status:string;match_status:string;bbox:[number,number,number,number]|null;candidates:MenuCandidate[]};
-type ScanResult={text:string;items:MenuItem[];notes:string[];notes_en?:string[];image:{width:number;height:number}|null};
+export type MenuCandidate={food_id:number;name_ko:string;name_en:string;name_localized?:string|null;photos:Photo[]};
+export type MenuItem={original:string;name:string;price:string;price_original?:string;price_status?:string;origin?:string[];origin_en?:string[];origin_translation?:(string|null)[];notes?:string[];notes_en?:string[];notes_translation?:(string|null)[];translation:string;short_translation?:string;translation_status:string;match_status:string;bbox:[number,number,number,number]|null;candidates:MenuCandidate[]};
+type ScanResult={text:string;language:Locale;items:MenuItem[];notes:string[];notes_en?:string[];notes_translation?:(string|null)[];image:{width:number;height:number}|null};
 
 /** 메뉴판 좌표에 번역을 겹쳐 표시하고 선택한 음식만 팝업으로 엽니다. */
 export default function MenuScreen({base}:{base:string}) {
-  const {language}=useLanguage();
+  const {language,locale}=useLanguage();
+  const targetLocale=locale==='ko'?'en':locale;
   const L=(ko:string,en:string)=>language==='en'?en:ko;
   const window=useWindowDimensions();
   const [preview,setPreview]=useState('');
@@ -35,13 +37,17 @@ export default function MenuScreen({base}:{base:string}) {
     return()=>{run.current++;};
   },[base]);
 
+  useEffect(()=>{
+    if(photo.current) void scan(false,true);
+  },[targetLocale]);
+
   async function scan(camera:boolean,retry=false) {
     const id=++run.current;setBusy(true);setError('');
     try {
       const asset=retry?photo.current:await pick(camera);
       if(id!==run.current||!asset)return;
       photo.current=asset;setPreview(asset.uri);setResult(null);setSelected(null);setShowNotes(false);setZoom(1);
-      const value=await request<ScanResult>(base,'/api/menu/scan',{method:'POST',body:await photoBody(asset)});
+      const value=await request<ScanResult>(base,'/api/menu/scan',{method:'POST',body:await photoBody(asset,{language:targetLocale})});
       if(id!==run.current)return;
       if(!Array.isArray(value.items)||!value.image)throw new Error(L('메뉴 위치를 찾지 못했어요. 다시 촬영해 주세요.','Menu positions could not be found. Please retake the photo.'));
       setResult(value);
@@ -123,18 +129,18 @@ export default function MenuScreen({base}:{base:string}) {
               <NativeText style={u.subtitle}>{item.name}</NativeText>
               <Text preserveTypography translateContent style={u.text}>{item.price_status==='uncertain'?L('가격을 정확히 읽지 못했어요. 메뉴판 원본을 확인해 주세요.','Price is unclear. Please check the original menu.'):(item.price||L('가격 미표기','Price not shown'))}</Text>
               {item.price_status==='ocr_corrected'&&<NativeText style={u.small}>{L('숫자 인식 보정 · 원본: ','OCR number correction · original: ')}{item.price_original}</NativeText>}
-              {(item.candidates.length>1||item.match_status!=='exact')&&<View style={u.row}>{item.candidates.map((c,i)=><Btn key={c.food_id} title={language==='en'?(c.name_en||c.name_ko):c.name_ko} ghost={i!==choice} onPress={()=>setChoice(i)}/>)}</View>}
+              {(item.candidates.length>1||item.match_status!=='exact')&&<View style={u.row}>{item.candidates.map((c,i)=><Btn key={c.food_id} title={c.name_localized||(language==='en'?(c.name_en||c.name_ko):c.name_ko)} ghost={i!==choice} onPress={()=>setChoice(i)}/>)}</View>}
               {candidate?<>
                 {item.match_status!=='exact'&&<Notice text={L('관련 음식의 참고 사진입니다. 실제 메뉴와 다를 수 있어요.','Related dish for reference; it may differ from the actual menu.')}/>}
                 {image&&!broken[imageUrl]?<><Image source={{uri:imageUrl}} style={u.photo} resizeMode="contain" onError={()=>setBroken(v=>({...v,[imageUrl]:true}))}/><PhotoCredit photo={image}/></>:<Text style={u.text}>{L('이 음식의 사진을 준비 중입니다.','A photo of this dish is not available yet.')}</Text>}
                 <NativeText style={u.subtitle}>{candidate.name_ko}{candidate.name_en?` · ${candidate.name_en}`:''}</NativeText>
               </>:<Text style={u.text}>{item.candidates.length?L('음식 이름을 확인한 뒤 후보를 선택하면 참고 사진을 볼 수 있습니다.','Choose a candidate after checking the dish name to view its reference photo.'):L('이 메뉴에 정확히 연결된 사진이 없어 다른 음식 사진은 표시하지 않습니다.','No matching photo is available. Photos of other dishes are not shown.')}</Text>}
-              {!!item.origin?.length&&<View style={u.card}><Text style={u.subtitle}>{L('원산지 · 메뉴판 표기','Ingredient origin · as printed')}</Text>{item.origin.map((line,i)=><Text preserveTypography translateContent key={i} style={u.text}>{language==='en'?(item.origin_en?.[i]||'Origin translation pending. View original text.'):line}</Text>)}</View>}
-              {!!item.notes?.length&&<View style={u.card}><Text style={u.subtitle}>{L('메뉴 안내','Dish notes')}</Text>{item.notes.map((line,i)=><Text preserveTypography translateContent key={i} style={u.text}>{language==='en'?(item.notes_en?.[i]||'Note translation pending. View original text.'):line}</Text>)}</View>}
+              {!!item.origin?.length&&<View style={u.card}><Text style={u.subtitle}>{L('원산지 · 메뉴판 표기','Ingredient origin · as printed')}</Text>{item.origin.map((line,i)=><NativeText key={i} style={u.text}>{item.origin_translation?.[i]||line}</NativeText>)}</View>}
+              {!!item.notes?.length&&<View style={u.card}><Text style={u.subtitle}>{L('메뉴 안내','Dish notes')}</Text>{item.notes.map((line,i)=><NativeText key={i} style={u.text}>{item.notes_translation?.[i]||line}</NativeText>)}</View>}
               <Btn title={showOriginal?L('원문 숨기기','Hide original'):L('원문 보기','View original')} ghost onPress={()=>setShowOriginal(v=>!v)}/>
               {showOriginal&&<View style={u.card}><NativeText style={u.small}>{item.original}</NativeText>{[...(item.origin||[]),...(item.notes||[])].map((line,i)=><NativeText key={i} style={u.small}>{line}</NativeText>)}</View>}
               <Text style={u.small}>{L('자동 인식·번역은 틀릴 수 있으며 대표 사진은 실제 매장 음식과 다를 수 있습니다.','Automatic recognition and translation may contain errors. Photos may differ from the restaurant’s dish.')}</Text>
-            </>:<><Text style={u.title}>{L('메뉴판 안내','Menu notes')}</Text>{result?.notes.map((line,i)=><Text preserveTypography translateContent key={i} style={u.text}>{language==='en'?(result.notes_en?.[i]||'Translation pending.'):line}</Text>)}</>}
+            </>:<><Text style={u.title}>{L('메뉴판 안내','Menu notes')}</Text>{result?.notes.map((line,i)=><NativeText key={i} style={u.text}>{result.notes_translation?.[i]||line}</NativeText>)}</>}
           </ScrollView>
         </View>
       </View>

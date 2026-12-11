@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useLayoutEffect, useRef } from 'react';
 import { foodCategories } from '../../JS/음식 도감/foodCatalog.js';
+import { translate, useLanguage } from '../공통/i18n/language.js';
 import '../../CSS/음식도감/category-slider.css';
 import FoodCategoryIcon from './FoodCategoryIcon.jsx';
 
 export default function CategorySlider({ activeCategory }) {
   const sliderRef = useRef(null);
+  const language = useLanguage();
 
   useLayoutEffect(() => {
     const slider = sliderRef.current;
@@ -17,16 +19,18 @@ export default function CategorySlider({ activeCategory }) {
 
     const sliderRect = slider.getBoundingClientRect();
     const activeRect = activeLink.getBoundingClientRect();
-    const paddingLeft = Number.parseFloat(window.getComputedStyle(slider).paddingLeft) || 0;
-    const activeLeft = activeRect.left - sliderRect.left + slider.scrollLeft - slider.clientLeft;
-    slider.scrollLeft = Math.max(0, activeLeft - paddingLeft);
+    const style = window.getComputedStyle(slider);
+    const left = sliderRect.left + slider.clientLeft + (Number.parseFloat(style.paddingLeft) || 0);
+    const right = sliderRect.left + slider.clientLeft + slider.clientWidth - (Number.parseFloat(style.paddingRight) || 0);
+    if (activeRect.left < left) slider.scrollLeft += activeRect.left - left;
+    else if (activeRect.right > right) slider.scrollLeft += activeRect.right - right;
   }, [activeCategory]);
 
   return (
     <nav
       ref={sliderRef}
-      className={`encyclopedia-category-slider${activeCategory === 'rice' ? ' is-rice-active' : ''}`}
-      aria-label="음식 도감 카테고리 바로가기"
+      className="encyclopedia-category-slider"
+      aria-label={translate('음식 도감 카테고리 바로가기', language)}
     >
       <div className="encyclopedia-category-track">
         {foodCategories.map(({ icon, name, route }) => (
@@ -35,9 +39,14 @@ export default function CategorySlider({ activeCategory }) {
             key={route}
             to={'/encyclopedia/' + route}
             aria-current={activeCategory === route ? 'page' : undefined}
+            onClick={event => {
+              if (activeCategory === route && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+                event.preventDefault();
+              }
+            }}
           >
             <span className="category-slider-icon"><FoodCategoryIcon icon={icon} /></span>
-            <strong>{name}</strong>
+            <strong>{translate(name, language)}</strong>
           </Link>
         ))}
       </div>

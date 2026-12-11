@@ -1,9 +1,6 @@
-"""도감 목록과 원본 편의점 조합 ID의 동작을 검증합니다."""
-import json
-
+"""목록 일괄 조회와 원본 조합 ID의 저장·조회·삭제를 검증합니다."""
 from sqlalchemy import event,select
 from sqlalchemy.orm import Session
-from app.apply_food_category_review import apply_review
 from app.config import settings
 from app.models import Food
 from app.entities import Combination,SavedCombination
@@ -26,29 +23,6 @@ def test_food_page_query_count_is_bounded(environment):
     assert len(response.json()['items'])==100
     assert len(queries)<=7,len(queries)
     assert len(response.json()['items'][0]['related_foods'])==3
-
-
-def test_reviewed_food_category_is_used_by_detail_and_filter(environment):
-    client, engine, tmp = environment
-    changes = [{'food_id': 2, 'name_ko': '갈비찜', 'before': 'other', 'category': 'grill'}]
-    backup = tmp / 'food-category-before.json'
-    with Session(engine) as db, db.begin():
-        db.add(Food(food_id=2, name_ko='갈비찜', name_en='Braised ribs',
-                    description_ko='고기를 양념에 익힌 음식입니다.', description_en='Braised meat.',
-                    category='other', spice_level=1, eating_guide_ko='', eating_guide_en='',
-                    ingredient_summary_ko=[], ingredient_summary_en=[], verified=True, is_demo=False))
-    with Session(engine) as db, db.begin():
-        assert apply_review(db, changes)['ready'] == 1
-        assert db.get(Food, 2).category == 'other'
-        assert apply_review(db, changes, backup=backup)['ready'] == 1
-    with Session(engine) as db, db.begin():
-        assert apply_review(db, changes, backup=backup)['already_applied'] == 1
-    assert json.loads(backup.read_text(encoding='utf8')) == changes
-    assert client.get('/api/foods/2').json()['category'] == 'grill'
-    assert [row['food_id'] for row in client.get('/api/foods?category=grill').json()['items']] == [2]
-    assert client.get('/api/foods?category=other').json()['items'] == []
-    assert client.get('/api/foods?category=meat').status_code == 422
-
 
 def test_database_combo_save_list_delete_use_same_public_id(environment,monkeypatch):
     client,engine,_=environment

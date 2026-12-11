@@ -2,12 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api, hasSession, storeSession } from '../../JS/공통/backendApi.js';
 import { translate, useLanguage } from '../공통/i18n/language.js';
-import AppHeader from '../공통/AppHeader.jsx';
 import ProfileSidebar from '../공통/ProfileSidebar.jsx';
 import BottomNavigation from '../공통/BottomNavigation.jsx';
+import { AppBackButton } from '../공통/AppHeader.jsx';
 import { ProfileIconGlyph, PROFILE_ICON_COLORS, PROFILE_ICON_OPTIONS, saveProfileIcon, useProfileIcon } from '../공통/ProfileIcon.jsx';
 import '../../CSS/프로필/profile-edit.css';
-import '../../CSS/공통/login-confirm-dialog.css';
 
 const nicknameKey = 'kfoodNickname';
 
@@ -25,9 +24,9 @@ export default function ProfileEditPage() {
   const [iconPickerOpen, setIconPickerOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
-  const [withdrawEmail, setWithdrawEmail] = useState('');
-  const [withdrawing, setWithdrawing] = useState(false);
+  const [confirmEmail, setConfirmEmail] = useState('');
   const [withdrawError, setWithdrawError] = useState('');
+  const [withdrawing, setWithdrawing] = useState(false);
   const withdrawDialog = useRef(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const t = value => translate(value, language);
@@ -36,6 +35,14 @@ export default function ProfileEditPage() {
     if (location.key !== 'default' && Number(window.history.state?.idx) > 0) navigate(-1);
     else navigate('/profile', { replace: true });
   }
+
+  useEffect(() => {
+    const handlePageBack = () => goBackToPreviousPage();
+    window.kfoodHandlePageBack = handlePageBack;
+    return () => {
+      if (window.kfoodHandlePageBack === handlePageBack) delete window.kfoodHandlePageBack;
+    };
+  }, [location.key, navigate]);
 
   useEffect(() => {
     if (sessionStorage.getItem('kfoodLoggedIn') !== 'true') {
@@ -77,6 +84,7 @@ export default function ProfileEditPage() {
       const user = await api('/auth/me/nickname', { method: 'PUT', auth: true, json: { nickname: nextNickname } });
       setNickname(user.nickname);
       localStorage.setItem(nicknameKey, user.nickname);
+      window.dispatchEvent(new Event('kfood:nickname-change'));
       goBackToPreviousPage();
     } catch (error) {
       setMessage(t(error.message));
@@ -85,27 +93,19 @@ export default function ProfileEditPage() {
     }
   }
 
-  function openWithdrawal() {
-    setWithdrawEmail('');
-    setWithdrawError('');
-    withdrawDialog.current?.showModal();
-  }
-
-  async function withdrawAccount(event) {
+  async function withdraw(event) {
     event.preventDefault();
-    if (withdrawing || withdrawEmail.trim().toLowerCase() !== email.toLowerCase()) return;
-    setWithdrawing(true);
+    if (!email || confirmEmail.trim().toLowerCase() !== email.trim().toLowerCase() || withdrawing) return;
     setWithdrawError('');
+    setWithdrawing(true);
     try {
-      await api('/auth/me/withdraw', { method: 'POST', auth: true, json: { email: withdrawEmail.trim() } });
+      await api('/auth/me/withdraw', { auth: true, method: 'POST', json: { email: confirmEmail } });
       storeSession(null);
       localStorage.removeItem(nicknameKey);
-      ['kfoodBackScreen', 'kfoodReturnToFinder', 'kfoodReturnToProfile', 'kfoodReturnToFoodEncyclopedia', 'kfoodMapReturn']
-        .forEach(key => sessionStorage.removeItem(key));
-      withdrawDialog.current?.close();
-      navigate('/?screen=start', { replace: true });
+      window.dispatchEvent(new Event('kfood:auth-state-change'));
+      navigate('/?screen=login', { replace: true });
     } catch (error) {
-      setWithdrawError(t(error.message));
+      setWithdrawError(error.message);
     } finally {
       setWithdrawing(false);
     }
@@ -113,10 +113,9 @@ export default function ProfileEditPage() {
 
   return (
     <div className="app-shell account-edit-shell">
-      <AppHeader onBack={goBackToPreviousPage} onProfileClick={() => setSidebarOpen(open => !open)} showCategoryMenu={false} />
       <section className="account-edit-sheet hanji-card">
         <header className="account-edit-header">
-          <span aria-hidden="true" />
+          <AppBackButton onBack={goBackToPreviousPage} />
           <h1>{t('회원정보 수정')}</h1>
           <span aria-hidden="true" />
         </header>
@@ -164,36 +163,36 @@ export default function ProfileEditPage() {
             </button>
           </form>
           <div className="account-edit-actions">
-            <button className="account-edit-withdraw" type="button" onClick={openWithdrawal} disabled={!email || saving}>
+            <button className="account-edit-withdraw" type="button" disabled={!email || saving} onClick={() => {
+              setConfirmEmail('');
+              setWithdrawError('');
+              withdrawDialog.current?.showModal();
+            }}>
               {t('회원탈퇴')}
             </button>
           </div>
 
+          <dialog ref={withdrawDialog} className="account-withdraw-dialog" aria-labelledby="accountWithdrawTitle"
+            onCancel={event => { if (withdrawing) event.preventDefault(); }}>
+            <form className="account-edit-form" onSubmit={withdraw}>
+              <h2 id="accountWithdrawTitle">{t('회원 탈퇴 확인')}</h2>
+              <p>{t('계정과 개인 기록을 삭제하려면 가입한 이메일을 입력해 주세요.')}</p>
+              <label htmlFor="accountWithdrawEmail">{t('가입한 이메일')}</label>
+              <input id="accountWithdrawEmail" className="account-edit-input" type="email" autoComplete="off"
+                value={confirmEmail} onChange={event => setConfirmEmail(event.target.value)} required />
+              {withdrawError && <p role="alert">{withdrawError}</p>}
+              <button className="account-edit-save" type="submit" disabled={withdrawing || confirmEmail.trim().toLowerCase() !== email.trim().toLowerCase()}>
+                {t('계정 삭제')}
+              </button>
+              <button className="account-edit-withdraw" type="button" disabled={withdrawing}
+                onClick={() => withdrawDialog.current?.close()}>{t('취소')}</button>
+            </form>
+          </dialog>
+
         </main>
       </section>
-      <dialog ref={withdrawDialog} className="login-confirm-dialog account-withdraw-dialog" aria-labelledby="accountWithdrawTitle"
-        onCancel={event => { if (withdrawing) event.preventDefault(); }}>
-        <section>
-          <h2 id="accountWithdrawTitle">{t('회원 탈퇴')}</h2>
-          <p>{t('계정과 작성한 후기, 저장한 기록이 삭제됩니다. 가입한 이메일을 입력해 주세요.')}</p>
-          <form onSubmit={withdrawAccount}>
-            <label htmlFor="withdrawEmail">{t('이메일')}</label>
-            <input id="withdrawEmail" className="account-edit-input" type="email" value={withdrawEmail}
-              onChange={event => setWithdrawEmail(event.target.value)} required disabled={withdrawing} />
-            {withdrawError && <p role="alert">{withdrawError}</p>}
-            <div className="login-confirm-actions">
-              <button type="button" className="login-confirm-no" disabled={withdrawing}
-                onClick={() => withdrawDialog.current?.close()}>{t('취소')}</button>
-              <button type="submit" className="login-confirm-yes"
-                disabled={withdrawing || !email || withdrawEmail.trim().toLowerCase() !== email.toLowerCase()}>
-                {t(withdrawing ? '처리 중…' : '탈퇴하기')}
-              </button>
-            </div>
-          </form>
-        </section>
-      </dialog>
       <BottomNavigation />
-      <ProfileSidebar isOpen={sidebarOpen} isLoggedIn={sessionStorage.getItem('kfoodLoggedIn') === 'true'}
+      <ProfileSidebar onOpen={() => setSidebarOpen(true)} isOpen={sidebarOpen} isLoggedIn={sessionStorage.getItem('kfoodLoggedIn') === 'true'}
         onClose={() => setSidebarOpen(false)} onMessage={setMessage} />
       {message && <div className="account-edit-toast" role="status">{message}</div>}
     </div>

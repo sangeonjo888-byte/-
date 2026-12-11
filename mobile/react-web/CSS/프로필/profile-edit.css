@@ -15,11 +15,6 @@
   scrollbar-color: #a48665 #eee2d1;
 }
 
-/* 회원정보 수정 단독 화면에서는 헤더의 중복 워드마크만 감춥니다. */
-.account-edit-shell > .app-header .app-header-brand {
-  visibility: hidden;
-}
-
 .account-edit-sheet {
   position: relative;
   display: flex;
@@ -398,32 +393,35 @@
   --account-ink: #452a18;
   --account-muted: #765b43;
   --account-rule: #d1a16b;
-  padding: 0 12px max(68px, calc(56px + env(safe-area-inset-bottom))) !important;
-  background: #f5e8d4 !important;
-  scrollbar-color: #ba9268 #f5e8d4;
+  padding: 0 12px !important;
+  background: #ffecd2 url("../../assets/entry/paper.webp") 0 0 / 154px 128px repeat !important;
+  scrollbar-color: #ba9268 #ffecd2;
 }
 
 #root .app-shell.account-edit-shell::before {
-  background: #f5e8d4;
-  background-image:
-    linear-gradient(145deg, rgb(255 250 237 / 42%), rgb(244 224 192 / 16%)),
-    url("../../assets/entry/paper.webp");
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
+  background: #ffecd2 url("../../assets/entry/paper.webp") 0 0 / 154px 128px repeat;
 }
 
 #root .app-shell.account-edit-shell::after {
   display: none;
 }
 
-#root .app-shell.account-edit-shell .account-edit-sheet {
+#root .app-shell.account-edit-shell > .account-edit-sheet.hanji-card {
+  position: absolute;
+  top: max(95px, calc(var(--app-safe-top) + 72px)) !important;
+  bottom: auto !important;
+  inset-inline: 14px;
   box-sizing: border-box;
-  width: 100%;
+  width: auto;
   max-width: 410px;
-  margin: auto;
+  height: auto;
+  min-height: 0;
+  max-height: calc(100dvh - max(95px, calc(var(--app-safe-top) + 72px)) - var(--app-bottom-nav-space) - 12px);
+  align-self: stretch;
+  margin: 0 auto;
   padding: 22px 18px 14px !important;
-  overflow: visible;
+  overflow: hidden auto !important;
+  overscroll-behavior-y: contain;
   border: 1px solid #d3a16a !important;
   border-radius: 24px !important;
   background: rgb(255 248 234 / 84%) !important;
@@ -442,8 +440,8 @@
 }
 
 #root .app-shell.account-edit-shell .account-edit-header {
-  grid-template-columns: 28px minmax(0, 1fr) 28px;
-  min-height: 42px;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  min-height: 44px;
   margin-bottom: 4px;
 }
 
@@ -528,22 +526,19 @@
   line-height: 1.2;
 }
 
-@media (max-height: 760px) {
-  #root .app-shell.account-edit-shell .account-edit-sheet {
-    margin-block: 16px;
-  }
-}
-.account-withdraw-dialog form {
-  display: grid;
-  gap: 8px;
-}
-
-.account-withdraw-dialog p {
-  margin: 0 0 10px;
-  line-height: 1.5;
+.account-withdraw-dialog {
+  width: min(360px, calc(100% - 32px));
+  padding: 22px;
+  border: 1px solid #e1d6c8;
+  border-radius: 16px;
+  background: #fffdf7;
+  color: #342821;
 }
 
-.account-withdraw-dialog button:disabled {
-  opacity: 0.55;
-  cursor: default;
+.account-withdraw-dialog::backdrop {
+  background: rgb(40 30 23 / 45%);
+}
+
+.account-withdraw-dialog .account-edit-form {
+  margin-top: 0;
 }

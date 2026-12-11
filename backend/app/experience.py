@@ -18,24 +18,21 @@ from .auth import current_user, authenticated_session
 from .catalog import food_display_photos, food_info, photo_cutout, photo_info, photo_storage_path, visible_foods, usable_photos
 from .config import settings
 from .db import get_session
-from .entities import (User, UserFood, Review, ReviewReport, Region, RegionFood, TravelCheck, TravelPhoto, Product, Combination, CombinationItem, SavedCombination, CombinationReview, Mission, ChallengeRecord, UserStats, GradeHistory, FoodPhoto)
+from .entities import (User, UserFood, Review, ReviewReport, Region, RegionFood, TravelCheck, TravelPhoto, Product, Combination, CombinationItem, SavedCombination, Mission, ChallengeRecord, UserStats, GradeHistory, FoodPhoto)
 from .images import InputError, MAX_BYTES, sanitize_image
 from .models import Food
 from .community import writer
 from .storage import save_photo, private_path, remove_photo
 from .combination_catalog import resolve_combination, public_combination_id
 from .daily_combinations import recommended_combination
-from .combination_reviews import info as combination_review_info
 from .review_moderation import publication_restricted, review_hidden
-from .review_evidence import already_reported, capture_review, review_deleted, review_revision
+from .review_evidence import ReviewReportInput, already_reported, capture_review, review_deleted, review_revision
 from .ai import challenge_score, image_vector, text_vectors
 
 router=APIRouter(prefix='/api',tags=['experience'])
 logger = logging.getLogger(__name__)
 
-SEOUL = ZoneInfo('Asia/Seoul')
-
-def today(): return datetime.now(SEOUL).date()
+def today(): return datetime.now(ZoneInfo('Asia/Seoul')).date()
 GRADES=[(0,'새싹'),(500,'입문'),(1500,'도전자'),(3000,'미식가'),(5000,'장인'),(8000,'마스터')]
 LEVELS={
     'beginner':{'label':'초보','guide':'음식 한 접시를 크게 담아보세요. 음식과 색감만 비교해요.','weights':{'food':80,'shape':0,'color':20,'composition':0,'plating':0}},
@@ -84,7 +81,7 @@ class ReviewInput(BaseModel):
         return self
 
 def review_info(row,user_name=None):
-    return {'review_id':row.review_id,'food_id':row.food_id,'rating':row.rating,'memo':row.memo,'public':row.public,'nickname':user_name,'created_at':row.created_at,'photo_url':f'/api/reviews/{row.review_id}/photo' if row.photo_key else None}
+    return {'review_id':row.review_id,'food_id':row.food_id,'rating':row.rating,'memo':row.memo,'public':row.public,'nickname':user_name,'photo_url':f'/api/reviews/{row.review_id}/photo' if row.photo_key else None}
 
 @router.get('/foods/{food_id}/reviews')
 def public_reviews(food_id: int, response: Response, page: int | None = Query(None, ge=1, le=1000000),
@@ -121,56 +118,10 @@ def public_reviews(food_id: int, response: Response, page: int | None = Query(No
     return {'items': items, 'total': total, 'page': page, 'size': size}
 
 @router.get('/users/me/reviews')
-def my_reviews(
-    user: User=Depends(current_user), db: Session=Depends(get_session),
-    page: int | None = Query(None, ge=1), size: int = Query(10, ge=1, le=100),
-    sort: Literal['recent', 'rating-high', 'rating-low'] = 'recent',
-):
-    conditions = (
-        Review.user_id == user.user_id,
-        or_(Review.rating.is_not(None), Review.memo != '', Review.public.is_(True)),
-    )
-    query = select(Review).where(*conditions)
-    if page is None:
-        return [review_info(row) for row in db.scalars(query.order_by(Review.review_id.desc()).limit(100))]
-    if sort == 'rating-high':
-        query = query.order_by(Review.rating.desc().nulls_last())
-    elif sort == 'rating-low':
-        query = query.order_by(Review.rating.asc().nulls_last())
-    query = query.order_by(Review.review_id.desc())
-    items = [review_info(row) for row in db.scalars(query.offset((page - 1) * size).limit(size))]
-    total = db.scalar(select(func.count()).select_from(Review).where(*conditions))
-    return {'items': items, 'total': total, 'page': page, 'size': size}
-
-
-@router.get('/users/me/combination-reviews')
-def my_combination_reviews(user: User=Depends(current_user), db: Session=Depends(get_session)):
-    query = select(CombinationReview, Combination).join(Combination).where(
-        CombinationReview.user_id == user.user_id, convenience_preview.public_combinations(),
-    ).order_by(CombinationReview.updated_at.desc(), CombinationReview.review_id.desc())
-    rows = db.execute(query).all()
-    if not rows:
-        return []
-    from_database = convenience_preview.database_ready(db)
-    file_catalog = convenience_preview.load_catalog() if settings.demo_data and not from_database else None
-    file_ids = {item['combination_id'] for item in file_catalog[1]} if file_catalog else None
-    items = []
-    for review, combination in rows:
-        if from_database:
-            if combination.source_combination_id is None or combination.catalog_data is None:
-                continue
-            ident = combination.source_combination_id
-        elif file_ids is not None:
-            ident = combination.source_combination_id
-            if ident not in file_ids:
-                continue
-        else:
-            ident = combination.combination_id
-        items.append({
-            **combination_review_info(review, ident, user.nickname),
-            'combination_name': combination.name, 'combination_name_en': combination.name_en,
-        })
-    return items
+def my_reviews(user: User=Depends(current_user),db: Session=Depends(get_session)):
+    query = select(Review).where(Review.user_id == user.user_id,
+        or_(Review.rating.is_not(None), Review.memo != '', Review.public.is_(True)))
+    return [review_info(r) for r in db.scalars(query.order_by(Review.review_id.desc()).limit(100))]
 
 @router.put('/foods/{food_id}/review')
 def save_review(food_id: int,data: ReviewInput,user: User=Depends(writer),db: Session=Depends(get_session)):
@@ -207,14 +158,6 @@ def own_review(db,review_id,user):
     if not row or review_deleted(row): raise InputError(404,'REVIEW_NOT_FOUND','리뷰가 없습니다.')
     if row.user_id!=user.user_id: raise InputError(403,'FORBIDDEN','본인 리뷰만 변경할 수 있습니다.')
     return row
-
-class ReviewReportInput(BaseModel):
-    reason: Literal[
-        'profanity', 'sexual_harassment', 'family_insult', 'spam', 'malicious_off_topic',
-        'abuse', 'privacy', 'false_info', 'other',
-    ]
-    details: str = Field(default='', max_length=300)
-
 
 @router.post('/reviews/{review_id}/reports', status_code=201)
 def report_review(review_id: int, data: ReviewReportInput, user: User=Depends(current_user),
@@ -429,6 +372,17 @@ def product_search(brand: Annotated[str,Form()],image_file: UploadFile=File(),db
 def combo_info(db,c):
     return convenience_preview.combination_info({'combination_id':c.combination_id,'name':c.name,'description':c.description,'steps':c.steps,'caution':c.caution,'name_en':c.name_en,'description_en':c.description_en,'steps_en':c.steps_en,'caution_en':c.caution_en,'items':[{**product_info(p),'quantity':item.quantity} for item,p in db.execute(select(CombinationItem,Product).join(Product).where(CombinationItem.combination_id==c.combination_id))]})
 
+@router.get('/combinations/today')
+def today_combination(response: Response, db: Session = Depends(get_session)):
+    day = today()
+    next_update = datetime.combine(day + timedelta(days=1), datetime.min.time(), ZoneInfo('Asia/Seoul'))
+    response.headers['Cache-Control'] = 'no-store'
+    return {
+        'date': day.isoformat(),
+        'next_update_at': next_update.isoformat(),
+        'combination': recommended_combination(db, day),
+    }
+
 @router.get('/combinations')
 def combinations(product_id: int | None=None,db: Session=Depends(get_session)):
     if convenience_preview.database_ready(db):
@@ -438,14 +392,6 @@ def combinations(product_id: int | None=None,db: Session=Depends(get_session)):
     query=select(Combination).where(convenience_preview.public_combinations())
     if product_id: query=query.join(CombinationItem).where(CombinationItem.product_id==product_id)
     return [combo_info(db,c) for c in db.scalars(query.order_by(Combination.combination_id))]
-
-@router.get('/combinations/today')
-def today_combination(response: Response, db: Session = Depends(get_session)):
-    day = today()
-    next_update = datetime.combine(day + timedelta(days=1), datetime.min.time(), SEOUL)
-    response.headers['Cache-Control'] = 'no-store'
-    return {'date': day, 'next_update_at': next_update, 'combination': recommended_combination(db, day)}
-
 
 @router.get('/users/me/combinations')
 def saved_combinations(user: User=Depends(current_user),db: Session=Depends(get_session)):
@@ -502,7 +448,6 @@ def challenge_reference_bytes(photo):
         except (OSError, KeyError, BadZipFile, RuntimeError):
             pass
     raise InputError(503, 'MISSION_UNAVAILABLE', '채점 기준 원본 사진을 준비 중입니다.')
-
 
 
 @router.get('/challenges/today')
@@ -634,8 +579,7 @@ def challenge_photo(record_id: int,user: User=Depends(current_user),db: Session=
     if row.user_id!=user.user_id: raise InputError(403,'FORBIDDEN','본인 사진만 볼 수 있습니다.')
     if not row.photo_key: raise InputError(404,'PHOTO_NOT_FOUND','삭제한 사진입니다.')
     path = private_path(row.photo_key)
-    if not path.is_file():
-        raise InputError(404, 'PHOTO_NOT_FOUND', '제출 사진 파일을 찾을 수 없습니다.')
+    if not path.is_file(): raise InputError(404,'PHOTO_NOT_FOUND','제출 사진 파일을 찾을 수 없습니다.')
     return FileResponse(path,media_type='image/jpeg',headers={'Cache-Control':'private, no-store'})
 
 @router.delete('/challenge-records/{record_id}/photo',status_code=204)

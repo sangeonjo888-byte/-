@@ -20,6 +20,8 @@ export const convenienceStoreUiRows = [
   ["상품으로 찾기", "Find a product", "商品から探す", "按商品查找", "按商品查找", "Tìm theo sản phẩm", "ค้นหาจากสินค้า", "Cari berdasarkan produk"],
   ["조합 정보", "Combination details", "組み合わせ情報", "组合信息", "組合資訊", "Thông tin kết hợp", "ข้อมูลการจับคู่", "Info kombinasi"],
   ["필요한 상품", "What you need", "必要な商品", "所需商品", "所需商品", "Sản phẩm cần có", "สินค้าที่ต้องใช้", "Produk yang diperlukan"],
+  ["왼쪽으로 밀어 다음 단계", "Swipe left for the next step", "左にスワイプして次のステップへ", "向左滑动查看下一步", "向左滑動查看下一步", "Vuốt sang trái để xem bước tiếp theo", "ปัดไปทางซ้ายเพื่อดูขั้นตอนถัดไป", "Geser ke kiri untuk melihat langkah berikutnya"],
+  ["리뷰 내용", "Review text", "レビュー本文", "评论内容", "評論內容", "Nội dung đánh giá", "ข้อความรีวิว", "Isi ulasan"],
   ["만드는 순서", "How to make it", "作り方", "制作步骤", "製作步驟", "Cách làm", "วิธีทำ", "Cara membuat"],
   ["단계", "STEP", "手順", "步骤", "步驟", "BƯỚC", "ขั้นตอน", "LANGKAH"],
   ["상품 사진", "Product photo", "商品写真", "商品照片", "商品照片", "Ảnh sản phẩm", "รูปสินค้า", "Foto produk"],

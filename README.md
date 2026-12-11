@@ -1,75 +1,118 @@
-# Dishcovery
+# K-Food Lens
 
-한국 음식을 사진과 설명으로 찾고, 메뉴판을 번역하고, 음식 도감과 여행 지도를 탐색하는 서비스입니다. 음식 챌린지와 편의점 꿀조합도 제공합니다. 이 문서는 현재 웹 작업본을 다른 PC에서 이어서 개발할 때의 기준입니다. 상세 작업 상태는 [WORK_PROGRESS.md](WORK_PROGRESS.md)를 참고하세요.
+React 웹 앱, Android용 React Native/Expo 앱, FastAPI 및 PostgreSQL로 구성됩니다. 화면코딩_V5의 작업 대상 웹 프론트엔드는 `frontend/REACT/`입니다.
 
-## 폴더 구조
+## React 웹 앱 실행
 
-| 경로 | 역할 |
-| --- | --- |
-| frontend/REACT/ | 현재 웹 앱의 React 화면, 번역 및 Vite 실행 설정 |
-| frontend/CSS/, frontend/JS/, frontend/assets/, frontend/public/ | 웹 스타일, API 연동, 화면 리소스 및 PWA 파일 |
-| backend/app/, backend/migrations/, backend/tests/ | FastAPI, Alembic 마이그레이션 및 테스트 |
-| mobile/ | Expo 모바일 앱과 이전 React 웹 작업본인 react-web/ |
-| docs/ | API 연동 문서와 지도·이미지 출처 |
+Windows에서는 루트의 `Dishcovery-팀실행.bat`를 실행합니다. 백엔드(8000)와 프론트엔드(5175)가 모두 응답하면 `http://127.0.0.1:5175`를 엽니다. 서버는 백그라운드에서 실행하며, `Dishcovery-팀종료.bat`로 종료합니다. 오류 로그는 `.tools/logs/`에 저장합니다.
 
-## Windows에서 실행하기
+다른 PC에서 가져온 Python 가상환경은 그대로 실행되지 않을 수 있습니다. 해당 PC의 Python 3.12 이상으로 루트 `.venv312`를 만들고 `.venv312\Scripts\python.exe -m pip install -r backend/requirements.txt`로 설치합니다. 실행 스크립트는 루트와 백엔드의 `.venv312`를 실제 실행 검사한 뒤 선택합니다. 집 PC에는 Python 3.13 환경과 프로젝트 내부 `.tools/node-v22.16.0-win-x64/`의 Node.js·npm을 준비했습니다. 로컬 환경과 다운로드한 도구는 Git에서 제외합니다.
 
-Python 3.13과 Node.js를 준비합니다. 현재 프론트엔드 빌드에 사용한 Node.js는 24이며, 설치는 잠금 파일을 기준으로 합니다. 저장소를 내려받고 두 개의 PowerShell 터미널을 프로젝트 루트에서 엽니다.
+음식 기록은 `/food-journal`에서 사용하며 개인 기록은 현재 브라우저 IndexedDB에 저장합니다. 아래 모바일·챌린지 설명은 기존 기능 문서로, 이번 음식 기록 탭의 작업 범위와 구분합니다.
 
-~~~powershell
-git clone https://github.com/sangeonjo888-byte/- Dishcovery
-Set-Location Dishcovery
-~~~
+## Android 개발 버전 기록
 
-집에 이미 작업 복사본이 있다면 먼저 `git status`로 로컬 변경을 확인하고, 변경이 없을 때 `git pull --ff-only origin main`으로 최신 커밋을 가져옵니다.
+기획 기준은 `기획서/K-Food_Lens_백엔드_통합정리_최종본.hwpx`입니다.
 
-**백엔드 터미널**
+추가 개발 기획: [메뉴판 촬영·번역·음식 사진 연결](기획서/K-Food_Lens_메뉴판_번역_추가기획.md). 홈에서 메뉴판 촬영·로컬 OCR·선택 언어 번역·메뉴별 음식 사진 확인을 사용할 수 있습니다.
 
-~~~powershell
-Set-Location backend
-py -3.13 -m venv .venv313
-.\.venv313\Scripts\python.exe -m pip install -r requirements.txt
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-# .env의 예시 값을 집에서 사용할 설정으로 바꾼 뒤 실행합니다.
-.\.venv313\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-~~~
+## 지금 사용해 보기
 
-준비 상태는 [백엔드 readiness](http://127.0.0.1:8000/health/ready), API 계약은 [OpenAPI](http://127.0.0.1:8000/openapi.json)에서 확인합니다.
-준비 상태 응답의 `catalog.visible_foods`로 조회 가능한 음식 수를 확인할 수 있습니다. `ai_search`와 `ai_challenge`는 설정된 인코더를 나타내므로 모델 로딩은 실제 사진 검색과 챌린지 분석을 각각 요청하여 확인합니다.
+- 화면: http://localhost:8081
+- API 문서: http://localhost:8000/docs
+- 프론트엔드 연동 계약: http://localhost:8000/openapi.json
 
-**프론트엔드 터미널**
+1. 모든 주요 화면 상단의 **← 뒤로가기**로 이전 화면에 돌아갑니다. **내 계정**에서 백엔드에 설정된 Google 계정으로 로그인하고 닉네임, 개인 기록, 계정 탈퇴를 관리합니다.
+2. **음식 찾기**에서 사진 또는 영어 설명을 입력합니다. 예: `noodles with black bean sauce`. 상위 3개 후보에서 추가 질문에 답하고 음식을 확정합니다.
+3. **도감**에서 즐겨찾기·먹어봄·먹고 싶음, 별점·리뷰·사진, 한국어 발음을 시험합니다.
+4. 홈의 **오늘의 챌린지**에서 사진을 제출하고 점수·EXP·등급·주간 랭킹을 확인합니다. 초보·중수·고수 중 선택하며 기본은 초보입니다. 난이도별 하루 1회이며 삭제해도 다시 제출할 수 없습니다. 랭킹도 난이도별로 분리합니다. 개인 기록과 미션 제출에는 Google 로그인이 필요합니다.
+5. **여행 지도**에서 지역·음식을 선택해 날짜·장소·메모를 저장하고 사진을 최대 5장 추가합니다. 대표 사진 변경·삭제도 가능합니다.
+6. 홈의 **편의점 조합**에서 브랜드·제품군을 선택하거나 포장 사진을 검색하고 조합을 저장합니다.
 
-~~~powershell
-Set-Location frontend/REACT
-npm ci
-npm run dev
-~~~
+웹 미리보기는 같은 React Native 화면입니다. Android 실기기 검증이나 APK 빌드를 대신하지 않습니다. 웹 토큰은 메모리에만 두므로 새로고침하면 다시 로그인합니다. Android는 SecureStore를 사용합니다.
 
-터미널이 안내한 Vite 주소를 엽니다. 기본 로컬 주소는 [웹 앱](http://localhost:5173)이고, Vite는 기본적으로 백엔드의 8000번 포트로 API와 미디어를 전달합니다. 백엔드 주소가 다르면 프론트엔드 실행 전에 KFOOD_BACKEND_URL 환경변수를 지정합니다. 정적 빌드는 같은 디렉터리에서 npm run build로 확인합니다.
+## 구현 범위와 데이터
 
-## 필요한 환경설정
+| 영역 | 연결된 기능 | 남은 데이터·검증 |
+|---|---|---|
+| 계정 | Google 로그인, 닉네임, 계정 탈퇴 | 배포 서버의 OAuth 환경 설정과 실기기 검증 |
+| AI 음식 찾기 | 로컬 SigLIP 사진 검색, CLIP 영어 설명 검색, 결합 검색과 Top 3, 추가 질문 | 50종 기준·검증·시험 사진 보강과 실사용 정확도·속도 측정 |
+| 도감 | 393종, 기존 한영 정보·수집 이름 자동 번역, 분류·검색, 원재료, 관련 음식, TTS, 일부 레시피·대체재 | 콘텐츠 검수와 50종 전체 레시피 보강 |
+| 개인 기록 | 즐겨찾기, 먹어봄, 먹고 싶음, 공개/비공개 리뷰, 사진, 삭제 | 실기기 사용성 |
+| 챌린지 | 일일 미션, 5항목 점수, EXP·연속 참여·등급·수집, 주간 랭킹, 사진/참여 삭제 | 점수 보정, 실제 촬영 강제·부정 제출 탐지 |
+| 여행 | 기획의 16개 지역, 진행률, 체크, 날짜·장소·메모, 사진 5장·대표 지정·삭제 | 타일 지도 대신 실제 행정경계, 지역 음식 검수 |
+| 편의점 | 3개 브랜드, 12개 제품군, 제품군 사진 검색, 3개 조합·저장 | 실제 SKU/맛/용량별 데이터와 포장 사진 |
 
-- DB: DATABASE_URL과 DATABASE_SCHEMA를 준비합니다. 팀에서 사용하던 승인된 개발용 PostgreSQL 접속 정보를 별도 경로로 전달받거나, 집에서 별도 개발 DB를 사용합니다.
-- 미디어: STORAGE_DIR을 복구한 폴더로 지정합니다. DEMO_DATA, ALLOW_UNREVIEWED_MEDIA, CATALOG_SOURCE_MEDIA는 사용 중인 개발 DB와 공개 범위에 맞춥니다.
-- 웹: APP_URL을 실제 프론트엔드 주소로 설정합니다. CORS_ORIGINS에도 사용하는 주소를 넣습니다. localhost와 127.0.0.1은 서로 다른 출처입니다.
-- Google OAuth: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI를 백엔드에 설정합니다. 콜백 URI는 Google에 등록된 값과 정확히 일치해야 합니다. 현재 백엔드는 /api/auth/google/callback과 기존 /auth/google/callback을 지원합니다.
-- AI와 번역: AI_ENABLED, AI_CACHE_DIR, AI_PHOTO_ENCODER, AI_CHALLENGE_ENCODER와 설치된 모델 경로를 확인합니다. 별도 분류기가 필요하면 FOOD_CLASSIFIER_PATH, FOOD_CLASSIFIER_ROBUST_PATH, FOOD_PROTOTYPES_PATH를 확인합니다. 로컬 번역은 TRANSLATION_URL, TRANSLATION_MODEL 설정 및 실행 상태를 확인합니다.
+웹 사진은 Openverse에서 CC BY/BY-SA/CC0/퍼블릭 도메인 표시 항목을 선별했습니다. 원본·작가·라이선스를 상세 화면과 [출처 목록](docs/image-attribution.json)에 기록합니다. 검색 서비스의 메타데이터를 사용했으며 원본 권리는 최종 검수 전입니다. 단독 음식 구도와 라벨을 눈으로 확인한 4장(비빔밥·떡볶이·냉면·잔치국수)만 승인했습니다. 기존 미승인 사진은 도감·검색 기준·미션에서 제외했습니다. 수집 DB의 검수된 라벨에 연결한 321장은 별도의 개발용 표시 사진으로 사용하며, 학습 기준·미션에 사용하지 않습니다. 사진 없는 음식은 일러스트로 표시합니다. 새 자료는 수집 DB의 검수 상태와 분할을 확인하여 연결하며, 이용조건 미확인 사진은 개발 모드에서만 노출합니다. 접근이 거절된 이미지 서버는 우회하지 않았습니다.
 
-## Git에 포함되지 않은 자료 복구
+저장소에는 DB 데이터와 시연용 seed 콘텐츠를 포함하지 않습니다. 앱은 설정된 DB의 콘텐츠를 사용하며, `DEMO_DATA=false`에서는 검수되지 않은 콘텐츠를 공개하지 않습니다. 편의점 정보는 실제 SKU나 실시간 재고를 보장하지 않습니다.
 
-1. **DB**는 승인된 개발 DB에 연결하거나 승인된 백업을 별도 개발 DB에 복원합니다. 백엔드 폴더에서 가상환경 Python으로 -m alembic current를 실행해 적용 상태를 확인합니다. 팀과 합의한 개발 DB에서 필요한 경우에만 -m alembic upgrade head를 실행합니다. backend/database/schema.sql은 구조 확인용입니다. 앱 음식·사진·조합 데이터는 해당 DB에서 따로 제공해야 합니다.
-2. **이미지**는 팀에서 확인한 공개 사진을 STORAGE_DIR의 public 하위에 저장합니다. 개인 업로드 사진은 권한이 있는 환경에서만 별도 보안 경로로 복구합니다. 기존 승인·출처·해시 정보를 기준으로 연결합니다. 도감의 배경 제거 WebP는 DB 투명 이미지에서 만들어집니다. 레시피 가이드 이미지와 앱 디자인 리소스는 저장소에 포함합니다.
-3. **모델**은 backend 폴더의 가상환경 Python으로 -m app.download_model --encoder all 및 -m app.download_menu_models를 실행해 기본 이미지 모델과 OCR 모델을 준비합니다. 음식 영역 모델이 필요한 경우 -m app.download_food_subject_model을 실행합니다. 팀 전용 분류기와 프로토타입은 팀이 제공한 파일을 별도로 전달받아 환경변수의 경로를 해당 PC에 맞춥니다.
-4. **지도 방문 기록**은 브라우저의 계정별 로컬 저장소에 보관됩니다. 집 PC에서 자동 동기화되지 않습니다. 소유자가 확인된 기록만 승인된 개인 백업으로 다루며, 기존 공용 키의 기록은 그대로 둡니다.
+AI 점수는 정답 확률이 아닙니다. 챌린지는 CLIP 유사도와 픽셀 비교를 조합한 실험적 점수입니다. 초보는 음식80/색감20, 중수는 음식55/형태15/색감20/구도10, 고수는 음식40/형태20/색감15/구도15/담음새10입니다. 난이도별 승인 사진을 사용하며 부족할 때 다른 난이도 사진으로 대체하지 않습니다. 요리 품질 판정 모델이 아닙니다. 최초 추론은 모델 로딩으로 약 10초 이상 걸릴 수 있습니다. 3초 목표나 정확도 달성을 주장하지 않습니다. 기획의 50종×(기준30+검증5+시험10) 사진은 아직 확보되지 않았습니다.
 
-복구 후에는 먼저 음식 도감에서 사진을 열고, AI 음식 찾기에서 사진 단독·특징 문장 단독·사진과 문장 동시 입력을 각각 확인합니다. 이후 챌린지 기준 사진과 실제 Google 로그인·로그아웃을 확인합니다. 승인된 팀 원본 사진·전용 모델과 개발 DB 접속 설정은 팀이 사용하는 별도 전달 경로에서 받아야 합니다.
+메뉴판 OCR·영어 번역·음식 사진 연결을 구현했습니다. 원격 DB 음식 383종과 기존 도감을 합쳐 393종, 대표 사진은 325종에 연결했습니다. 접근 불가·사진 없는 항목은 준비 중으로 표시합니다. 개인화 추천·공유·오프라인·관리자 콘텐츠 화면은 기존 후속 범위로 유지합니다.
 
-백엔드 폴더에서 공개 카탈로그 파일을 점검하는 명령입니다. --check는 파일 다운로드 없이 등록값과 해시를 확인합니다.
+## 현재 PC에서 다시 실행
 
-~~~powershell
-.\.venv313\Scripts\python.exe -m app.restore_catalog_media --check
-# 검사 결과를 검토하고 승인된 로컬 원본에서 복구할 때
-.\.venv313\Scripts\python.exe -m app.restore_catalog_media --source-root 'D:\DishcoveryMedia'
-~~~
+Python 3.12 가상환경 `.venv312`와 CLIP 캐시가 준비돼 있습니다. DB 접속 정보는 Git에서 제외된 `backend/.env`에만 설정하며 프론트엔드에 넣지 않습니다. 기존 `.env`를 덮어쓰지 마세요.
 
-사진 복구는 검사 결과를 검토한 뒤 별도로 진행합니다. ZIP 채점 원본 자동 복구는 후속 작업입니다. GitHub에 올리는 것은 소스 공유이며, 집에서 실제 휴대폰의 카메라나 PWA 설치를 확인하려면 해당 환경에서 HTTPS와 접근 가능한 주소를 설정해야 합니다.
+앱 실행에는 로컬 PostgreSQL을 켤 필요가 없습니다. 로컬 DB는 이전 전 백업과 테스트용으로 남겨 두었습니다. PostgreSQL 테스트를 실행할 때만 프로젝트 루트에서:
+
+```powershell
+& 'C:/Program Files/PostgreSQL/18/bin/pg_ctl.exe' -D "$PWD/backend/data/pg" -l "$PWD/backend/data/pg.log" -o '-p 55432 -h 127.0.0.1' start
+```
+
+서버용 터미널:
+
+```powershell
+cd backend
+..\.venv312\Scripts\python.exe -m alembic upgrade head
+..\.venv312\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+앱용 터미널:
+
+```powershell
+cd mobile
+npm run web
+```
+
+다른 PC에서는 Python 3.12 가상환경에 `backend/requirements.txt`, 앱은 `npm ci`로 설치합니다. `.env.example`을 참고해 DB를 설정한 뒤 마이그레이션을 실행합니다. 저장소에는 자동 적재되는 더미 콘텐츠가 없으므로 음식 데이터는 연동할 DB에서 제공합니다. `python -m app.sync_source_catalog`은 원본 데이터 스키마가 설정된 경우에만 사용합니다. `python -m app.download_model`은 CLIP, `python -m app.download_menu_models`는 메뉴판 OCR 모델의 최초 다운로드입니다. `python -m app.import_photos`는 공개 사진을 가져오며 네트워크 제한에 따라 일부만 수집됩니다. 모델·개인 사진·DB·메일 코드·환경설정은 Git에 포함하지 않습니다.
+
+## Android
+
+`mobile/android` 네이티브 프로젝트를 생성했습니다. Android SDK/JDK와 에뮬레이터 또는 USB 기기를 준비한 뒤 `mobile`에서 `npm run android`를 실행합니다. 설치용 APK는 아직 빌드하지 않았습니다.
+
+- 에뮬레이터 기본 API: `http://10.0.2.2:8000`
+- 실제 휴대폰: 같은 Wi-Fi의 `http://<PC LAN IP>:8000`을 계정→서버 설정에 입력합니다.
+- 로컬 개발은 HTTP이며 운영에는 HTTPS를 사용합니다.
+
+## 검증과 프론트엔드 연동
+
+```powershell
+cd backend
+$env:TEST_POSTGRES='1'
+..\.venv312\Scripts\python.exe -m pytest -q
+..\.venv312\Scripts\python.exe -m alembic check
+```
+
+현재 백엔드 테스트는 48개 통과하고 PostgreSQL 연동 테스트 12개는 기본 실행에서 건너뜁니다. PostgreSQL 검증은 `$env:TEST_POSTGRES='1'`로 활성화합니다. 모바일 테스트 6개와 TypeScript 검사도 통과했습니다. 토큰 재사용·동시 갱신, 개인 기록 권한, 사진 소유권·삭제, 챌린지 중복·EXP·삭제 후 재제출 금지, 검색 질문, 업로드 제한을 검증합니다. AI 정확도 평가는 별도입니다.
+
+앱은 `npx tsc --noEmit`, `npx expo export --platform web`, `npx expo export --platform android`로 타입과 번들을 검증합니다. UI 수동 검수와 Android 실기기 검증은 아직 필요합니다.
+
+별도 프론트엔드는 `/openapi.json`을 기준으로 연동합니다. 인증은 `Authorization: Bearer <access_token>`, 검색 세션은 응답 토큰을 `X-Search-Token`에 전달합니다. 사진 multipart 필드는 `image_file`입니다. 오류는 `error_code`, `message`, `request_id`입니다.
+
+사진은 최대 10MB, JPEG/PNG/WebP, 최대 2천만 화소입니다. EXIF를 제거하며 검색 입력 사진은 저장하지 않습니다. 개인 사진은 소유권을 확인하는 인증 API로 제공합니다. 본문 12MB 제한과 단일 프로세스 요청 제한을 적용했습니다. 다중 서버·백업·메일 큐·개인정보 보존 정책은 운영 준비 단계의 검증 항목입니다.
+
+## 영어 콘텐츠와 지역 선택 지도
+
+- 대체 재료 안내·이름 설명·지역 음식명·편의점 상품/조합에 영어 필드를 추가했습니다. 앱은 연동된 DB의 검수 데이터를 사용하며 시연용 번역 데이터는 제공하지 않습니다.
+- 지도는 17개 시·도 경계를 표시하고 현재 기획의 16개 지역에서 음식 기록을 제공합니다. 세종은 경계만 표시합니다. 지역 면 또는 이름을 선택하면 색상과 핀이 바뀌고 대표 음식 카드가 나타납니다.
+- 지역 음식 카드는 승인된 단독 음식 사진만 표시합니다. 사진이 없는 경우 준비 중 안내가 표시됩니다. 출처는 `docs/map-source.md`를 참고하세요.
+
+## 데이터 확보 전 점검 보강
+
+- [백엔드 실행·사진 검수](backend/README.md), [프론트엔드 실행](mobile/README.md), [다른 프론트엔드 연동](docs/frontend-integration.md)을 분리했습니다.
+- 사진 목록 검사는 `python -m app.validate_dataset`으로 실행하며 원본과 DB를 변경하지 않습니다.
+- 공개 사진 URL도 승인 여부·음식 공개 여부·reference 분할을 확인합니다. 검증/시험 데이터는 화면과 미션에서 제외합니다.
+- 검색 후 비공개로 변경된 음식의 확정, 미션 사진 누락, 자정 마감, 오래된 연속 참여 표시를 보강했습니다.
+- 일시적 네트워크 장애 시 토큰을 유지하고 로그아웃 후 늦게 도착한 갱신 응답을 무시합니다. 메뉴판 레이아웃 계산도 프론트엔드 회귀 테스트에 포함합니다. `mobile`에서 `npm test`로 실행합니다(6개).

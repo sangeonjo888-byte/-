@@ -30,15 +30,18 @@ export default function GlobalHelpTooltip() {
     const anchor = trigger.getBoundingClientRect();
     const bounds = tooltip.getBoundingClientRect();
     const margin = 12;
+    const heading = trigger.closest('[data-help-anchor]')?.getBoundingClientRect();
+    const maxWidth = heading ? Math.min(heading.width, window.innerWidth - 2 * margin) : undefined;
+    const tooltipWidth = Math.min(bounds.width, maxWidth ?? bounds.width);
     const left = Math.max(margin, Math.min(
-      anchor.left + anchor.width / 2 - bounds.width / 2,
-      window.innerWidth - bounds.width - margin
+      heading?.left ?? anchor.left + anchor.width / 2 - tooltipWidth / 2,
+      window.innerWidth - tooltipWidth - margin
     ));
-    const below = anchor.bottom + 7;
+    const below = (heading ?? anchor).bottom + 7;
     const top = below + bounds.height <= window.innerHeight - margin
       ? below
       : Math.max(margin, anchor.top - bounds.height - 7);
-    setPosition({ left, top, visibility: 'visible' });
+    setPosition({ left, top, maxWidth, visibility: 'visible' });
   }
 
   function open(trigger) {

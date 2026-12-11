@@ -18,6 +18,37 @@
   gap: 4px;
 }
 
+.app-back-button {
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #68321f;
+  cursor: pointer;
+}
+
+.app-header .app-back-button {
+  border: 1px solid #e4bd84;
+  border-radius: 50%;
+  background: #352015;
+  color: #fff5df;
+}
+
+.app-back-button svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.app-back-button:focus-visible {
+  outline: 2px solid #fff5df;
+  outline-offset: 2px;
+}
+
 .app-header .profile-button {
   grid-column: 3;
   justify-self: center;
@@ -107,4 +138,132 @@
   font-size: 8px;
   font-weight: 700;
   letter-spacing: .14em;
+}
+
+/* The OS supplies status information. The web header only paints its safe area. */
+#root .app-shell:has(> .app-header) {
+  --app-device-status-height: var(--app-safe-top);
+  --app-wood-art-height: clamp(94px, 16.8dvh, 160px);
+  --app-wood-art-crop: 8px;
+  --app-main-header-height: calc(var(--app-device-status-height) + var(--app-wood-art-height) - var(--app-wood-art-crop));
+  --app-wordmark-center: calc(var(--app-device-status-height) + var(--app-wood-art-height) * .66 - var(--app-wood-art-crop));
+}
+
+#root .app-shell:has(> .app-header) > .app-header.topbar {
+  top: 0 !important;
+  height: var(--app-main-header-height);
+  min-height: var(--app-main-header-height);
+  padding: var(--app-device-status-height) 0 0;
+  grid-template-columns: 52px minmax(0, 1fr) 74px;
+  border: 0;
+  border-bottom: 1px solid #735642;
+  background: #542d17 !important;
+  box-shadow: 0 2px 5px #30241d32;
+}
+
+#root .app-shell > .app-header .app-header-art {
+  position: absolute;
+  inset: calc(var(--app-device-status-height) - var(--app-wood-art-crop)) 0 0;
+  clip-path: inset(var(--app-wood-art-crop) 0 0);
+  background: url("../../assets/home-hall/eaves-and-sign-no-lanterns.png") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+#root .app-shell > .app-header .app-device-safe-area {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  /* 기기 상태 표시줄 영역만 채워 기와 배경을 가리지 않습니다. */
+  height: var(--app-device-status-height);
+  background: #542d17;
+  pointer-events: none;
+}
+
+#root .app-shell:has(> .app-header) > .app-header .app-header-brand {
+  inset: var(--app-wordmark-center) auto auto 50%;
+  width: 66%;
+  font-size: clamp(24.2px, calc(min(100vw, 430px) * .0792), 33px);
+}
+
+#root .app-shell > .app-header .brand-title-mark svg,
+#root .app-shell > .app-header .brand-title-text::before {
+  display: none;
+}
+
+#root .app-shell:has(> .app-header) > .app-header .app-header-actions {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--app-device-status-height) + 14px);
+  left: 7px;
+}
+
+/* Anchor the reference drawer to the shared frame without changing the header. */
+#root .app-shell > .account-drawer--reference {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  transform: translateX(100%);
+  pointer-events: none;
+}
+
+#root .app-shell > .account-drawer--reference.is-open {
+  transform: translateX(0);
+  pointer-events: auto;
+}
+#root .app-shell > .account-drawer--reference.is-open.is-dragging {
+  transform: translateX(var(--account-drawer-drag-offset, 0px));
+  transition: none;
+}
+
+#root .app-shell > .account-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+}
+#root .app-shell > .account-drawer-backdrop.is-open { pointer-events: auto; }
+
+#root .app-shell .account-drawer--reference > .account-drawer-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  visibility: hidden;
+  transition: visibility 0s linear 360ms;
+}
+#root .app-shell .account-drawer--reference.is-open > .account-drawer-content {
+  visibility: visible;
+  transition-delay: 0s;
+  pointer-events: auto;
+}
+
+#root .app-shell .account-drawer-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+#root .app-shell .account-drawer--reference > .account-drawer-edge-trigger {
+  position: absolute;
+  inset: calc(var(--app-safe-top) + 80px) 100% auto auto;
+  pointer-events: auto;
+}
+
+#root .app-shell .account-drawer--reference .account-drawer-user strong {
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .app-shell > .account-drawer--reference,
+  #root .app-shell .account-drawer--reference > .account-drawer-content,
+  #root .app-shell > .account-drawer-backdrop { transition-duration: 0ms; transition-delay: 0ms; }
 }

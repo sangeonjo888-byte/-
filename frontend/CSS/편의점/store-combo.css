@@ -40,24 +40,6 @@
   transform: none !important;
 }
 
-.store-combo-screen .store-combo-warning-trigger {
-  box-sizing: border-box;
-  flex: 0 0 auto;
-  width: auto;
-  min-width: 0;
-  height: auto;
-  padding: 0 2px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: #b52e20;
-  white-space: nowrap;
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: 0;
-  line-height: 1;
-}
-
 #root .app-shell.challenge-page.store-combo-screen .store-overview > .store-page-heading h1 {
   transform: translateX(9px);
 }
@@ -247,6 +229,16 @@
   background: #f4ead8;
   color: #321d0d;
   box-shadow: 0 4px 8px #28140866;
+}
+
+#root .app-shell.store-combo-screen .store-photo-step > .app-back-button {
+  justify-self: start;
+  inline-size: 36px;
+  block-size: 36px;
+  border: 1px solid var(--front-rule);
+  border-radius: 10px;
+  background: var(--front-card);
+  color: var(--front-accent);
 }
 
 .store-combo-screen .store-photo-step h1 {
@@ -624,8 +616,13 @@
   background: #f4e6ce;
 }
 
+.store-combo-screen .store-home-recommendations .store-needed-products .store-ingredient-photo:has(> img) {
+  aspect-ratio: auto;
+}
+
 #root .app-shell.store-combo-screen .store-home-recommendations .store-needed-products .store-ingredient-photo img {
-  object-fit: contain !important;
+  height: auto;
+  object-fit: contain;
   object-position: center;
   mix-blend-mode: normal;
 }
@@ -726,7 +723,18 @@
   width: 100%;
   height: 70px;
   flex: none;
-  background: #d9c29d;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.store-combo-screen .store-home-recommendations .store-step-photo:has(> img),
+.store-combo-screen .store-home-recommendations .store-step-photo > img {
+  height: auto;
+}
+
+.store-combo-screen .store-home-recommendations .store-step-photo > img {
+  object-fit: contain;
 }
 
 .store-combo-screen .store-home-recommendations .store-step-photo-empty {
@@ -838,6 +846,13 @@
   object-fit: contain;
 }
 
+.store-combo-screen .store-step-photo {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 /* 레시피 대표 음식 사진은 원본 비율대로 전체 표시합니다. */
 .store-combo-screen .store-combo-photo {
   height: auto;
@@ -851,14 +866,26 @@
   object-fit: contain;
 }
 
-.store-combo-screen .store-combo-recipe > .store-combo-photo {
+.store-combo-screen .store-combo-recipe > .store-combo-photo:not(:has(> img)) {
   aspect-ratio: 4 / 3;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 
-.store-combo-screen .store-combo-recipe > .store-combo-photo img {
-  min-height: 0;
-  height: 100%;
+#root .store-combo-screen .store-combo-recipe > .store-combo-photo > img {
+  max-height: none;
+}
+
+.store-combo-screen .store-photo-step :is(.store-combo-photo, .store-product-option-photo):has(> img) {
+  height: auto;
+  aspect-ratio: auto;
+  grid-template-rows: auto;
+}
+
+#root .store-combo-screen .store-photo-step :is(.store-combo-photo, .store-product-option-photo) > img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
 }
 
 .store-combo-screen .store-home-recommendations > :is(.store-combo-recipe, .store-empty-state, .store-recipe-pagination),
@@ -923,6 +950,49 @@
   font-size: 13px;
 }
 
+.store-combo-screen .store-step-card-body:has(.store-step-images.has-multiple-images) {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.store-combo-screen .store-step-images.has-multiple-images .store-step-photo {
+  width: 100%;
+  height: clamp(112px, 34vw, 150px);
+  min-width: 0;
+  flex: none;
+  padding: 6px;
+  background: #f4e6ce;
+}
+
+.store-combo-screen .store-step-images.has-multiple-images .store-step-photo img {
+  object-fit: contain;
+}
+
+.store-combo-screen .store-step-card-body:has(.store-step-images.has-multiple-images) .store-step-copy {
+  width: 100%;
+}
+
+.store-combo-screen .store-home-recommendations .store-step-card-body:has(.store-step-images.has-multiple-images) {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.store-combo-screen .store-home-recommendations .store-step-images.has-multiple-images .store-step-photo {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.store-combo-screen .store-home-recommendations .store-step-images.has-multiple-images .store-step-photo img {
+  height: auto;
+  object-fit: contain;
+}
+
+.store-combo-screen .store-home-recommendations .store-step-card-body:has(.store-step-images.has-multiple-images) .store-step-copy {
+  width: 100%;
+}
+
 /* 새 결과 상세는 상품 목록과 조리 단계를 나눠서 표시합니다. */
 .store-combo-screen .store-photo-step .store-recipe-section {
   margin-top: 14px;
@@ -960,8 +1030,13 @@
   padding: 0;
 }
 
+.store-combo-screen .store-photo-step .store-needed-products .store-ingredient-photo:has(> img) {
+  height: auto;
+}
+
 #root .app-shell.store-combo-screen .store-photo-step .store-needed-products .store-ingredient-photo img {
-  object-fit: cover !important;
+  height: auto;
+  object-fit: contain;
   object-position: center;
 }
 
@@ -1022,7 +1097,7 @@
   line-height:1.2;
 }
 .store-recipe-pagination { flex:0 0 auto; margin-left:auto; padding:0 !important; }
-.store-recommendations-all .store-recipe-pagination { display:flex; justify-content:center; align-items:center; width:100%; margin:14px 0 2px; padding:12px 0 2px; color:var(--reading-text); }
+.store-recommendations-all .store-recipe-pagination { display:grid; grid-template-columns:20px max-content 20px; justify-content:center; align-items:center; column-gap:6px; width:100%; margin:14px 0 2px; padding:12px 0 2px; color:var(--reading-text); }
 .store-recipe-pagination form { display:flex; align-items:center; gap:6px; margin:0; }
 .store-recipe-pagination input {
   box-sizing:border-box;
@@ -1066,6 +1141,7 @@
 
 /* 레시피 음식명 뒤의 카드 표면만 제거하고 접기·펼치기는 유지합니다. */
 #root .app-shell.store-combo-screen details.store-combo-recipe {
+  position: relative;
   border: 0;
   border-image: none;
   border-radius: 0;
@@ -1075,9 +1151,63 @@
 }
 
 #root .app-shell.store-combo-screen details.store-combo-recipe > summary {
+  box-sizing: border-box;
+  display: list-item;
+  list-style-position: inside;
+  min-height: 44px;
+  padding: 7px 0;
+  overflow-wrap: anywhere;
   border: 0;
   background: transparent !important;
   box-shadow: none !important;
+}
+
+#root .app-shell.store-combo-screen details.store-combo-recipe > summary::marker {
+  content: '▸  ';
+  color: #4a2c18;
+  font-size: .9em;
+}
+
+#root .app-shell.store-combo-screen details.store-combo-recipe[open] > summary::marker {
+  content: '▾  ';
+}
+
+#root .app-shell.store-combo-screen details.store-combo-recipe > .store-combo-title-save {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: 0;
+  min-height: 0;
+  margin: -4px 0 8px auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #9b4c35;
+  box-shadow: none;
+  font: 700 11px/1.2 var(--font);
+  text-align: right;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+#root .app-shell.store-combo-screen details.store-combo-recipe > .store-combo-title-save.is-saved {
+  border: 0;
+  background: transparent;
+  color: #783d2c;
+}
+
+#root .app-shell.store-combo-screen details.store-combo-recipe > .store-combo-title-save:focus-visible {
+  outline: 2px solid #8b432f;
+  outline-offset: 2px;
+}
+
+#root .app-shell.store-combo-screen details.store-combo-recipe > .store-combo-title-save:disabled {
+  opacity: .55;
+  cursor: progress;
 }
 
 /* 전체 조합 페이지네이션은 바깥 캡슐 없이 페이지 번호만 표시합니다. */
@@ -1089,13 +1219,6 @@
   box-shadow: none !important;
 }
 
-.store-combo-screen .store-combo-card-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin: 8px 0;
-}
-
-.store-combo-screen .store-combo-card-actions button,
 .store-combo-screen .store-combination-review-actions button,
 .store-combo-screen .store-combination-login-note button,
 .store-combo-screen .store-combination-delete-confirm button {
@@ -1109,29 +1232,6 @@
   cursor: pointer;
 }
 
-.store-combo-screen .store-combo-card-actions button {
-  min-height: 32px;
-  padding: 4px 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: #8b432f;
-  box-shadow: none;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.store-combo-screen .store-combo-card-actions button.is-saved {
-  background: transparent;
-  color: #783d2c;
-}
-
-.store-combo-screen .store-combo-card-actions button:focus-visible {
-  outline: 2px solid #8b432f;
-  outline-offset: 3px;
-}
-
-.store-combo-screen .store-combo-card-actions button:disabled,
 .store-combo-screen .store-combination-review-actions button:disabled {
   opacity: .55;
   cursor: progress;
@@ -1163,12 +1263,17 @@
   gap: 8px;
 }
 
-.store-combo-screen .store-combination-review-body form > label {
+.store-combo-screen .store-combination-review-body form > label,
+.store-combo-screen .store-grouped-review-content > label {
   display: grid;
   gap: 4px;
   color: #513a28;
   font-size: 12px;
   font-weight: 700;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-combination-reviews :is(.review-rating-input legend, .store-sheet-review-label) {
+  font-size: 13px;
 }
 
 .store-combo-screen .store-combination-review-body textarea {
@@ -1182,6 +1287,30 @@
   color: #382417;
   font: 400 12px/1.5 var(--font);
   resize: vertical;
+}
+
+#root .store-combo-screen .store-sheet-review-input {
+  position: relative;
+  min-inline-size: 0;
+}
+
+#root .store-combo-screen .store-sheet-review-input textarea {
+  display: block;
+  padding-block-end: 26px;
+}
+
+#root .store-combo-screen .store-sheet-review-input > span {
+  position: absolute;
+  inset-inline-end: 14px;
+  inset-block-end: 5px;
+  color: var(--reading-muted, #70402b);
+  font-size: 14px;
+  line-height: 18px;
+  pointer-events: none;
+}
+
+.store-combo-screen form:has(.store-sheet-review-input) .store-combination-review-actions > button {
+  margin-inline-start: auto;
 }
 
 .store-combo-screen .store-combination-review-actions,
@@ -1412,7 +1541,7 @@
   border-top: 1px solid rgb(120 61 44 / 20%);
 }
 
-.store-combo-screen .store-overview-recommendation-section > .store-overview-feature-card:nth-of-type(2) {
+.store-combo-screen .store-overview-recommendation-section > .store-overview-feature-card:has(.store-overview-all-copy) {
   border-top: 0;
 }
 
@@ -1473,7 +1602,7 @@
 .store-combo-screen .store-overview-combination-count {
   margin-inline-start: auto;
   color: var(--front-accent, #724a38);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   white-space: nowrap;
 }
@@ -1496,14 +1625,8 @@
   line-height: 1.5;
 }
 
-.store-combo-screen .store-overview-feature-arrow {
-  justify-self: end;
-  color: #97492f;
-  font-size: 22px;
-  line-height: 1;
-}
-
 .store-combo-screen .store-overview-recommendation-section {
+  --store-all-inline-inset: 12px;
   display: grid;
   min-width: 0;
   gap: 10px;
@@ -1553,7 +1676,7 @@
   background: #f7e9d2;
   color: #594332;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
   white-space: normal;
@@ -1707,6 +1830,21 @@
   margin: 12px 0 0;
 }
 
+#root .app-shell.store-combo-screen .store-all-combinations .store-recipe-pagination {
+  grid-template-columns: 36px auto 36px;
+}
+
+#root .app-shell.store-combo-screen .store-all-combinations .store-recipe-pagination .page-turn-arrow {
+  width: 36px;
+  min-height: 36px;
+  font-size: 16px;
+}
+
+.store-combo-screen .store-all-combinations .store-recipe-pagination input {
+  width: 36px;
+  font-size: 16px;
+}
+
 .store-combo-screen .store-home-recommendations .store-recipe-pagination form {
   display: flex;
   justify-content: center;
@@ -1736,7 +1874,7 @@
   font-size: 1rem;
 }
 
-.store-combo-screen :is(.store-browse-all, .store-recent-arrows button, .store-recent-dialog-heading button) {
+.store-combo-screen :is(.store-browse-all, .store-recent-carousel > button, .store-recent-dialog-heading button) {
   min-height: 44px;
   padding: 4px 10px;
   border: 1px solid var(--front-rule, #c5ad8c);
@@ -1758,29 +1896,43 @@
 }
 
 .store-combo-screen .store-recent {
+  --store-recent-label-size: 19px;
   min-width: 0;
   margin-block: 10px;
 }
 
-.store-combo-screen .store-recent-arrows {
-  display: flex;
-  flex: none;
+.store-combo-screen .store-recent-carousel {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
   gap: 4px;
 }
 
-.store-combo-screen :is(.store-recent-arrows button, .store-recent-dialog-heading button) {
+.store-combo-screen .store-recent-carousel:has(> button) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.store-combo-screen .store-recent-carousel > button {
+  width: clamp(28px, 8vw, 34px);
+  min-height: 34px;
+  padding: 0;
+  font-size: var(--store-recent-label-size);
+}
+
+.store-combo-screen .store-recent-dialog-heading button {
   min-width: 44px;
   font-size: 1.25rem;
 }
 
-.store-combo-screen .store-recent-arrows button:disabled {
+.store-combo-screen .store-recent-carousel > button:disabled {
   opacity: .5;
 }
 
 .store-combo-screen .store-recent-track {
+  --store-recent-gap: 8px;
   display: flex;
-  gap: 8px;
-  margin-top: 6px;
+  gap: var(--store-recent-gap);
   padding: 2px;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
@@ -1797,7 +1949,7 @@
 .store-combo-screen .store-recent-card {
   display: grid;
   grid-template-rows: 72px 1fr;
-  flex: 0 0 42%;
+  flex: 0 0 calc((100% - var(--store-recent-gap)) / 2);
   min-width: 0;
   padding: 0;
   border: 1px solid var(--front-rule, #c5ad8c);
@@ -1884,4 +2036,487 @@
   max-height: 160px;
   object-fit: contain;
   border-radius: 8px;
+}
+
+/* 추천과 전체 조합에서 제목과 저장 버튼은 같은 줄을 사용합니다. */
+#root .app-shell.store-combo-screen .store-recommendations-grouped > details.store-combo-recipe {
+  --store-grouped-inset: clamp(14px, 4vw, 19px);
+  --store-grouped-review-surface: var(--reading-ground, #fbf4e7);
+  --store-grouped-card-rule: var(--reading-rule, #c3a477);
+  padding: var(--store-grouped-inset);
+  border: 1px solid var(--store-grouped-card-rule) !important;
+  border-radius: 10px;
+  background: var(--reading-surface, #fff8ec) !important;
+}
+
+#root .app-shell.store-combo-screen .store-recommendations-grouped > details.store-combo-recipe[open] > summary {
+  padding-block: 12px 8px;
+  padding-inline-end: calc(32% + 8px);
+}
+
+#root .app-shell.store-combo-screen .store-recommendations-grouped > details.store-combo-recipe[open] > .store-combo-title-save {
+  position: absolute;
+  inset-block-start: var(--store-grouped-inset);
+  inset-inline-end: var(--store-grouped-inset);
+  display: grid;
+  align-items: center;
+  max-inline-size: 32%;
+  min-block-size: 44px;
+  margin: 0;
+}
+
+/* 상품·조리 카드와 리뷰 입력부가 동일한 좌우 기준선을 사용합니다. */
+#root .store-combo-screen .store-recommendations-grouped .store-combo-recipe > .store-recipe-section {
+  width: 100%;
+  margin-inline: 0;
+}
+
+/* 조합 카드 안에서 별점, 리뷰 내용, 등록 목록의 경계를 구분합니다. */
+#root .store-combo-screen .store-recommendations-grouped .store-combination-reviews {
+  border-top: 0;
+}
+
+#root .store-combo-screen .store-recommendations-grouped .store-combination-review-body {
+  gap: 10px;
+}
+
+#root .store-combo-screen .store-recommendations-grouped .store-combination-review-body form {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  row-gap: 8px;
+}
+
+#root .store-combo-screen .store-recommendations-grouped .store-combination-review-body :is(
+  .review-rating-input, .store-grouped-review-content, .store-combination-review-list
+) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: 10px;
+  border: 1px solid var(--store-grouped-card-rule);
+  border-radius: 8px;
+  background: var(--store-grouped-review-surface);
+}
+
+#root .store-combo-screen .store-recommendations-grouped .review-rating-input legend {
+  float: inline-start;
+  inline-size: 100%;
+  padding: 0;
+}
+
+#root .store-combo-screen .store-recommendations-grouped .review-rating-input-row {
+  clear: both;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 2px;
+}
+
+#root .store-combo-screen .store-recommendations-grouped .review-rating-choices {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  inline-size: min(100%, 166px);
+}
+
+#root .store-combo-screen .store-recommendations-grouped .review-rating-choices button {
+  min-inline-size: 0;
+}
+
+#root .store-combo-screen .store-recommendations-grouped .review-rating-input output {
+  min-block-size: 1lh;
+}
+
+#root .store-combo-screen .store-grouped-review-content textarea {
+  min-inline-size: 0;
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+}
+
+#root .store-combo-screen .store-grouped-review-content > span {
+  display: block;
+  margin-block-start: 4px;
+  color: var(--reading-muted, #70402b);
+  font-size: 13px;
+  text-align: end;
+  white-space: nowrap;
+}
+
+#root .store-combo-screen .store-recommendations-grouped .store-combination-review-actions {
+  justify-content: flex-end;
+}
+
+/* 편의점 콘텐츠를 하단 탭 뒤까지 스크롤하고, 마지막 항목은 탭 위로 올라오게 합니다. */
+#root .app-shell.common-design-layout.common-design-page.store-combo-screen > main:is(.store-detail-main, .store-photo-main).common-design-content {
+  bottom: var(--common-navigation-edge) !important;
+  padding-bottom: calc(var(--common-navigation-height) + 18px) !important;
+  scroll-padding-bottom: calc(var(--common-navigation-height) + 12px);
+}
+
+#root .app-shell.common-design-layout.common-design-page.store-combo-screen:has(> .common-design-background) > .bottom-nav,
+#root .app-shell.common-design-layout.common-design-page.store-combo-screen:has(> .common-design-background) > .bottom-nav > button {
+  border-radius: 8px;
+}
+
+#root .app-shell.store-combo-screen:has(> .store-photo-main) {
+  overflow-x: clip;
+}
+
+#root .app-shell.store-combo-screen > .store-detail-main[data-photo-covered] {
+  visibility: hidden;
+}
+
+#root .app-shell.store-combo-screen > .store-photo-main {
+  z-index: 2;
+}
+
+#root .app-shell.store-combo-screen > .store-photo-main[data-transition="enter"] {
+  animation: store-photo-slide-in 240ms ease-out;
+}
+
+#root .app-shell.store-combo-screen > .store-photo-main[data-transition="exit"] {
+  pointer-events: none;
+  animation: store-photo-slide-out 240ms ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .app-shell.store-combo-screen > .store-photo-main[data-transition] {
+    animation-duration: 0s;
+  }
+}
+
+@keyframes store-photo-slide-in {
+  from { translate: 100vw 0; }
+  to { translate: 0 0; }
+}
+
+@keyframes store-photo-slide-out {
+  from { translate: 0 0; }
+  to { translate: 100vw 0; }
+}
+
+#root .app-shell.store-combo-screen > main.store-detail-main > .store-overview {
+  min-height: calc(100% - 5px);
+  align-content: start;
+}
+
+#root .app-shell.is-light-menu.store-combo-screen .store-overview-feature-card:has(.store-overview-all-copy) {
+  grid-template-columns: 42px minmax(0, 1fr);
+  padding-inline-end: var(--store-all-inline-inset);
+}
+
+#root .store-combo-screen .store-all-combinations {
+  padding-inline-end: var(--store-all-inline-inset);
+}
+
+.store-combo-screen .store-today-banner {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--front-rule);
+  border-radius: 12px;
+  background: var(--front-inset);
+}
+
+.store-today-banner-track {
+  display: flex;
+  transition: transform 240ms ease-in-out;
+}
+
+.store-combo-screen .store-today-banner-slide {
+  position: relative;
+  display: block;
+  flex: 0 0 100%;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: var(--front-inset);
+  color: white;
+  cursor: pointer;
+}
+
+.store-today-banner-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.store-combo-screen .store-today-banner-slide > span:last-child {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 18px 12px 30px;
+  background: linear-gradient(transparent, rgb(34 19 11 / 90%));
+  font-weight: 700;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.store-combo-screen .store-today-banner-arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  display: grid;
+  width: 36px;
+  min-height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--front-rule);
+  border-radius: 9px;
+  background: var(--front-card);
+  color: var(--front-accent);
+  font: 700 20px/1 var(--font);
+  cursor: pointer;
+}
+
+.store-today-banner-arrow.is-previous { inset-inline-start: 6px; }
+.store-today-banner-arrow.is-next { inset-inline-end: 6px; }
+
+.store-today-banner-dots {
+  position: absolute;
+  inset: auto 0 2px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.store-combo-screen .store-today-banner-dots button {
+  display: grid;
+  width: 28px;
+  height: 26px;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.store-today-banner-dots button::before {
+  width: 7px;
+  height: 7px;
+  border: 1px solid white;
+  border-radius: 50%;
+  content: '';
+}
+
+.store-today-banner-dots button[aria-pressed="true"]::before { background: white; }
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, var(--app-frame-width, 430px));
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 16px);
+  margin: 0 auto;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  border-radius: 16px 16px 0 0;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet)[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) > .store-home-recommendations {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) > .store-recent-dialog-heading {
+  position: static;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) > .store-recent-dialog-heading > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+}
+
+.store-combo-screen .store-today-dialog .store-today-recipe-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.store-combo-screen .store-today-dialog .store-today-recipe-intro > .store-combo-photo {
+  aspect-ratio: 4 / 3;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  margin: 0;
+}
+
+.store-combo-screen .store-today-dialog .store-today-recipe-intro img {
+  height: 100%;
+  object-fit: contain;
+}
+
+.store-combo-screen .store-today-dialog .store-today-recipe-intro > p {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.store-combo-screen .store-today-dialog .store-today-recipe-intro > p:not([role="status"]) {
+  font-size: 15px;
+  color: #000;
+}
+
+.store-combo-screen .store-today-dialog .store-today-recipe-intro > p[role="status"] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet)[open][data-closing] {
+  pointer-events: none;
+  animation: store-today-sheet-exit 0s both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .store-combo-screen :is(.store-today-dialog, .store-recent-sheet)[open]:not([data-closing]) {
+    animation: store-today-sheet-enter 240ms ease-out both;
+  }
+
+  .store-combo-screen :is(.store-today-dialog, .store-recent-sheet)[open][data-closing] {
+    animation-duration: 240ms;
+    animation-timing-function: ease-in;
+  }
+}
+
+@keyframes store-today-sheet-enter {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes store-today-sheet-exit {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-sheet-recipe-name {
+  font-size: 1.15em;
+}
+
+#root .app-shell.store-combo-screen .store-today-dialog .store-combo-recipe > .store-combo-title-save {
+  position: static;
+  min-block-size: 32px;
+  margin: 0 0 8px auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store-today-banner-track { transition: none; }
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-recipe-tabs button:has(.store-sheet-product-count) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.store-combo-screen .store-sheet-product-count {
+  display: grid;
+  flex: none;
+  min-inline-size: 22px;
+  min-block-size: 22px;
+  box-sizing: border-box;
+  padding-inline: 4px;
+  place-items: center;
+  border-radius: 999px;
+  background: #1766c5;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-needed-products .store-ingredient-list {
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 8px) / 2);
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-needed-products .store-ingredient-item {
+  width: auto;
+  min-height: 0;
+  scroll-snap-stop: normal;
+  padding: 4px;
+  scroll-snap-align: start;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-needed-products .store-ingredient-photo,
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-needed-products .store-ingredient-photo:has(> img) {
+  height: auto;
+  aspect-ratio: 1;
+  padding: 4px;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-needed-products .store-ingredient-photo img {
+  height: 100%;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-needed-products .store-ingredient-copy b {
+  overflow-wrap: anywhere;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-making-steps .store-step-list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  gap: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-making-steps .store-step-list::-webkit-scrollbar {
+  display: none;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-step-card-body {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-step-images {
+  width: min(100%, 180px);
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-step-photo:not(.store-step-photo-empty) > img {
+  width: 100%;
+  max-height: 128px;
+  object-fit: contain;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-sheet-step-copy {
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-sheet-step-hint {
+  display: block;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-making-steps .store-step-item {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }

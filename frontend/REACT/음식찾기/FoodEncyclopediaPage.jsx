@@ -209,7 +209,7 @@ export default function FoodEncyclopediaPage() {
     <CommonDesignLayout className="app-shell is-light-menu finder-shell encyclopedia-shell">
       <AppHeader
         onBack={goBackToPreviousScreen}
-
+        
       />
 
       <main className="finder-main encyclopedia-main">
@@ -257,7 +257,7 @@ export default function FoodEncyclopediaPage() {
               </div>
               <FoodRecordActions food={food} showReviews={false} onOpenInterestList={openInterestList} />
               <FoodReviews food={food} foodName={displayFoodName} drawerComposer readOnly={!isLoggedIn}
-                focusComposer={Boolean(location.state?.focusReviewComposer)} />
+                focusComposer={Boolean(location.state?.focusReviewComposer)} closeOnBackdrop />
             </section>
 
             {translated.status && <p role="status">{translated.status}</p>}

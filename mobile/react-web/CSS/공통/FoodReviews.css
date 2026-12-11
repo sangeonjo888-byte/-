@@ -124,8 +124,19 @@
 .food-reviews-inline-heading { display: flex; align-items: baseline; justify-content: flex-start; gap: 8px; }
 .food-reviews-inline-heading h3 { margin: 0; }
 .food-reviews-inline-heading > span { color: #805a37; font-size: 13px; }
-.food-reviews-inline .food-review-list { display: grid; gap: 0; min-height: 0; }
-.food-reviews-inline .food-review-list article { border-top: 1px solid rgb(137 87 44 / 20%); }
+.food-reviews-inline .food-review-list { display: grid; gap: 8px; min-height: 0; }
+.food-reviews-inline .food-review-list article {
+  min-height: 68px;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid rgb(137 87 44 / 22%);
+  border-radius: 10px;
+  background: #fbefd8;
+}
+.food-reviews-inline .food-review-row { align-items: start; gap: 10px; }
+.food-reviews-inline .food-review-author { gap: 8px; margin-bottom: 0; }
+.food-reviews-inline .food-review-author-info { gap: 2px; }
+.food-reviews-inline .food-review-row-actions { padding-top: 2px; }
 .food-reviews-inline .food-review-copy { min-width: 0; }
 .food-reviews-inline .food-review-copy p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .food-review-pagination { display: flex; align-items: center; justify-content: center; }
@@ -137,16 +148,47 @@
   border: 0;
   background: transparent;
 }
-.food-reviews-inline .food-review-form > label {
+.food-reviews-inline .food-review-form > :is(label, .food-review-guest-title) {
   color: var(--text);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
 }
+
+@media (max-width: 390px) {
+  .food-reviews-inline .food-review-form > :is(label, .food-review-guest-title) {
+    font-size: 18px;
+  }
+}
+#root .app-shell.encyclopedia-shell .food-review-guest-title {
+  margin: 0;
+  color: var(--reading-text, #321d0d);
+}
+
 .food-reviews-inline .food-review-login-note {
-  margin: 0 4px 1px;
+  margin: 0;
   color: #705a43;
   font-size: 14px;
   line-height: 1.5;
+}
+
+.food-reviews-inline .food-review-login-prompt {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-shell :is(.food-review-form, .store-combination-review-body) .review-login-button {
+  align-self: flex-start;
+  width: fit-content;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid #9c7650;
+  border-radius: 7px;
+  background: #f8ead2;
+  color: #50351e;
+  font: inherit;
+  cursor: pointer;
 }
 .food-reviews-inline .food-review-option-note {
   margin: -4px 0 0;

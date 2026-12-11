@@ -48,8 +48,7 @@ if (profileButton) {
       <span class="account-drawer-icon" aria-hidden="true">♙</span>
       <h2>로그인이 필요해요</h2>
       <p>로그인을 하셔야 기록이 저장됩니다</p>
-      <button class="button button-red" type="button" data-drawer-login>로그인하기</button>
-      <button class="account-drawer-continue" type="button" data-drawer-close>계속 둘러보기</button>
+      <button class="account-drawer-login-action" type="button" data-drawer-login>로그인하기</button>
     </section>
   `;
 
@@ -124,7 +123,6 @@ if (profileButton) {
     window.location.href = '../로딩_시작_홈/index.html?screen=login';
   });
 
-  drawer.querySelector('[data-drawer-close]').addEventListener('click', closeDrawer);
 }
 
 })();

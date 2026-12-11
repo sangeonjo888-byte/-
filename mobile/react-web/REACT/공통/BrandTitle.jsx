@@ -7,7 +7,7 @@ function HanokRoofMark() {
   );
 }
 
-export default function BrandTitle({ children = 'K-Food Lens' }) {
+export default function BrandTitle({ children = 'Dishcovery' }) {
   return (
     <span className="brand-title-mark">
       <HanokRoofMark key="brand-roof-left" />

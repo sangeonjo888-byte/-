@@ -1,11 +1,10 @@
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import BottomNavIcon from './BottomNavIcon.jsx';
 import { clearNavigationDrafts } from '../../JS/공통/navigation.js';
 import { translate, useLanguage } from './i18n/language.js';
 import '../../CSS/공통/login-confirm-dialog.css';
-import '../../CSS/공통/app-exit-back.css';
 
 const localizedNavLabels = {
   en: ['Food Atlas', 'Journal', 'Home', 'Store', 'Map'],
@@ -60,44 +59,7 @@ export function SharedNavigationSlot() {
     };
   }, [navigation]);
 
-  return navigation ? <><span ref={slotRef} hidden /><AppExitBack /></> : <BottomNavigation />;
-}
-
-function AppExitBack() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const language = useLanguage();
-  const dialogId = useId();
-  const dialogRef = useRef(null);
-
-  useEffect(() => {
-    if (dialogRef.current?.open) dialogRef.current.close();
-  }, [location.key]);
-
-  function confirmExit() {
-    dialogRef.current.close();
-    navigate('/?screen=closed', { replace: true });
-  }
-
-  return <>
-    <button type="button" className="button app-exit-back-trigger" aria-label={translate('뒤로 가기', language)}
-      aria-haspopup="dialog" aria-controls={dialogId} onClick={() => dialogRef.current.showModal()}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
-        strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>
-    </button>
-    {createPortal(<dialog ref={dialogRef} id={dialogId} className="login-confirm-dialog app-exit-confirm-dialog"
-      aria-labelledby={dialogId + '-title'} onKeyDownCapture={event => {
-        if (event.key === 'Escape' || event.key === 'Tab') event.stopPropagation();
-      }}>
-      <section>
-        <h2 id={dialogId + '-title'}>{translate('앱을 종료할까요?', language)}</h2>
-        <div className="login-confirm-actions">
-          <button type="button" onClick={() => dialogRef.current.close()}>{translate('취소', language)}</button>
-          <button type="button" className="login-confirm-yes" onClick={confirmExit}>{translate('종료', language)}</button>
-        </div>
-      </section>
-    </dialog>, document.body)}
-  </>;
+  return navigation ? <span ref={slotRef} hidden /> : <BottomNavigation />;
 }
 
 export default function BottomNavigation({ className = '', sharedNavigation, visibleLocation }) {
@@ -210,6 +172,5 @@ export default function BottomNavigation({ className = '', sharedNavigation, vis
     <nav ref={navRef} className={navigationClass} lang={language} translate="no" aria-label={navigationName}>
       {buttons}
     </nav>
-    <AppExitBack />
   </>;
 }

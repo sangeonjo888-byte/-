@@ -1,4 +1,4 @@
-"""Link optional photos to combination reviews."""
+"""편의점 조합 후기 사진을 연결합니다."""
 
 import sqlalchemy as sa
 from alembic import op

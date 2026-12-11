@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import BottomNavIcon from './BottomNavIcon.jsx';
-import { clearNavigationDrafts, navigateOrRefresh } from '../../JS/공통/navigation.js';
+import { clearNavigationDrafts } from '../../JS/공통/navigation.js';
 import { useLanguage } from './i18n/language.js';
 
 const localizedNavLabels = {
@@ -35,95 +35,97 @@ const destinations = [
 ];
 
 export default function BottomNavigation({ className = '' }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const language = useLanguage();
-  const pointerRef = useRef(null);
-  const skipClickRef = useRef(false);
-  const [pressedTab, setPressedTab] = useState(null);
-  const activePath = pathname.startsWith('/encyclopedia') || pathname === '/food-encyclopedia'
-    ? '/encyclopedia'
-    : pathname;
+  const navRef = useRef(null);
+  const swipeRef = useRef(null);
+  const suppressClickRef = useRef(false);
+  const activePath = pathname.startsWith('/challenge')
+      ? '/challenge'
+      : pathname.startsWith('/encyclopedia') || pathname === '/food-encyclopedia'
+        ? '/encyclopedia'
+        : pathname;
 
   function openDestination(destination) {
     const targetPath = destination.path.split('?')[0];
-    if (activePath === targetPath) {
-      navigateOrRefresh(destination.path);
+    if (destination.id === 'store' && pathname === targetPath && new URLSearchParams(search).get('step') === 'photo') {
+      clearNavigationDrafts();
+      navigate(destination.path, { replace: true });
       return;
     }
 
-    const currentIndex = destinations.findIndex(item => item.path.split('?')[0] === activePath);
-    const targetIndex = destinations.indexOf(destination);
-    const direction = targetIndex > currentIndex ? 'forward' : 'back';
+    if (pathname === targetPath) return;
+
     clearNavigationDrafts();
-    sessionStorage.setItem('kfoodBottomNavSlide', JSON.stringify({
-      pathname: targetPath,
-      direction,
-      expiresAt: Date.now() + 1500
-    }));
     navigate(destination.path);
   }
 
-  function handlePointerDown(event) {
-    if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
-    const button = event.target.closest('.bottom-nav button[data-tab]');
+  function startMenuSwipe(event) {
+    if (!event.isPrimary || event.button !== 0) return;
+    const button = event.target.closest('.bottom-nav button');
     if (!button || !event.currentTarget.contains(button)) return;
-    pointerRef.current = { pointerId: event.pointerId, tab: button.dataset.tab };
-    setPressedTab(button.dataset.tab);
-    event.currentTarget.setPointerCapture(event.pointerId);
+    swipeRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startedAt: performance.now(),
+      startIndex: Array.from(event.currentTarget.querySelectorAll('button')).indexOf(button),
+    };
   }
 
-  function handlePointerMove(event) {
-    const pointer = pointerRef.current;
-    if (!pointer || pointer.pointerId !== event.pointerId) return;
-    const button = document.elementFromPoint(event.clientX, event.clientY)?.closest('.bottom-nav button[data-tab]');
-    if (button && event.currentTarget.contains(button)) {
-      pointer.tab = button.dataset.tab;
-      setPressedTab(pointer.tab);
-    }
+  function finishMenuSwipe(event) {
+    const swipe = swipeRef.current;
+    swipeRef.current = null;
+    if (!swipe || swipe.pointerId !== event.pointerId) return;
+    const dx = event.clientX - swipe.startX;
+    const dy = event.clientY - swipe.startY;
+    const heldLongEnough = performance.now() - swipe.startedAt >= 100;
+    const isHorizontalSwipe = Math.abs(dx) >= 20 && Math.abs(dx) > Math.abs(dy) * 1.2;
+    if (!heldLongEnough || !isHorizontalSwipe) return;
+    suppressClickRef.current = true;
+    window.setTimeout(() => { suppressClickRef.current = false; }, 0);
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.bottom-nav button');
+    const nav = navRef.current;
+    if (!target || !nav?.contains(target)) return;
+    const index = Array.from(nav.querySelectorAll('button')).indexOf(target);
+    if (index < 0 || index >= destinations.length || index === swipe.startIndex) return;
+    openDestination(destinations[index]);
   }
 
-  function handlePointerUp(event) {
-    const pointer = pointerRef.current;
-    if (!pointer || pointer.pointerId !== event.pointerId) return;
-    const button = document.elementFromPoint(event.clientX, event.clientY)?.closest('.bottom-nav button[data-tab]');
-    if (button && event.currentTarget.contains(button)) pointer.tab = button.dataset.tab;
-    pointerRef.current = null;
-    setPressedTab(null);
-    const destination = destinations.find(item => item.id === pointer.tab);
-    if (!destination) return;
-    skipClickRef.current = true;
-    openDestination(destination);
-    window.setTimeout(() => { skipClickRef.current = false; }, 0);
-  }
-
-  function handlePointerCancel(event) {
-    if (pointerRef.current?.pointerId !== event.pointerId) return;
-    pointerRef.current = null;
-    setPressedTab(null);
-  }
+  const finishMenuSwipeRef = useRef(finishMenuSwipe);
+  finishMenuSwipeRef.current = finishMenuSwipe;
+  useEffect(() => {
+    const handlePointerUp = event => finishMenuSwipeRef.current(event);
+    const clearPointer = event => {
+      if (swipeRef.current?.pointerId === event.pointerId) swipeRef.current = null;
+    };
+    document.addEventListener('pointerup', handlePointerUp, true);
+    document.addEventListener('pointercancel', clearPointer, true);
+    return () => {
+      document.removeEventListener('pointerup', handlePointerUp, true);
+      document.removeEventListener('pointercancel', clearPointer, true);
+    };
+  }, []);
 
   return (
     <nav
+      ref={navRef}
       className={`bottom-nav ${className}`.trim()}
       aria-label={localizedNavNames[language] || localizedNavNames.ko}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerCancel}
+      onPointerDown={startMenuSwipe}
     >
       {destinations.map(({ id, label: koreanLabel, icon, path }, index) => {
         const label = localizedNavLabels[language]?.[index] || koreanLabel;
         const selected = activePath === path.split('?')[0];
-        const highlighted = pressedTab ? pressedTab === id : selected;
         return (
-          <button key={icon} type="button" data-tab={id} className={highlighted ? 'active' : ''}
-            aria-current={selected ? 'page' : undefined} onClick={() => {
-              if (skipClickRef.current) {
-                skipClickRef.current = false;
+          <button key={id} type="button" className={selected ? 'active' : ''}
+            aria-current={selected ? 'page' : undefined} onClick={event => {
+              if (suppressClickRef.current) {
+                event.preventDefault();
                 return;
               }
-              openDestination(destinations.find(item => item.path === path));
+              openDestination(destinations[index]);
             }}>
             <span key="icon"><BottomNavIcon name={icon} /></span>
             <small key="label">{label}</small>
