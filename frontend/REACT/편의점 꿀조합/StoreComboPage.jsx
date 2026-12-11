@@ -491,25 +491,27 @@ function TodayRecommendationBanner({ recipes, dialogOpen, onSelect }) {
   return <div className="store-today-banner" aria-label={translate('오늘의 추천', language)}
     onPointerEnter={event => { if (event.pointerType === 'mouse') setPaused(true); }}
     onPointerLeave={() => setPaused(false)}>
-    <div className="store-today-banner-track" style={{ transform: 'translateX(' + (-100 * activeIndex) + '%)' }}>
-      {recipes.map((recipe, slideIndex) => {
-        const name = names.text(localized(recipe.name, recipe.name_en));
-        const photos = [...(Array.isArray(recipe.photos) ? recipe.photos : []), recipe.photo].filter(Boolean);
-        return <button key={recipe.combination_id} type="button" className="store-today-banner-slide"
-          inert={slideIndex !== activeIndex} onClick={() => onSelect(recipe.combination_id)}>
-          <PhotoImage sources={photos} alt="" fallbackLabel="" />
-          <span>{name}</span>
-        </button>;
-      })}
+    <div className="store-today-banner-stage">
+      <div className="store-today-banner-track" style={{ transform: 'translateX(' + (-100 * activeIndex) + '%)' }}>
+        {recipes.map((recipe, slideIndex) => {
+          const name = names.text(localized(recipe.name, recipe.name_en));
+          const photos = [...(Array.isArray(recipe.photos) ? recipe.photos : []), recipe.photo].filter(Boolean);
+          return <button key={recipe.combination_id} type="button" className="store-today-banner-slide"
+            inert={slideIndex !== activeIndex} onClick={() => onSelect(recipe.combination_id)}>
+            <PhotoImage sources={photos} alt="" fallbackLabel="" />
+            <span>{name}</span>
+          </button>;
+        })}
+      </div>
+      {recipes.length > 1 && <>
+        <button type="button" className="store-today-banner-arrow is-previous"
+          aria-label={translate('이전 조합 보기', language)}
+          onClick={() => setIndex((activeIndex + recipes.length - 1) % recipes.length)}><span aria-hidden="true">‹</span></button>
+        <button type="button" className="store-today-banner-arrow is-next"
+          aria-label={translate('다음 조합 보기', language)}
+          onClick={() => setIndex((activeIndex + 1) % recipes.length)}><span aria-hidden="true">›</span></button>
+      </>}
     </div>
-    {recipes.length > 1 && <>
-      <button type="button" className="store-today-banner-arrow is-previous"
-        aria-label={translate('이전 조합 보기', language)}
-        onClick={() => setIndex((activeIndex + recipes.length - 1) % recipes.length)}><span aria-hidden="true">‹</span></button>
-      <button type="button" className="store-today-banner-arrow is-next"
-        aria-label={translate('다음 조합 보기', language)}
-        onClick={() => setIndex((activeIndex + 1) % recipes.length)}><span aria-hidden="true">›</span></button>
-    </>}
     {recipes.length > 1 && <div className="store-today-banner-dots">
       {recipes.map((recipe, slideIndex) => <button key={recipe.combination_id} type="button"
         aria-label={names.text(localized(recipe.name, recipe.name_en))}
@@ -554,7 +556,7 @@ function RecentCombinationStrip({ recipes, onSelect }) {
   }
 
   return <section className="store-recent" aria-labelledby="store-recent-heading">
-    <div className="store-recent-heading">
+    <div className="store-carousel-heading">
       <h2 id="store-recent-heading">{translate('최근 본 꿀조합', language)}</h2>
     </div>
     <div className="store-recent-carousel">
@@ -595,7 +597,6 @@ export default function StoreComboPage() {
   const [category, setCategory] = useState('');
   const [recipeSearch, setRecipeSearch] = useState('');
   const [recipeSearchOpen, setRecipeSearchOpen] = useState(false);
-  const [showTodayRecommendation, setShowTodayRecommendation] = useState(true);
   const [showAllCombinations, setShowAllCombinations] = useState(false);
   const [recipePage, setRecipePage] = useState(1);
   const [recipePageInput, setRecipePageInput] = useState('1');
@@ -926,7 +927,6 @@ export default function StoreComboPage() {
   function showAllFromPhoto() {
     pendingBrowseAnchor.current = true;
     setNotice('');
-    setShowTodayRecommendation(false);
     setShowAllCombinations(true);
     resetRecipeFilters();
     setParams({}, { replace: true });
@@ -1094,7 +1094,7 @@ export default function StoreComboPage() {
       </main>}
       <main className="store-detail-main challenge-empty"
         inert={isPhotoStep}
-        data-photo-covered={isPhotoStep && !isPhotoReturning ? true : undefined}>
+        data-photo-covered={isPhotoStep ? true : undefined}>
           <div className="store-overview challenge-overview-sheet">
             <header className="store-page-heading challenge-intro">
               <div className="heading-help-row store-combo-heading-help">
@@ -1244,20 +1244,11 @@ export default function StoreComboPage() {
                 </nav>}
               </div>}
               {recentRecipes.length > 0 && <RecentCombinationStrip key={recent.userId} recipes={recentRecipes} onSelect={openRecentRecipe} />}
-              <button className="store-overview-feature-card" type="button"
-                aria-expanded={showTodayRecommendation}
-                onClick={() => setShowTodayRecommendation(open => !open)}>
-                <span className="store-overview-feature-icon store-overview-feature-icon--recommendation" aria-hidden="true">
-                  <svg viewBox="0 0 48 48" focusable="false">
-                    <path d="m24 5 5.9 12.1 13.1 1.9-9.5 9.2 2.2 13-11.7-6.2-11.7 6.2 2.2-13L5 19l13.1-1.9z" />
-                  </svg>
-                </span>
-                <span className="store-overview-feature-copy">
-                  <strong>{translate('오늘의 추천', language)}</strong>
-                </span>
-              </button>
-              {showTodayRecommendation && <TodayRecommendationBanner recipes={featuredRecipes}
-                dialogOpen={Boolean(todayRecipe)} onSelect={openTodayRecipe} />}
+              <div className="store-carousel-heading">
+                <h2 id="store-today-heading">{translate('오늘의 추천', language)}</h2>
+              </div>
+              <TodayRecommendationBanner recipes={featuredRecipes}
+                dialogOpen={Boolean(todayRecipe)} onSelect={openTodayRecipe} />
             </section>
           </div>
       </main>

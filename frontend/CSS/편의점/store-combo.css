@@ -1569,8 +1569,7 @@
   stroke-linejoin: round;
 }
 
-.store-combo-screen .store-overview-feature-icon--product svg path:first-child,
-.store-combo-screen .store-overview-feature-icon--recommendation svg path:first-child {
+.store-combo-screen .store-overview-feature-icon--product svg path:first-child {
   fill: rgb(140 75 30 / 8%);
 }
 
@@ -1580,10 +1579,6 @@
 
 .store-combo-screen .store-overview-feature-icon--all svg circle {
   fill: #8c4b1e;
-}
-
-.store-combo-screen .store-overview-feature-icon--recommendation svg path {
-  fill: rgb(140 75 30 / 12%);
 }
 
 .store-combo-screen .store-overview-feature-copy {
@@ -1852,7 +1847,7 @@
   gap: 6px;
 }
 .store-combo-screen .store-combo-results-heading,
-.store-combo-screen .store-recent-heading,
+.store-combo-screen .store-carousel-heading,
 .store-combo-screen .store-recent-dialog-heading {
   display: flex;
   align-items: center;
@@ -1864,12 +1859,12 @@
   flex-wrap: wrap;
 }
 
-.store-combo-screen :is(.store-combo-results-heading, .store-recent-heading, .store-recent-dialog-heading) h2 {
+.store-combo-screen :is(.store-combo-results-heading, .store-carousel-heading, .store-recent-dialog-heading) h2 {
   margin: 0;
   overflow-wrap: anywhere;
 }
 
-.store-combo-screen .store-recent-heading h2,
+.store-combo-screen .store-carousel-heading h2,
 .store-combo-screen .store-recent-dialog-heading h2 {
   font-size: 1rem;
 }
@@ -1978,7 +1973,7 @@
 .store-combo-screen .store-recent-photo img {
   width: 100%;
   height: 72px;
-  object-fit: cover;
+  object-fit: scale-down;
 }
 
 .store-combo-screen .store-recent-dialog {
@@ -2210,8 +2205,11 @@
 }
 
 .store-combo-screen .store-today-banner {
-  position: relative;
   min-width: 0;
+}
+
+.store-today-banner-stage {
+  position: relative;
   overflow: hidden;
   border: 1px solid var(--front-rule);
   border-radius: 12px;
@@ -2241,14 +2239,16 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: scale-down;
 }
 
 .store-combo-screen .store-today-banner-slide > span:last-child {
   position: absolute;
-  inset: auto 0 0;
-  padding: 18px 12px 30px;
-  background: linear-gradient(transparent, rgb(34 19 11 / 90%));
+  inset-block-start: 50%;
+  inset-inline: 0 12px;
+  translate: 0 -50%;
+  padding: 8px 12px;
+  background: linear-gradient(to right, rgb(34 19 11 / 90%), rgb(34 19 11 / 70%) 62%, transparent);
   font-weight: 700;
   text-align: start;
   overflow-wrap: anywhere;
@@ -2274,12 +2274,14 @@
 .store-today-banner-arrow.is-previous { inset-inline-start: 6px; }
 .store-today-banner-arrow.is-next { inset-inline-end: 6px; }
 
+.store-today-banner:has(.store-today-banner-dots) .store-today-banner-slide > span:last-child {
+  inset-inline: 46px;
+  padding-inline-start: 6px;
+}
+
 .store-today-banner-dots {
-  position: absolute;
-  inset: auto 0 2px;
   display: flex;
   justify-content: center;
-  pointer-events: none;
 }
 
 .store-combo-screen .store-today-banner-dots button {
@@ -2298,12 +2300,12 @@
 .store-today-banner-dots button::before {
   width: 7px;
   height: 7px;
-  border: 1px solid white;
+  border: 1px solid var(--front-accent);
   border-radius: 50%;
   content: '';
 }
 
-.store-today-banner-dots button[aria-pressed="true"]::before { background: white; }
+.store-today-banner-dots button[aria-pressed="true"]::before { background: var(--front-accent); }
 
 .store-combo-screen :is(.store-today-dialog, .store-recent-sheet) {
   position: fixed;
