@@ -442,14 +442,20 @@
   margin: 0;
 }
 
+/* 결과 안내는 별도 카드 없이 조합 결과 컨테이너의 본문으로 표시합니다. */
 .store-combo-screen .store-product-combo-results > p[role="status"] {
   margin: 0;
-  padding: 10px;
-  border: 1px solid #c3a477;
-  border-radius: 8px;
-  background: #ead7b9;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
   color: var(--reading-secondary);
-  text-align: center;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.store-combo-screen .store-product-combo-results > p[role="status"] + p[role="status"] {
+  margin-top: 8px;
 }
 
 .store-combo-screen .store-product-combo-results .store-combo-recipe,
@@ -1517,17 +1523,18 @@
   overflow-wrap: anywhere;
 }
 
+/* 메인 기능 버튼의 높이와 아이콘을 줄여 오늘의 추천 표시 공간을 확보합니다. */
 .store-combo-screen .store-overview-feature-card {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) 18px;
+  grid-template-columns: 32px minmax(0, 1fr);
   align-items: center;
-  gap: 11px;
+  gap: 8px;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 66px;
+  min-height: 48px;
   margin: 0;
-  padding: 9px 4px;
+  padding: 4px;
   border: 0;
   border-radius: 9px;
   background: transparent;
@@ -1551,8 +1558,8 @@
 
 .store-combo-screen .store-overview-feature-icon {
   display: grid;
-  width: 42px;
-  height: 42px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   color: #783d2c;
   font-size: 22px;
@@ -1560,8 +1567,8 @@
 
 .store-combo-screen .store-overview-feature-icon svg {
   display: block;
-  width: 29px;
-  height: 29px;
+  width: 24px;
+  height: 24px;
   fill: none;
   stroke: #8c4b1e;
   stroke-width: 2.6;
@@ -1744,10 +1751,10 @@
   height: 34px;
   padding: 8px;
   place-items: center;
-  border: 1px solid #783d2c;
+  border: 0;
   border-radius: 8px;
-  background: #9b4d35;
-  color: #fff5e8;
+  background: none;
+  color: #783d2c;
   cursor: pointer;
 }
 
@@ -1811,7 +1818,7 @@
   height: 16px;
 }
 
-.store-combo-screen .store-home-recommendations .store-recipe-pagination {
+.store-combo-screen :is(.store-home-recommendations, .store-all-combinations) .store-recipe-pagination {
   display: grid;
   grid-template-columns: 24px auto 24px;
   justify-content: center;
@@ -1836,7 +1843,7 @@
   font-size: 16px;
 }
 
-.store-combo-screen .store-home-recommendations .store-recipe-pagination form {
+.store-combo-screen :is(.store-home-recommendations, .store-all-combinations) .store-recipe-pagination form {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -2188,12 +2195,12 @@
 }
 
 #root .app-shell.store-combo-screen > .store-photo-main[data-transition="enter"] {
-  animation: store-photo-slide-in 240ms ease-out;
+  animation: store-photo-slide-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 #root .app-shell.store-combo-screen > .store-photo-main[data-transition="exit"] {
   pointer-events: none;
-  animation: store-photo-slide-out 240ms ease-in both;
+  animation: store-photo-slide-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2202,14 +2209,15 @@
   }
 }
 
+/* 배경 프레임을 가로질러 지나가는 느낌을 줄이도록 이동 거리와 시간을 짧게 합니다. */
 @keyframes store-photo-slide-in {
-  from { translate: 100vw 0; }
-  to { translate: 0 0; }
+  from { translate: 16px 0; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
 }
 
 @keyframes store-photo-slide-out {
-  from { translate: 0 0; }
-  to { translate: 100vw 0; }
+  from { translate: 0 0; opacity: 1; }
+  to { translate: 16px 0; opacity: 0; }
 }
 
 #root .app-shell.store-combo-screen > main.store-detail-main > .store-overview {
@@ -2218,7 +2226,7 @@
 }
 
 #root .app-shell.is-light-menu.store-combo-screen .store-overview-feature-card:has(.store-overview-all-copy) {
-  grid-template-columns: 42px minmax(0, 1fr);
+  grid-template-columns: 32px minmax(0, 1fr);
   padding-inline-end: var(--store-all-inline-inset);
 }
 
@@ -2359,36 +2367,38 @@
   font: inherit;
 }
 
-.store-combo-screen .store-today-dialog .store-today-recipe-intro {
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-sheet-recipe-intro {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 10px;
 }
 
-.store-combo-screen .store-today-dialog .store-today-recipe-intro > .store-combo-photo {
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-sheet-recipe-intro > .store-combo-photo {
   aspect-ratio: 4 / 3;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   margin: 0;
 }
 
-.store-combo-screen .store-today-dialog .store-today-recipe-intro img {
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-sheet-recipe-intro img {
   height: 100%;
   object-fit: contain;
 }
 
-.store-combo-screen .store-today-dialog .store-today-recipe-intro > p {
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-sheet-recipe-intro > p {
   min-width: 0;
   margin: 0;
   overflow-wrap: anywhere;
 }
 
-.store-combo-screen .store-today-dialog .store-today-recipe-intro > p:not([role="status"]) {
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-sheet-recipe-intro > p:not([role="status"]) {
+  grid-column: 2;
+  grid-row: 1;
   font-size: 15px;
   color: #000;
 }
 
-.store-combo-screen .store-today-dialog .store-today-recipe-intro > p[role="status"] {
+.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-sheet-recipe-intro > p[role="status"] {
   grid-column: 1 / -1;
   grid-row: 2;
 }
@@ -2423,10 +2433,23 @@
   font-size: 1.15em;
 }
 
-#root .app-shell.store-combo-screen .store-today-dialog .store-combo-recipe > .store-combo-title-save {
-  position: static;
-  min-block-size: 32px;
-  margin: 0 0 8px auto;
+/* 세 바텀시트 모두 조합명과 저장 버튼을 같은 제목 줄에 배치합니다. */
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) details.store-combo-recipe[open] > summary {
+  box-sizing: border-box;
+  min-block-size: 44px;
+  padding-block: 7px;
+  padding-inline-end: calc(36% + 8px);
+}
+
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) details.store-combo-recipe[open] > .store-combo-title-save {
+  position: absolute;
+  inset-block-start: var(--store-grouped-inset, 10px);
+  inset-inline-end: var(--store-grouped-inset, 12px);
+  display: grid;
+  align-items: center;
+  min-block-size: 44px;
+  max-inline-size: 36%;
+  margin: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2461,6 +2484,18 @@
   --store-sheet-product-photo-height: calc((100cqi - 14px - 8px) / 2 - 10px);
 }
 
+/* 상품 컨테이너의 확장 여백을 없애 조합 사진과 같은 좌우 기준선을 사용합니다. */
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-needed-products {
+  box-sizing: border-box;
+  width: 100%;
+  margin-inline: 0;
+}
+
+/* 상품 영역과 리뷰 작성 사이의 구분선만 제거합니다. */
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-combination-reviews {
+  border-top: 0;
+}
+
 .store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-needed-products .store-ingredient-list {
   display: grid;
   grid-template-columns: none;
@@ -2472,7 +2507,10 @@
   scroll-snap-type: x proximity;
 }
 
-.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-needed-products .store-ingredient-item {
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-needed-products .store-ingredient-item {
+  border: 0;
+  background: none;
+  box-shadow: none;
   width: auto;
   min-height: 0;
   scroll-snap-stop: normal;
@@ -2500,7 +2538,9 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 100%;
-  gap: 0;
+  /* 카드 크기는 유지하고 단계 카드 사이의 가로 간격만 늘립니다. */
+  column-gap: 16px;
+  row-gap: 0;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scroll-snap-type: x mandatory;
@@ -2548,4 +2588,371 @@
 .store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-making-steps .store-step-item {
   scroll-snap-align: start;
   scroll-snap-stop: always;
+}
+
+/* 만드는 순서 카드의 여백을 줄이고 긴 번역문은 내용 높이만큼 표시합니다. */
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-making-steps .store-step-list {
+  margin-top: 4px;
+}
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-making-steps .store-step-card {
+  min-height: 0;
+  height: auto;
+  padding: 6px;
+}
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-making-steps .store-step-card-heading {
+  margin-bottom: 4px;
+}
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-making-steps .store-step-card-body {
+  gap: 4px;
+}
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-making-steps .store-step-copy {
+  min-width: 0;
+  margin: 0;
+  padding-top: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-making-steps .store-sheet-step-hint {
+  margin-top: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 상품의 실측 크기를 두 탭의 공통 외부 크기로 사용합니다. */
+.store-tab-frame { position: relative; display: flow-root; min-width: 0; }
+.store-tab-frame > [data-reference-hidden] { visibility: hidden; pointer-events: none; }
+/* 외부 위치·크기는 상품 실측값을 따르고 내부 좌우 여백도 상품과 맞춥니다. */
+#root .app-shell.store-combo-screen .store-making-steps[data-product-size] {
+  display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden;
+  padding-inline: 6px;
+}
+#root .app-shell.store-combo-screen .store-making-steps[data-product-size] .store-step-list {
+  flex: 1 1 0;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  margin: 0;
+  overflow-y: hidden;
+}
+#root .app-shell.store-combo-screen .store-making-steps[data-product-size] .store-step-item {
+  box-sizing: border-box; min-width: 0; min-height: 0; height: 100%; overflow: hidden;
+  align-items: flex-start;
+}
+/* 단계 번호와 안내 문구를 제외한 카드 내부에서 사진과 설명 공간을 배분합니다. */
+#root .app-shell.store-combo-screen .store-making-steps[data-product-size] .store-step-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+#root .app-shell.store-combo-screen .store-making-steps[data-product-size] .store-step-card-heading {
+  flex: none;
+}
+/* 사진:설명은 8:2가 기준이며 긴 설명은 사진 공간을 줄여 전부 표시합니다. */
+#root .app-shell.store-combo-screen .store-making-steps[data-product-size] .store-step-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 4fr) minmax(min-content, 1fr);
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  align-content: stretch;
+  align-items: stretch;
+  overflow: visible;
+}
+#root .app-shell.store-combo-screen .store-making-steps[data-product-size] .store-step-images {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 4px;
+}
+#root .app-shell.store-combo-screen .store-making-steps[data-product-size] .store-step-images.has-multiple-images {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#root .app-shell.store-combo-screen .store-making-steps[data-product-size] .store-step-photo {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+}
+#root .app-shell.store-combo-screen .store-making-steps[data-product-size] .store-step-copy {
+  align-self: stretch;
+  width: 100%;
+  min-height: min-content;
+  max-height: none;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+#root .app-shell.store-combo-screen .store-making-steps[data-product-size] .store-sheet-step-hint {
+  flex: none;
+  max-height: none;
+  overflow: visible;
+}
+
+/* 전체 꿀조합은 메인과 같은 프레임에서 오른쪽으로 들어오고 나갑니다. */
+#root .app-shell.store-combo-screen:has(> .store-catalog-main) {
+  overflow-x: clip;
+}
+#root .app-shell.store-combo-screen > .store-catalog-main {
+  z-index: 2;
+}
+.store-combo-screen .store-catalog-page {
+  min-width: 0;
+  padding: var(--hanji-frame-inset-block) var(--hanji-frame-inset-inline);
+}
+.store-combo-screen .store-catalog-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.store-combo-screen .store-catalog-heading h1 {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-page-title);
+  overflow-wrap: anywhere;
+}
+#root .app-shell.store-combo-screen .store-catalog-page .store-all-combinations {
+  margin: 0;
+  padding-inline: 0;
+}
+#root .app-shell.store-combo-screen > .store-catalog-main[data-transition="enter"] {
+  animation: store-photo-slide-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#root .app-shell.store-combo-screen > .store-catalog-main[data-transition="exit"] {
+  pointer-events: none;
+  animation: store-photo-slide-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .app-shell.store-combo-screen > .store-catalog-main[data-transition] {
+    animation: none;
+  }
+}
+
+/* 조합 이동과 현재 페이지는 콘텐츠 스크롤과 분리해 바텀시트 하단 중앙에 둡니다. */
+.store-combo-screen .store-sheet-recipe-navigation {
+  display: flex;
+  flex: none;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  gap: 12px;
+  margin-top: 8px;
+}
+.store-combo-screen .store-sheet-recipe-navigation button {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--front-rule, #c5ad8c);
+  border-radius: 50%;
+  background: var(--front-card, #f8f1e5);
+  color: var(--front-accent, #783d2c);
+  font: 700 28px/1 var(--font);
+  cursor: pointer;
+}
+.store-combo-screen .store-sheet-recipe-navigation button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+.store-combo-screen .store-sheet-recipe-navigation button:focus-visible {
+  outline: 2px solid var(--front-accent, #783d2c);
+  outline-offset: 2px;
+}
+.store-combo-screen .store-sheet-recipe-position {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 대표 사진과 설명은 세 바텀시트에서 동일한 두 열을 사용합니다. */
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-sheet-recipe-intro > .store-combo-photo {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+#root .app-shell.store-combo-screen :is(.store-today-dialog, .store-recent-sheet) .store-sheet-recipe-intro > .store-combo-photo > img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+/* 전체 꿀조합은 독립 카드 대신 사진·조합명·이동 화살표가 있는 구분선 목록으로 표시합니다. */
+.store-combo-screen .store-catalog-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.store-combo-screen .store-catalog-list > li + li {
+  border-top: 1px solid var(--front-rule, #c5ad8c);
+}
+#root .app-shell.store-combo-screen .store-catalog-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 88px;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--front-ink, #382417);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.store-combo-screen .store-catalog-row:focus-visible {
+  outline: 2px solid var(--front-accent, #783d2c);
+  outline-offset: -2px;
+}
+.store-combo-screen .store-catalog-thumbnail {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+}
+.store-combo-screen .store-catalog-thumbnail > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.store-combo-screen .store-catalog-row-name {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.store-combo-screen .store-catalog-row-chevron {
+  justify-self: end;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--front-accent, #783d2c);
+}
+.store-combo-screen .store-catalog-empty {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+/* 검색창은 카테고리 위에 두고 선택 상태는 채움색 대신 글자 밑줄로 구분합니다. */
+#root .app-shell.store-combo-screen .store-catalog-page .store-category-chips {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#root .app-shell.is-light-menu.store-combo-screen .store-catalog-page .store-category-chips button {
+  border: 0;
+  border-radius: 0;
+  background: none !important;
+  background-image: none;
+  box-shadow: none;
+  color: var(--front-ink, #594332);
+  -webkit-tap-highlight-color: transparent;
+  text-decoration: none;
+}
+#root .app-shell.is-light-menu.store-combo-screen .store-catalog-page .store-category-chips button[aria-pressed="true"] {
+  background: none !important;
+  color: var(--front-ink, #594332) !important;
+  text-decoration: none;
+}
+
+.store-combo-screen .store-catalog-page .store-category-label {
+  position: relative;
+  display: inline-block;
+}
+/* 글자 양옆으로 4px씩 늘리면서 밑줄과 글자 사이의 간격을 유지합니다. */
+.store-combo-screen .store-catalog-page .store-category-chips button[aria-pressed="true"] .store-category-label::after {
+  content: '';
+  position: absolute;
+  inset-inline: -4px;
+  bottom: -9px;
+  height: 2px;
+  background: currentColor;
+}
+
+/* 제목 아래 12px와 카테고리 위 12px를 맞춰 검색창을 사이 중앙에 둡니다. */
+.store-combo-screen .store-catalog-page .store-recipe-searchbox {
+  margin: 0 0 4px;
+}
+
+/* 업로드 원본의 가로·세로 비율과 관계없이 사진 선택 틀은 정사각형을 유지합니다. */
+#root .app-shell.store-combo-screen > .store-photo-main .store-photo-frame {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+#root .app-shell.store-combo-screen > .store-photo-main .store-photo-frame > .store-combo-photo {
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+#root .app-shell.store-combo-screen > .store-photo-main .store-photo-frame > .store-combo-photo > img {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* 조합 결과 제목과 안내 본문을 화면 제목의 글자 시작선에 맞춥니다. */
+#root .app-shell.store-combo-screen .store-photo-step .store-selected-product-results {
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline: 6px;
+}
+#root .app-shell.store-combo-screen .store-photo-step .store-combo-results-heading h2 {
+  padding-inline: 0;
+  font-size: 21px;
+  line-height: 1.4;
+}
+/* 언어별 문장 길이가 달라도 강제 줄바꿈이나 말줄임 없이 전체 안내를 표시합니다. */
+#root .app-shell.store-combo-screen .store-photo-step .store-product-combo-results > p[role="status"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  font-size: clamp(14px, 3.9vw, 16px);
+  line-height: 1.65;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  line-break: auto;
+  text-wrap: pretty;
 }

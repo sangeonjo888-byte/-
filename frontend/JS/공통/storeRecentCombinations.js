@@ -18,22 +18,26 @@ function readState(raw) {
   }
 }
 
-function readStorage(userId) {
-  if (!userId) return null;
+// 비로그인은 브라우저 공용 기록을, 로그인은 기존 계정별 기록을 사용합니다.
+function currentScopeKey() {
+  return String(getSessionUserId() ?? 'guest');
+}
+
+function readStorage(scopeKey) {
   try {
-    return localStorage.getItem(storagePrefix + userId);
+    return localStorage.getItem(storagePrefix + scopeKey);
   } catch {
     return null;
   }
 }
 
-function updateState(userId, update) {
-  if (!userId || userId !== getSessionUserId()) return;
-  const current = readState(readStorage(userId));
+function updateState(scopeKey, update) {
+  if (scopeKey !== currentScopeKey()) return;
+  const current = readState(readStorage(scopeKey));
   const next = update(current);
   if (next === current) return;
   try {
-    localStorage.setItem(storagePrefix + userId, JSON.stringify(next));
+    localStorage.setItem(storagePrefix + scopeKey, JSON.stringify(next));
   } catch {
     return;
   }
@@ -51,7 +55,7 @@ function subscribeRecent(listener) {
 
 export function recordRecentCombination(combinationId) {
   const id = String(combinationId);
-  updateState(getSessionUserId(), state => state.ids[0] === id ? state : {
+  updateState(currentScopeKey(), state => state.ids[0] === id ? state : {
     ...state,
     ids: [id, ...state.ids.filter(savedId => savedId !== id)].slice(0, recentLimit)
   });
@@ -60,10 +64,12 @@ export function recordRecentCombination(combinationId) {
 export function useRecentCombinations() {
   useSyncExternalStore(subscribeSession, getSessionVersion, () => 0);
   const userId = getSessionUserId();
-  const raw = useSyncExternalStore(subscribeRecent, () => readStorage(userId), () => null);
+  const scopeKey = currentScopeKey();
+  const raw = useSyncExternalStore(subscribeRecent, () => readStorage(scopeKey), () => null);
   return {
     userId,
+    scopeKey,
     ...readState(raw),
-    setVisible: visible => updateState(userId, state => ({ ...state, visible }))
+    setVisible: visible => updateState(scopeKey, state => ({ ...state, visible }))
   };
 }

@@ -406,7 +406,7 @@ export default function ProfileSidebar({
                 <span>{translate('가이드 표시', language)}</span>
                 <input type="checkbox" role="switch" aria-label={translate('가이드 표시', language)} checked={isGuidePageEnabled} onChange={event => updateGuidePageEnabled(event.target.checked)} />
               </label>}
-              {settingsOpen && recentCombinations.userId && <label className="account-drawer-guide-setting account-drawer-reference-guide">
+              {settingsOpen && <label className="account-drawer-guide-setting account-drawer-reference-guide">
                 <span>{translate('최근 본 꿀조합 표시', language)}</span>
                 <input type="checkbox" role="switch" checked={recentCombinations.visible}
                   onChange={event => recentCombinations.setVisible(event.target.checked)} />
