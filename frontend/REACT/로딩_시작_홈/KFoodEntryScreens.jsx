@@ -9,6 +9,7 @@ import StoreComboGuide from './StoreComboGuide.jsx';
 import FoodFinderTutorial from './FoodFinderTutorial.jsx';
 import EncyclopediaGuide from './EncyclopediaGuide.jsx';
 import MapGuide from './MapGuide.jsx';
+import FoodJournalGuide from './FoodJournalGuide.jsx';
 
 const welcomeFoodImages = Object.entries(import.meta.glob('../../assets/start-foods/*.{jpg,jpeg,png,webp}', { eager: true, query: '?url', import: 'default' }))
   .sort(([left], [right]) => left.localeCompare(right))
@@ -454,7 +455,8 @@ export function KFoodFeatureGuide({
   const selectedCard = cards.find(card => card.id === selectedId);
   const Tutorial = selectedCard?.id === 'food-finder' ? FoodFinderTutorial
     : selectedCard?.id === 'encyclopedia' ? EncyclopediaGuide
-    : selectedCard?.id === 'map' ? MapGuide : null;
+    : selectedCard?.id === 'map' ? MapGuide
+    : selectedCard?.id === 'journal' ? FoodJournalGuide : null;
   const SelectedGuide = selectedCard?.id === 'convenience' ? StoreComboGuide
     : selectedCard?.id === MENU_TRANSLATION_GUIDE_CARD.id ? MenuPhotoGuide : null;
   const scrollRef = useRef(null);
@@ -512,7 +514,7 @@ export function KFoodFeatureGuide({
   );
 
   return (
-    <section className={`app-screen kf-entry kf-entry--welcome is-feature-guide${popupMode ? ' is-guide-popup' : ''}${language === 'ko' ? '' : ' is-translated'}${activeLanguage ? ' has-guide-language' : ''}`}>
+    <section className={`app-screen kf-entry kf-entry--welcome is-feature-guide${popupMode ? ' is-guide-popup' : ''}${language === 'ko' ? '' : ' is-translated'}${activeLanguage ? ' has-guide-language' : ''}${selectedCard?.id === 'journal' ? ' is-journal-guide' : ''}`}>
       <div className="kf-entry__welcome-spacer" aria-hidden="true" />
       {(!showLanguagePicker || hasConfirmedLanguage) && <section className={'kf-entry__welcome-body' + (selectedCard ? ' is-guide-detail' : '')} inert={showLanguagePicker}>
         {!selectedCard && <h1 ref={headingRef} tabIndex={-1}>{translate(heading, language)}</h1>}
@@ -546,7 +548,7 @@ export function KFoodFeatureGuide({
               <div ref={scrollRef} className="kf-entry__guide-scroll" tabIndex={0} role="group"
                 aria-label={translate(selectedCard.title, language)}>
                 {Tutorial ? (
-                  <Tutorial language={language} />
+                  <Tutorial language={language} icon={selectedCard.id === 'journal' ? <GuideCardIcon name="journal" /> : undefined} />
                 ) : (
                   <div key="feature-detail" className="kf-entry__guide-detail">
                     <span className={`kf-entry__card-icon kf-entry__card-icon--${selectedCard.icon}`} aria-hidden="true">
@@ -574,7 +576,7 @@ export function KFoodFeatureGuide({
         >
           {translate(startLabel, language)}<span aria-hidden="true">›</span>
         </button>}
-        {activeLanguage && !selectedCard && (
+        {activeLanguage && (
           <button className="kf-entry__guide-language-change" type="button" ref={changeLanguageRef}
             onClick={() => {
               languageFocus.current = 'picker';

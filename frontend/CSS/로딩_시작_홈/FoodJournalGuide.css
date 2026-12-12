@@ -1,0 +1,170 @@
+/* 음식 기록 가이드에만 적용하며 실제 기록 화면과 다른 가이드의 규격은 유지합니다. */
+#root .app-shell .kf-entry--welcome.is-feature-guide.is-journal-guide .kf-entry__welcome-body.is-guide-detail {
+  --guide-action-width: min(100%, 400px);
+  --guide-detail-gap: 8px;
+  --guide-detail-top: 12px;
+  --guide-detail-bottom: 12px;
+  --guide-start-height: 48px;
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline: 0;
+  gap: 8px;
+}
+#root .app-shell .kf-entry--welcome.is-feature-guide.is-journal-guide .is-guide-detail .kf-entry__guide-frame {
+  width: min(100%, 400px);
+  height: var(--journal-guide-content-height, min(560px, calc(var(--app-frame-height, 100dvh) - 124px)));
+  max-height: none;
+  flex: none;
+}
+#root .app-shell .kf-entry--welcome.is-feature-guide.is-journal-guide .kf-entry__guide-feature-panel.is-active {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: none;
+  padding: 12px;
+  gap: 6px;
+}
+#root .app-shell .kf-entry--welcome.is-feature-guide.is-journal-guide .kf-entry__guide-back {
+  align-self: flex-start;
+  min-height: 24px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: start;
+}
+#root .app-shell .kf-entry--welcome.is-feature-guide.is-journal-guide .kf-entry__guide-feature-panel .kf-entry__guide-scroll {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+#root .app-shell .kf-entry--welcome.is-journal-guide .kf-entry__guide-language-change {
+  height: 38px;
+  min-height: 38px;
+  font-size: 13px;
+}
+.kf-journal-guide {
+  display: grid;
+  flex: 1 1 0;
+  height: 100%;
+  grid-template-rows: 66px 44px minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  color: #63412c;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.kf-journal-guide *, .kf-journal-guide *::before, .kf-journal-guide *::after { box-sizing: border-box; }
+.kf-journal-guide-heading { display: grid; justify-items: center; align-content: center; gap: 4px; }
+.kf-journal-guide-heading h2 { margin: 0; font-size: 20px; line-height: 1.25; }
+.kf-journal-guide-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #f0e3ca; }
+.kf-journal-guide-icon svg { width: 30px; height: 30px; }
+.kf-journal-guide-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; gap: 3px; border-radius: 8px; background: #eee0c8; }
+.kf-journal-guide-tabs button { min-width: 0; padding: 3px; border: 0; border-radius: 5px; background: none; color: #63412c; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.3; cursor: pointer; overflow-wrap: anywhere; }
+.kf-journal-guide-tabs button[aria-selected="true"] { background: #fff9ef; }
+.kf-journal-guide-tabs button:focus-visible { outline: 2px solid #8b2535; outline-offset: -2px; }
+.kf-journal-guide-panels { min-height: 0; position: relative; }
+.kf-journal-guide-panel:not([hidden]) { display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0; }
+.kf-journal-guide-instruction { flex: none; margin: 0; font-size: 13px; line-height: 1.45; text-align: start; }
+.kf-journal-guide-calendar { display: grid; grid-template-rows: 30px 24px minmax(0, 1fr); flex: 1 1 0; min-height: 0; max-height: 260px; padding: 7px; border: 1px solid #ddbd94; border-radius: 12px; background: #fffdf8; }
+.kf-journal-guide-month { display: grid; grid-template-columns: 24px minmax(0, 1fr) 24px; align-items: center; text-align: center; }
+.kf-journal-guide-month strong { font-size: 15px; }
+.kf-journal-guide-month > span { font-size: 23px; }
+.kf-journal-guide-weekdays, .kf-journal-guide-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.kf-journal-guide-weekdays { align-items: center; font-size: 12px; }
+.kf-journal-guide-days { grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 2px; min-height: 0; }
+.kf-journal-guide-days > span { display: grid; place-items: center; min-height: 0; font-size: 12px; }
+.kf-journal-guide-days .is-selected { border-radius: 7px; background: #8b2535; color: white; font-weight: 700; }
+.kf-journal-guide-days .is-future { color: #aaa394; }
+.kf-journal-guide-date-row { display: flex; justify-content: space-between; align-items: center; flex: none; gap: 8px; min-height: 46px; padding: 6px 8px; border-radius: 8px; background: #f0e4cd; }
+.kf-journal-guide button:disabled { opacity: 1; cursor: default; }
+.kf-journal-guide-date-row button, .kf-journal-guide-save { border: 0; border-radius: 7px; padding: 7px 9px; background: #8b2535; color: white; font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.3; }
+.kf-journal-guide-form { display: grid; gap: 6px; padding: 8px; border-radius: 9px; background: #f0e4cd; }
+.kf-journal-guide-form label { display: grid; min-width: 0; gap: 3px; font-size: 12px; font-weight: 600; line-height: 1.4; }
+.kf-journal-guide input, .kf-journal-guide textarea { appearance: none; width: 100%; min-width: 0; margin: 0; padding: 7px 8px; border: 0; border-radius: 7px; outline: 0; background: #fffdf8; color: #63412c; font-family: inherit; font-size: 13px; font-weight: 400; line-height: 1.4; }
+.kf-journal-guide input { height: 34px; }
+.kf-journal-guide-date-field { display: grid; grid-template-columns: minmax(0, 1fr) 24px; align-items: center; border-radius: 7px; background: #fffdf8; }
+.kf-journal-guide-date-field svg { width: 16px; height: 16px; }
+.kf-journal-guide-media { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; align-items: start; }
+.kf-journal-guide-media > div { display: grid; gap: 3px; font-size: 12px; }
+.kf-journal-guide-media img { display: block; width: 100%; height: 80px; border-radius: 10px; object-fit: cover; }
+.kf-journal-guide-media textarea { resize: none; height: 80px; }
+.kf-journal-guide-save { min-height: 36px; width: 100%; }
+.kf-journal-guide-records { display: grid; gap: 10px; padding: 12px; border: 1px solid #ddbd94; border-radius: 9px; background: #fffdf8; }
+.kf-journal-guide-records h3 { margin: 0; font-size: 16px; line-height: 1.4; }
+.kf-journal-guide-search { display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: center; padding-inline: 8px; background: #f4eee3; border-radius: 7px; }
+.kf-journal-guide-search svg { width: 15px; height: 15px; }
+.kf-journal-guide-search input { padding-inline: 2px; background: none; font-size: 12px; }
+.kf-journal-guide-record { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; border-radius: 8px; background: #f0e4cd; }
+.kf-journal-guide-record > div { display: grid; min-width: 0; gap: 6px; }
+.kf-journal-guide-record strong { font-size: 15px; }
+.kf-journal-guide-record > span { font-size: 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  .kf-journal-guide-panels[data-transition] .kf-journal-guide-panel:not([hidden]) { animation: kf-guide-fade-in 250ms ease-in-out; }
+}
+@media (max-height: 680px) {
+  .kf-journal-guide { grid-template-rows: 54px 40px minmax(0, 1fr); gap: 6px; }
+  .kf-journal-guide-heading h2 { font-size: 18px; }
+  .kf-journal-guide-icon { width: 30px; height: 30px; border-radius: 9px; }
+  .kf-journal-guide-icon svg { width: 25px; height: 25px; }
+  .kf-journal-guide-tabs button { font-size: 12px; }
+  .kf-journal-guide-panel:not([hidden]) { gap: 6px; }
+  .kf-journal-guide-calendar { grid-template-rows: 26px 20px minmax(0, 1fr); padding: 5px; }
+  .kf-journal-guide-date-row { min-height: 40px; padding: 4px 6px; }
+  .kf-journal-guide-form { padding: 7px; gap: 4px; }
+  .kf-journal-guide input { height: 28px; padding-block: 4px; }
+  .kf-journal-guide-media img, .kf-journal-guide-media textarea { height: 60px; }
+  .kf-journal-guide-save { min-height: 32px; padding-block: 5px; }
+}/* 공통 입력창의 실사용 높이가 안내용 예시 필드를 덮어쓰지 않도록 범위를 한정합니다. */
+#root .app-shell .kf-entry--welcome.is-feature-guide.is-journal-guide .kf-journal-guide :is(input, textarea) {
+  min-height: 0;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: #fffdf8;
+  box-shadow: none;
+  color: #63412c;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#root .app-shell .is-journal-guide .kf-journal-guide input { height: 34px; }
+#root .app-shell .is-journal-guide .kf-journal-guide textarea { height: 80px; }
+#root .app-shell .is-journal-guide .kf-journal-guide-search input { background: none; padding-inline: 2px; font-size: 12px; }
+@media (max-height: 680px) {
+  #root .app-shell .is-journal-guide .kf-journal-guide input { height: 28px; padding-block: 4px; }
+  #root .app-shell .is-journal-guide .kf-journal-guide textarea { height: 60px; padding-block: 4px; }
+}
+/* 가장 작은 화면에서도 긴 번역 문구를 줄이지 않고 작성 예시 공간을 확보합니다. */
+@media (max-height: 640px) {
+  #root .app-shell .kf-entry--welcome.is-feature-guide.is-journal-guide .kf-entry__welcome-body.is-guide-detail {
+    --guide-start-height: 44px;
+    --guide-detail-top: 8px;
+    --guide-detail-bottom: 8px;
+    gap: 6px;
+  }
+  #root .app-shell .kf-entry--welcome.is-feature-guide.is-journal-guide .is-guide-detail .kf-entry__guide-frame {
+    height: var(--journal-guide-content-height, calc(var(--app-frame-height, 100dvh) - 112px));
+  }
+}
+#root .app-shell .kf-entry--welcome.is-feature-guide.is-journal-guide .kf-journal-guide .kf-journal-guide-search input {
+  background: none;
+  padding-inline: 2px;
+  font-size: 12px;
+}
+#root .app-shell .is-journal-guide .kf-journal-guide-record > div,
+#root .app-shell .is-journal-guide .kf-journal-guide-record strong {
+  text-align: start;
+}
+#root .app-shell .is-journal-guide .kf-journal-guide-record strong {
+  display: block;
+  margin: 0;
+}

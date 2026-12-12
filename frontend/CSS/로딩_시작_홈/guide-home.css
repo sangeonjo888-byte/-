@@ -37,7 +37,7 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   align-items: stretch;
-  gap: clamp(12px, calc(var(--app-frame-height) * .022), 18px);
+  gap: 8px;
   height: var(--app-frame-height);
   min-height: 0;
   padding: max(calc(var(--app-safe-top) + 12px), calc(var(--app-frame-height) * .092))
@@ -385,4 +385,11 @@
 
 @container (max-width: 340px) {
   #root .app-shell.is-home .home-finder { gap: 12px; padding: 12px; }
+}
+
+/* 작은 화면은 음식 기록 가이드와 동일한 6px 간격을 사용합니다. */
+@media (max-height: 640px) {
+  #root .app-shell .kf-entry.is-feature-guide .kf-entry__welcome-body:not(.is-guide-detail) {
+    gap: 6px;
+  }
 }

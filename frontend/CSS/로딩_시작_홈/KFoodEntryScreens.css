@@ -2300,7 +2300,7 @@
 }
 
 .kf-entry--welcome.is-feature-guide .kf-entry__welcome-body {
-  --guide-action-width: min(280px, 86%);
+  --guide-action-width: min(100%, 400px);
   --guide-start-height: 52px;
   display: flex;
   flex-direction: column;
@@ -2354,7 +2354,7 @@
   flex: 0 1 auto;
   min-height: 0;
   width: min(100%, 400px);
-  max-height: calc(var(--app-frame-height) - var(--guide-start-height) - var(--guide-detail-gap) - var(--guide-detail-top) - var(--guide-detail-bottom));
+  max-height: calc(var(--app-frame-height) - var(--guide-start-height) - var(--guide-detail-gap) - var(--guide-detail-top) - var(--guide-detail-bottom) - var(--guide-language-space, 0px));
 }
 
 #root .app-shell .kf-entry--welcome.is-feature-guide .is-guide-detail .kf-entry__guide-index-panel[inert] {
@@ -3334,4 +3334,14 @@
   white-space: normal;
   overflow-wrap: normal;
   text-align: center;
+}
+
+/* 상세 가이드만의 추가 좌우 여백을 없애 메인 가이드 카드의 가로 기준선과 맞춥니다. */
+#root .app-shell .kf-entry--welcome.is-feature-guide .kf-entry__welcome-body.is-guide-detail {
+  padding-inline: 0;
+}
+
+/* 언어 선택이 있는 상세 가이드는 해당 버튼과 간격만큼 카드의 최대 높이를 확보합니다. */
+.kf-entry--welcome.is-feature-guide.has-guide-language .kf-entry__welcome-body.is-guide-detail {
+  --guide-language-space: calc(44px + var(--guide-detail-gap, 10px));
 }
