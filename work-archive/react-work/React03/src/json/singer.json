@@ -1,0 +1,25 @@
+{
+    "result" : [
+        {
+            "title" : "아이유(IU)",
+            "birthYear" : 1993,
+            "content" : "대한민국의 가수 겸 배우. 15세 였던 중학교 3학년 서울 상경",
+            "imgSrc" : "https://i.namu.wiki/i/R0AhIJhNi8fkU2Al72pglkrT8QenAaCJd1as-d_iY6MC8nub1iI5VzIqzJlLa-1uzZm--TkB-KHFiT-P-t7bEg.webp",
+            "SNS" : "https://www.instagram.com/dlwlrma/"
+        },
+        {
+            "title" : "수지(Suzy)",
+            "birthYear" : 1994,
+            "content" : "대한민국의 가수 겸 배우. 2010년 JYP데뷔",
+            "imgSrc" : "https://i.namu.wiki/i/qunQGlYdG55QX-9smbXdGSPytl36wWPgo7-dlupbPm5pgzn8A9K70G92neosVwuOY6T3Jt_wQAYiqi7CNr-U7g.webp",
+            "SNS" : "https://www.instagram.com/skuukzky/"
+        },
+        {
+            "title" : "나연(Nayeon)",
+            "birthYear" : 1995,
+            "content" : "대한민국의 가수. JYP엔터테이먼트 소속 9인조 걸그룹 출신",
+            "imgSrc" : "https://i.namu.wiki/i/S7Xiy91rgXqGp_5cBoxDJaLUY6d-oLfOFD9dYpu-Vj0F6K2PoFJqFR-sdVAFmj19s0i1w45qebs3qQyoWFy9wA.webp",
+            "SNS" : "https://www.instagram.com/nayeonyny/"
+        }
+    ]
+}

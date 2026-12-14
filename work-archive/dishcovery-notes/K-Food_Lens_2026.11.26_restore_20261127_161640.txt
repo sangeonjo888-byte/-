@@ -1,0 +1,12 @@
+﻿K-Food Lens 2026.11.26 백업 복구 안내
+백업 ZIP: K-Food_Lens_2026.11.26_backup_20261127_161640.zip
+원본 프로젝트: C:\Users\smhrd\Desktop\2026.11.26
+
+복구 방법
+1. ZIP 파일을 새 폴더에 압축 해제합니다. ZIP 안의 backend, frontend 폴더가 프로젝트 루트입니다.
+2. 기존 프로젝트에 되돌릴 때는 먼저 현재 폴더를 별도로 보존한 뒤, 필요한 파일만 비교하여 복사합니다.
+3. backend/.env에는 비밀 설정이 포함될 수 있으므로 공유할 때 접근을 제한하세요. 이 ZIP은 해당 파일을 보존합니다.
+4. .venv313, node_modules, 캐시와 빌드 결과는 제외했습니다. 필요하면 backend 의존성은 requirements.txt, 프론트엔드 의존성은 frontend/REACT/package-lock.json 기준으로 다시 설치합니다.
+5. backend/kfood-local.db도 ZIP에 포함했으며, 현재 원본 파일 크기는 0바이트입니다. 별도 PostgreSQL 데이터는 이 파일에 포함되지 않습니다.
+
+백업은 압축 해제 가능한 ZIP인지 검사했습니다. 복구 시 ZIP을 새 위치에 먼저 풀어 파일 구성을 확인한 뒤 사용하세요.

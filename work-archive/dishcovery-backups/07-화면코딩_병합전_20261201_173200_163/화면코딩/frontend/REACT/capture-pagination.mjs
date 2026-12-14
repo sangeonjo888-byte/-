@@ -1,0 +1,16 @@
+import { chromium } from '@playwright/test';
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+await page.addInitScript(()=>localStorage.setItem('kfoodLanguage','ko'));
+await page.goto('http://127.0.0.1:5181/store-combos',{waitUntil:'networkidle',timeout:20000});
+await page.getByRole('button',{name:/전체 꿀조합/}).click();
+const all=page.locator('.store-home-recommendations[aria-label="전체 꿀조합"]');
+await all.getByRole('button',{name:'음료'}).click();
+const nav=all.locator('.store-recipe-pagination');
+await nav.waitFor({timeout:10000});
+await nav.locator('input').fill('2'); await nav.locator('input').press('Enter');
+await page.waitForTimeout(350);
+console.log(await nav.evaluate(el=>JSON.stringify({bg:getComputedStyle(el).backgroundColor,background:getComputedStyle(el).background,border:getComputedStyle(el).border,boxShadow:getComputedStyle(el).boxShadow,rect:el.getBoundingClientRect().toJSON(),html:el.outerHTML})));
+await nav.scrollIntoViewIfNeeded();
+await page.screenshot({path:'C:/Users/smhrd/AppData/Local/Temp/recipe-pagination-debug.png'});
+await browser.close();

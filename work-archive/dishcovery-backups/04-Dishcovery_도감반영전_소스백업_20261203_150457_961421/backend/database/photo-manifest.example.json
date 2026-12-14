@@ -1,0 +1,13 @@
+[
+  {
+    "file": "비빔밥/기준/001.jpg",
+    "food_id": 1,
+    "split": "reference",
+    "source_group": "bibimbap-shoot-001",
+    "author": "실제 촬영자 이름",
+    "license": "OWN",
+    "source_url": "",
+    "license_url": "",
+    "challenge_level": "beginner"
+  }
+]

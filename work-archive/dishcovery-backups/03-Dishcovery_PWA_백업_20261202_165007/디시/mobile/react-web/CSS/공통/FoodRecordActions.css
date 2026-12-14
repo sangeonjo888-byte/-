@@ -1,0 +1,31 @@
+.food-record-links { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+.food-record-links > button:first-child:last-of-type { grid-column: 1 / -1; }
+.food-record-links > button { width: 100%; min-height: 44px; background: #f6e8ca; color: #50351e; border: 1px solid #a3875e; border-radius: 8px; font: inherit; cursor: pointer; }
+.food-record-action-area > .food-record-links { display: flex; justify-content: center; margin-top: 0; }
+.food-record-action-area > .food-record-links > button {
+  width: auto;
+  min-height: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#root .app-shell .food-record-action-area > .food-record-links > .food-record-list-link {
+  width: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 4px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#root .app-shell .food-record-action-area > .food-record-links > .food-record-list-link:focus-visible {
+  outline: 0;
+  text-decoration-thickness: 2px;
+}

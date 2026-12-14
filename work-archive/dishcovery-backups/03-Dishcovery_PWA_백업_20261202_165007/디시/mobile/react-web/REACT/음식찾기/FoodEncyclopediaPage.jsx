@@ -1,0 +1,262 @@
+import { useTranslatedContent } from '../공통/i18n/content.js';
+import { HanjiCard } from '../공통/HanjiControls.jsx';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import FloatingScrollButton from '../공통/FloatingScrollButton.jsx';
+import BottomNavigation from '../공통/BottomNavigation.jsx';
+import ProfileSidebar from '../공통/ProfileSidebar.jsx';
+import FoodRecordActions from '../공통/FoodRecordActions.jsx';
+import FoodReviews from '../공통/FoodReviews.jsx';
+import { hasSession, loadFood } from '../../JS/공통/backendApi.js';
+import { useLanguage } from '../공통/i18n/language.js';
+import { readSavedRecords, removeFoodRecord, saveFoodRecord } from '../../JS/공통/foodRecords.js';
+import { getFoodCategoryName } from '../../JS/음식 도감/foodCatalog.js';
+import AppHeader from '../공통/AppHeader.jsx';
+import LoginConfirmDialog from '../공통/LoginConfirmDialog.jsx';
+import FoodImage from '../공통/FoodImage.jsx';
+import '../../CSS/음식찾기/food-finder.css';
+
+function readSelectedFood() {
+  try {
+    return JSON.parse(sessionStorage.getItem('kfoodEncyclopediaSelectedFood') || 'null');
+  } catch {
+    return null;
+  }
+}
+
+function completeFoodDetails(food) {
+  if (!food || typeof food !== 'object') return null;
+
+  return {
+    ...food
+  };
+}
+
+function EmptyDetailMessage({ children }) {
+  return <p className="result-empty-message" role="status">{children}</p>;
+}
+
+function EmptyFoodDetailTemplate({ onRecord, savedAction }) {
+  return (
+    <HanjiCard as="article" className="encyclopedia-detail panel encyclopedia-detail-empty" aria-label="음식 상세 화면 틀">
+      <div className="encyclopedia-hero">
+        <figure className="encyclopedia-photo">
+          <div className="encyclopedia-empty-image" role="status">음식 사진이 등록되면 표시됩니다.</div>
+        </figure>
+        <div className="encyclopedia-hero-copy">
+          <h1>음식명</h1>
+          <p role="status">음식 정보가 등록되면 이곳에 표시됩니다.</p>
+        </div>
+      </div>
+      <section className="record-section">
+        <h3>나의 음식 기록</h3>
+        <p>이 음식에 대한 나의 관심과 경험을 기록해 보세요.</p>
+        <div className="record-actions">
+          {['먹고 싶어요', '먹어봤어요'].map((action, index) => (
+            <button
+              key={action}
+              type="button"
+              className={`record-action-${index === 0 ? 'wanted' : 'eaten'}${savedAction === action ? ` recorded recorded-${index === 0 ? 'wanted' : 'eaten'}` : ''}`}
+              aria-pressed={savedAction === action}
+              onClick={() => onRecord(action)}
+            >
+              {['♡', '⊙'][index]} {action}
+            </button>
+          ))}
+        </div>
+        <FoodRecordActions food={null} showReviews={false} />
+      </section>
+    </HanjiCard>
+  );
+}
+
+export default function FoodEncyclopediaPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const summary = useMemo(() => completeFoodDetails(location.state?.food || readSelectedFood()), [location.key, location.state?.food]);
+  const [details, setDetails] = useState(null);
+  const language = useLanguage();
+  const food = details?.id === summary?.id && details ? details : summary;
+  const foodNameSource = language === 'ko' ? (food?.nameKo || food?.name)
+    : (food?.nameEn || food?.nameKo || food?.name);
+  const foodDescriptionSource = language === 'ko'
+    ? (food?.descriptionKo || food?.introduction || food?.description)
+    : (food?.descriptionEn || food?.descriptionKo || food?.introduction || food?.description);
+  const translated = useTranslatedContent([
+    ...(language === 'en' && food?.nameEn ? [] : [foodNameSource]),
+    ...(language === 'en' && food?.descriptionEn ? [] : [foodDescriptionSource]),
+    ...(food?.steps || []).filter(step => language !== 'en' || /[가-힣]/u.test(step)),
+    ...(food?.visualReason ? [food.visualReason] : []),
+  ], Boolean(food && language !== 'ko'));
+  const displayFoodName = language === 'ko' || (language === 'en' && food?.nameEn)
+    ? foodNameSource : translated.text(foodNameSource);
+  useEffect(() => {
+    if (!summary?.id) return;
+    let active = true;
+    loadFood(summary.id).then(data => { if (active) setDetails(data); })
+      .catch(error => { if (active) setToast(error.message); });
+    return () => { active = false; };
+  }, [summary?.id, language]);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [loginDialogOpen, setLoginDialogOpen] = useState(false);
+  const [savedAction, setSavedAction] = useState('');
+  const [toast, setToast] = useState('');
+  const isLoggedIn = sessionStorage.getItem('kfoodLoggedIn') === 'true';
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = window.setTimeout(() => setToast(''), 2200);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  useEffect(() => {
+    if (!food?.id || !isLoggedIn) {
+      setSavedAction('');
+      return undefined;
+    }
+    let active = true;
+    readSavedRecords().then(records => {
+      if (!active) return;
+      const record = records.find(item => String(item.foodId) === String(food.id));
+      setSavedAction(record?.action || '');
+    }).catch(() => { if (active) setSavedAction(''); });
+    return () => { active = false; };
+  }, [food?.id, isLoggedIn]);
+
+  function goBackToPreviousScreen() {
+    sessionStorage.removeItem('kfoodEncyclopediaSelectedFood');
+
+    if (location.state?.returnTo) {
+      navigate(location.state.returnTo, {
+        state: location.state.returnState,
+        replace: true
+      });
+      return;
+    }
+
+    if (location.key !== 'default' && Number(window.history.state?.idx) > 0) {
+      navigate(-1);
+      return;
+    }
+
+    navigate('/?openSearch=1');
+  }
+
+  async function recordFood(action) {
+    if (!isLoggedIn || !hasSession()) {
+      setLoginDialogOpen(true);
+      return;
+    }
+
+    if (!food?.name) {
+      setToast('음식 정보가 등록되면 기록할 수 있어요.');
+      return;
+    }
+
+    try {
+      const record = { foodId: food.id, foodName: food.name, category: getFoodCategoryName(food.category), action, savedAt: new Date().toISOString() };
+      if (savedAction === action) {
+        await removeFoodRecord(record);
+        setSavedAction('');
+        setToast(action + ' 기록을 해제했어요.');
+      } else {
+        await saveFoodRecord(record);
+        setSavedAction(action);
+        setToast(action + ' 기록을 저장했어요.');
+      }
+    } catch {
+      setToast('기록을 저장하지 못했어요. 서버 연결을 확인한 뒤 다시 시도해 주세요.');
+    }
+  }
+
+  function goToLogin() {
+    setLoginDialogOpen(false);
+    if (food) {
+      try {
+        sessionStorage.setItem('kfoodEncyclopediaSelectedFood', JSON.stringify(food));
+      } catch {
+        setToast('음식 정보를 임시 저장하지 못했어요.');
+        return;
+      }
+    }
+
+    sessionStorage.removeItem('kfoodReturnToFinder');
+    sessionStorage.removeItem('kfoodReturnToProfile');
+    sessionStorage.removeItem('kfoodMapReturn');
+    sessionStorage.setItem('kfoodReturnToFoodEncyclopedia', 'true');
+    navigate('/?screen=login');
+  }
+
+  return (
+    <div className="app-shell finder-shell encyclopedia-shell">
+      <AppHeader
+        onBack={goBackToPreviousScreen}
+        onProfileClick={() => setSidebarOpen(open => !open)}
+      />
+
+      <main className="finder-main encyclopedia-main">
+        {food ? (
+          <HanjiCard as="article" className="encyclopedia-detail panel">
+            <div className="encyclopedia-hero">
+              <figure className="encyclopedia-photo">
+                {food.image
+                  ? <FoodImage food={food} alt={displayFoodName || '음식 사진'} />
+                  : <div className="encyclopedia-empty-image" role="status">음식 사진이 등록되면 표시됩니다.</div>}
+              </figure>
+              <div className="encyclopedia-hero-copy">
+                <h1>{displayFoodName || '음식명'}</h1>
+                {foodDescriptionSource
+                  ? <p>{language === 'ko' ? foodDescriptionSource : translated.text(foodDescriptionSource)}</p>
+                  : <EmptyDetailMessage>음식 설명이 등록되면 표시됩니다.</EmptyDetailMessage>}
+                {food.steps?.length > 0 && (
+                  <section className="result-recipe">
+                    <h2>조리법</h2>
+                    <ol>{food.steps.map((step, index) => <li key={index}>{translated.text(step)}</li>)}</ol>
+                  </section>
+                )}
+              </div>
+            </div>
+            <section className="record-section food-review-entry">
+              <h3>나의 음식 기록</h3>
+              <p>이 음식에 대한 나의 관심과 경험을 기록해 보세요.</p>
+              <div className="record-actions">
+                {['먹고 싶어요', '먹어봤어요'].map((action, index) => (
+                  <button
+                    key={action}
+                    type="button"
+                    className={`record-action-${index === 0 ? 'wanted' : 'eaten'}${savedAction === action ? ` recorded recorded-${index === 0 ? 'wanted' : 'eaten'}` : ''}`}
+                    aria-pressed={savedAction === action}
+                    onClick={() => recordFood(action)}
+                  >
+                    {['♡', '⊙'][index]} {action}
+                  </button>
+                ))}
+              </div>
+              <FoodRecordActions food={food} showReviews={false} onLogin={goToLogin} />
+              <FoodReviews food={food} onLogin={goToLogin} focusComposer={Boolean(location.state?.focusReviewComposer)} />
+            </section>
+
+            {translated.status && <p role="status">{translated.status}</p>}
+
+            {food.visualReason && (
+              <p className="encyclopedia-visual-reason">비슷하게 보이는 이유: {translated.text(food.visualReason)}</p>
+            )}
+
+          </HanjiCard>
+        ) : <EmptyFoodDetailTemplate onRecord={recordFood} savedAction={savedAction} />}
+      </main>
+
+      <BottomNavigation className="finder-nav" />
+
+      <FloatingScrollButton />
+      <ProfileSidebar
+          isOpen={sidebarOpen}
+          isLoggedIn={isLoggedIn}
+          onClose={() => setSidebarOpen(false)}
+          onMessage={setToast}
+        />
+      {toast && <div className="toast show" role="status">{toast}</div>}
+      <LoginConfirmDialog open={loginDialogOpen} onConfirm={goToLogin} onCancel={() => setLoginDialogOpen(false)} />
+    </div>
+  );
+}

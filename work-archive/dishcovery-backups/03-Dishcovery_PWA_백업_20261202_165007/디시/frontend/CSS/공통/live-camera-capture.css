@@ -1,0 +1,58 @@
+.live-camera-capture {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(100vw, 430px);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  background: #211a13;
+  color: #f8ecd6;
+}
+.live-camera-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  min-height: 48px;
+  text-align: center;
+}
+.live-camera-header button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid #b18a62;
+  border-radius: 50%;
+  background: #3a2b1d;
+  color: inherit;
+  font-size: 25px;
+}
+.live-camera-view {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 160px;
+  margin: 10px 0;
+  overflow: hidden;
+  border: 1px solid #806344;
+  border-radius: 14px;
+  background: #100d0a;
+}
+.live-camera-view video { width: 100%; height: 100%; object-fit: contain; }
+.live-camera-view p { position: absolute; inset: auto 12px; margin: 0; text-align: center; color: #f8ecd6; line-height: 1.5; }
+.live-camera-error { margin: 0 0 8px; color: #f0c998; text-align: center; line-height: 1.4; }
+.live-camera-actions { position: relative; display: flex; justify-content: center; align-items: center; gap: 18px; min-height: 76px; }
+.live-camera-actions input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.live-camera-shutter {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 3px solid #f8ecd6;
+  border-radius: 50%;
+  background: transparent;
+}
+.live-camera-shutter span { width: 46px; height: 46px; border-radius: 50%; background: #f8ecd6; }
+.live-camera-shutter:disabled { opacity: .45; }
+.live-camera-fallback { min-height: 44px; padding: 8px 12px; border: 1px solid #b18a62; border-radius: 8px; background: #f2e3c8; color: #432b18; }

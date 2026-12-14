@@ -1,0 +1,39 @@
+/* 도감과 동일한 한옥 배경 레이어의 높이와 연결 위치를 사용합니다. */
+#root .app-shell:not(.is-home):not(.store-combo-page):has(> .app-header)::before {
+  background-size:
+    100% 100%,
+    100% var(--app-main-header-height),
+    100% var(--home-welcome-height),
+    100% calc(100% - var(--app-main-header-height) - var(--home-welcome-height) - var(--home-maru-height)),
+    100% var(--home-maru-height);
+  background-position:
+    center top,
+    center top,
+    center var(--app-main-header-height),
+    center calc(var(--app-main-header-height) + var(--home-welcome-height)),
+    center bottom;
+}
+
+.app-shell:not(.is-home):not(.store-combo-page):has(> main)::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: var(--side-scroll-top, var(--app-header-height, 94px));
+  bottom: auto;
+  left: 0;
+  width: 100%;
+  height: var(--side-scroll-height, calc(100% - var(--app-header-height, 94px)));
+  transform: none;
+  background-image:
+    linear-gradient(90deg, #321a0c 0%, #71401d 20%, #c18a4c 42%, #8d5729 62%, #4a2812 86%, #281407 100%),
+    linear-gradient(270deg, #321a0c 0%, #71401d 20%, #c18a4c 42%, #8d5729 62%, #4a2812 86%, #281407 100%),
+    radial-gradient(ellipse, #d4a45f 0 34%, #8b562a 43%, #3c1f0f 72%, transparent 76%),
+    radial-gradient(ellipse, #d4a45f 0 34%, #8b562a 43%, #3c1f0f 72%, transparent 76%),
+    radial-gradient(ellipse, #d4a45f 0 34%, #8b562a 43%, #3c1f0f 72%, transparent 76%),
+    radial-gradient(ellipse, #d4a45f 0 34%, #8b562a 43%, #3c1f0f 72%, transparent 76%);
+  background-size: 15px 100%, 15px 100%, 18px 18px, 18px 18px, 18px 18px, 18px 18px;
+  background-position: left center, right center, left top, right top, left bottom, right bottom;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 2px #160a06a6);
+  pointer-events: none;
+}

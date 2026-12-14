@@ -1,0 +1,94 @@
+.heading-help-row {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.heading-help-trigger {
+  display: grid;
+  flex: 0 0 16px;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid #bd3d2c;
+  border-radius: 50%;
+  background: #fff3e0;
+  color: #b52e20;
+  font: 700 11px/1 var(--font);
+  cursor: pointer;
+}
+
+.heading-help-tooltip {
+  display: none;
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(245px, calc(100vw - 48px));
+  max-width: calc(100vw - 48px);
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #8c542d;
+  border-radius: 8px;
+  background: #fff5e4;
+  box-shadow: 0 4px 12px #2c160b45;
+  color: #352419;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.heading-help-trigger:active + .heading-help-tooltip {
+  display: block;
+}
+
+/* Help copy is rendered in a document-level layer so page frames, maps, and cards
+   cannot cover or clip it. */
+body.global-help-open .heading-help-tooltip,
+body.global-help-open .home-search-tooltip {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+.global-help-tooltip-layer {
+  position: fixed;
+  z-index: 2147483647;
+  inset: 0;
+  pointer-events: none;
+}
+
+.global-help-tooltip {
+  position: fixed;
+  display: block;
+  width: min(275px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #8c542d;
+  border-radius: 8px;
+  background: #fff5e4;
+  box-shadow: 0 4px 12px #2c160b45;
+  color: #352419;
+  font: 500 12px/1.5 var(--font);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/* Keep help text above the next sibling card or map viewport in their isolated frames. */
+#root .app-shell.map-app-shell #mapScreen .map-panel > .map-page-heading,
+#root .app-shell.challenge-page .challenge-overview-sheet > .challenge-intro {
+  position: relative;
+  z-index: 2;
+}

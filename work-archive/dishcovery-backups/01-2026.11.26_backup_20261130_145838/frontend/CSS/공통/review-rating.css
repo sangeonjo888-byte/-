@@ -1,0 +1,95 @@
+.review-rating-input {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.review-rating-input legend {
+  margin-bottom: 3px;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.review-rating-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.review-rating-choices {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.review-rating-choices label {
+  position: relative;
+  display: inline-grid;
+  min-width: 30px;
+  min-height: 34px;
+  place-items: center;
+  cursor: pointer;
+}
+
+.food-review-form .review-rating-choices label {
+  display: grid;
+  gap: 0;
+}
+
+.review-rating-choices input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.review-rating-choices label > span:first-of-type {
+  color: #9d6331;
+  font-size: 25px;
+  line-height: 1;
+}
+
+.review-rating-choices input:checked + span,
+.review-rating-choices label:hover > span:first-of-type {
+  color: #c1842f;
+}
+
+.review-rating-choices input:focus-visible + span {
+  border-radius: 3px;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.review-rating-input output {
+  color: #70553a;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-rating-display {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #a76722;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.review-rating-display > span:first-child {
+  letter-spacing: .06em;
+}
+
+.review-rating-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

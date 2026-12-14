@@ -1,0 +1,19 @@
+.account-drawer-globe .header-language-menu summary {
+  list-style: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 39px;
+  padding: 5px;
+  border: 1px solid #9d7b4b;
+  border-radius: 10px;
+  background: #fff5dd;
+  cursor: pointer;
+}
+.account-drawer-globe .header-language-menu summary::-webkit-details-marker { display: none; }
+.account-drawer-globe .header-language-menu svg { border: 1px solid #c8b797; border-radius: 2px; }
+.account-drawer-globe .language-options { position: absolute; top: calc(100% + 6px); right: 0; width: 160px; padding: 6px; border: 1px solid #9d7b4b; border-radius: 10px; background: #fff5dd; box-shadow: 0 4px 16px #321b0d40; }
+.account-drawer-globe .language-options button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; border: 0; border-radius: 6px; background: transparent; color: #55341d; font: inherit; cursor: pointer; }
+.account-drawer-globe .language-options button[aria-pressed="true"], .account-drawer-globe .language-options button:hover { background: #ecd6ae; }
+.account-drawer-globe .header-language-menu summary:focus-visible, .account-drawer-globe .language-options button:focus-visible { outline: 2px solid #964d32; }
+

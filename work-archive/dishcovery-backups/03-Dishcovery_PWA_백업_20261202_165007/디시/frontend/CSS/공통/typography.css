@@ -1,0 +1,97 @@
+/* 언어별 글자 모양은 각 지역의 글꼴이, 숫자와 라틴 문자는 공통 글꼴이 담당합니다. */
+:root {
+  --font: "Noto Sans", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --line-heading: 1.32;
+  --line-body: 1.55;
+  --line-control: 1.35;
+  --line-nav: 1.2;
+}
+
+:lang(ja) {
+  --font: "Noto Sans", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Noto Sans KR", sans-serif;
+  --line-heading: 1.38;
+}
+:lang(zh-CN) {
+  --font: "Noto Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans KR", sans-serif;
+  --line-heading: 1.38;
+}
+:lang(zh-TW) {
+  --font: "Noto Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Noto Sans KR", sans-serif;
+  --line-heading: 1.38;
+}
+:lang(th) {
+  --font: "Noto Sans", "Noto Sans Thai", "Leelawadee UI", Thonburi, "Noto Sans KR", sans-serif;
+  --line-heading: 1.48;
+  --line-body: 1.68;
+  --line-control: 1.45;
+  --line-nav: 1.35;
+}
+:lang(vi) {
+  --line-heading: 1.4;
+  --line-control: 1.42;
+}
+
+html, body, [lang], :is(button, input, select, textarea, option) {
+  font-family: var(--font);
+}
+body { line-height: var(--line-body); }
+
+.app-shell .entry-brand,
+.app-shell .brand-title-text {
+  font-weight: 750;
+  letter-spacing: normal;
+}
+
+/* Keep the product wordmark typographically fixed while the interface language changes. */
+#root .brand-lockup {
+  font-family: "Noto Sans KR", sans-serif !important;
+  font-synthesis: none;
+  font-kerning: normal;
+  letter-spacing: normal;
+}
+
+#root .app-shell .kf-entry.kf-entry--login .kf-entry__top > strong.brand-lockup,
+#root .app-shell .kf-entry.kf-entry--welcome .kf-entry__top > strong.brand-lockup,
+#root .app-shell .kf-entry.kf-entry--auth .kf-entry__top > strong.brand-lockup {
+  font-family: "Noto Sans KR", sans-serif !important;
+}
+
+.app-shell :is(main, .auth-screen) :is(h1, h2, h3) {
+  font-weight: 700;
+  line-height: var(--line-heading);
+  overflow-wrap: anywhere;
+}
+
+.app-shell :is(main, .auth-screen) :is(p, figcaption, label) {
+  line-height: var(--line-body);
+}
+
+.app-shell .localized-content-status {
+  margin: 6px 0;
+  color: var(--muted, #705b45);
+  font-size: 12px;
+  line-height: var(--line-body);
+  overflow-wrap: anywhere;
+}
+
+.app-shell .home-search-preview .home-search-copy strong,
+.app-shell .home-feature-grid :is(.feature-copy b, .accordion-heading h2) {
+  font-weight: 700;
+  line-height: var(--line-heading);
+  letter-spacing: normal;
+}
+
+.app-shell :is(.entry-primary, .entry-skip, .button, .challenge-start, .challenge-analyze) {
+  line-height: var(--line-control);
+  letter-spacing: normal;
+}
+#root .app-shell .bottom-nav small {
+  max-inline-size: 100%;
+  line-height: var(--line-nav);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.app-shell .language-options button > span[lang] {
+  font-family: var(--font);
+}

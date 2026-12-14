@@ -1,0 +1,98 @@
+.encyclopedia-category-slider {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 0 -14px 8px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  border-bottom: 1px solid var(--line);
+  background: #171a17;
+}
+
+#root .app-shell.encyclopedia-page.has-category-slider > .encyclopedia-category-slider {
+  position: fixed;
+  top: var(--app-main-header-height);
+  left: 50%;
+  z-index: 11;
+  box-sizing: border-box;
+  width: min(100vw, var(--app-frame-max, 430px));
+  height: var(--encyclopedia-category-slider-height, 64px);
+  margin: 0;
+  padding: 8px var(--app-side-space, 18px);
+  transform: translateX(-50%);
+  border-block: 1px solid rgb(225 190 140 / 52%);
+  background: linear-gradient(180deg, #6a422c 0%, #51301e 100%);
+  box-shadow: inset 0 1px rgb(255 237 196 / 8%);
+}
+
+#root .app-shell.encyclopedia-page.has-category-slider > main {
+  top: calc(var(--app-main-header-height) + var(--encyclopedia-category-slider-height, 64px)) !important;
+}
+
+.encyclopedia-category-slider::-webkit-scrollbar {
+  display: none;
+}
+
+.encyclopedia-category-slider:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+.encyclopedia-category-track {
+  display: flex;
+  flex: 0 0 auto;
+  min-width: 0;
+  width: max-content;
+  gap: 7px;
+}
+
+.encyclopedia-category-track a {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: 94px;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border: 1px solid #4c493d;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #353329, #282821);
+  color: var(--text);
+  text-decoration: none;
+  scroll-snap-align: start;
+}
+
+.encyclopedia-category-track a.is-active {
+  border-color: var(--gold);
+  background: #49402e;
+}
+
+.encyclopedia-category-track a:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.encyclopedia-category-track a > span {
+  flex: none;
+  font-size: 18px;
+}
+
+.encyclopedia-category-track strong {
+  min-width: max-content;
+  color: inherit;
+  font-size: 12px;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}

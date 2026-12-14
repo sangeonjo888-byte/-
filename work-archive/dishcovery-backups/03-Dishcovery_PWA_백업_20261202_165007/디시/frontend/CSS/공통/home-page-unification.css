@@ -1,0 +1,1052 @@
+/*
+ * 홈의 한옥 장면, 목재 간판, 한지 카드 흐름을 편의점을 제외한 화면에 이어줍니다.
+ * 홈 화면과 편의점의 기존 배치는 유지하고, 나머지 화면의 공통 UI를 홈 기준에 맞춥니다.
+ */
+#root .app-shell .hanji-card:not(.challenge-card-main) {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-image: none;
+  background-color: transparent !important;
+  box-shadow: none;
+}
+
+/* The encyclopedia frame defines the corner size and inner spacing. */
+:root {
+  --hanji-reference-image: url("../../assets/home-hall/hanji-frame.png");
+  --hanji-reference-slice: 140;
+  --hanji-reference-edge: 32px;
+  --hanji-frame-inset-block: clamp(24px, 7.1vw, 30px);
+  --hanji-frame-inset-inline: clamp(18px, 6vw, 26px);
+}
+
+#root .app-shell .hanji-card:not(.challenge-card-main)::before,
+#root .app-shell :is(.challenge-overview-sheet, .store-photo-step, .challenge-review-sheet)::before,
+#root .app-shell.map-app-shell #mapScreen :is(.map-panel, .map-subpage)::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  box-sizing: border-box;
+  border: var(--hanji-reference-edge) solid transparent;
+  border-image: var(--hanji-reference-image) var(--hanji-reference-slice) fill / var(--hanji-reference-edge) / 0 stretch;
+  pointer-events: none;
+}
+
+#root .app-shell .hanji-card:not(.challenge-card-main) > *,
+#root .app-shell :is(.challenge-overview-sheet, .store-photo-step, .challenge-review-sheet) > *,
+#root .app-shell.map-app-shell #mapScreen :is(.map-panel, .map-subpage) > * {
+  position: relative;
+  z-index: 1;
+}
+
+#root .app-shell > main > :is(.challenge-overview-sheet, .store-photo-step, .challenge-review-sheet),
+#root .app-shell.map-app-shell #mapScreen :is(.map-panel, .map-subpage) {
+  position: relative;
+  isolation: isolate;
+  padding: var(--hanji-frame-inset-block) var(--hanji-frame-inset-inline);
+  background: transparent !important;
+}
+
+#root .app-shell.store-combo-screen .store-overview > .store-page-heading {
+  padding-inline: 9px;
+  padding-block-start: 0;
+}
+
+#root .app-shell.map-app-shell #mapScreen .map-panel > .map-page-heading {
+  padding-inline: 0;
+  padding-block-start: 0;
+}
+
+#root .app-shell.map-app-shell #mapScreen .map-subpage > .map-heading,
+#root .app-shell.map-app-shell #mapScreen .map-subpage.map-heading {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* The overview sheet is the page frame; its challenge cards stay as ordinary nested cards. */
+#root .app-shell .challenge-overview-sheet .hanji-card.challenge-card-main {
+  position: relative;
+  isolation: auto;
+  border: 1px solid var(--reading-rule, #90714b);
+  border-image: none;
+  border-radius: 8px;
+  background: #ead7b9 !important;
+  box-shadow: none;
+}
+
+/* Empty recommendation states are inner content cards, not a second frame. */
+#root .app-shell .store-overview .store-empty-state {
+  border: 1px solid var(--reading-rule, #90714b);
+  border-radius: 8px;
+  background: #ead7b9;
+  box-shadow: none;
+}
+
+/* The store overview is already framed, so its recipe region must stay a plain inset. */
+#root .app-shell.store-combo-screen .store-recommendations-all {
+  border: 0;
+  border-image: none;
+  border-radius: 8px;
+  background: #ead7b9;
+  box-shadow: none;
+}
+
+/* 검색·도감 결과 안의 카드와 구획에서도 테두리 장식만 숨기고 내용 상자는 유지합니다. */
+#root .app-shell :is(
+  .result-page,
+  .result-block,
+  .record-section,
+  .related-food-card,
+  .ingredient-card
+)::before,
+#root .app-shell :is(
+  .result-page,
+  .result-block,
+  .record-section,
+  .related-food-card,
+  .ingredient-card
+)::after {
+  content: none !important;
+  display: none !important;
+  border-image: none !important;
+  background-image: none !important;
+  mask: none !important;
+}
+
+.app-shell:not(.is-home):not(.store-combo-page) {
+  --home-ink: #321d0d;
+  background: #372313;
+  color: var(--home-ink);
+  font-family: var(--font);
+}
+
+/* 모든 화면의 공통 헤더에서 제목과 태극 크기 기준을 하나로 맞춥니다. */
+.app-shell > .app-header {
+  container-type: inline-size;
+  width: calc(100% + 2 * var(--app-side-space, 18px));
+  margin-inline: calc(-1 * var(--app-side-space, 18px));
+}
+
+.app-shell > .app-header .app-header-brand {
+  top: 70%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font: 600 clamp(25px, 7.7cqw, 34px)/1.22 var(--font);
+}
+
+/* 고정 뒤로가기 컨트롤 크기는 화면 폭에 맞춰 조정합니다. */
+.app-shell:not(.is-home):not(.store-combo-page) :is(
+  .finder-back,
+  .profile-topbar > a:first-child,
+  .profile-topbar > button:first-child,
+  .challenge-guide-back:not(.challenge-result-home)
+) {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  font-size: 22px;
+}
+
+/* 본문 바깥으로 한옥 배경이 이어지도록 바탕을 투명하게 둡니다. */
+.app-shell:not(.is-home):not(.store-combo-page) > main,
+.app-shell:not(.is-home):not(.store-combo-page) > .finder-main,
+.app-shell:not(.is-home):not(.store-combo-page) > .profile-main,
+.app-shell:not(.is-home):not(.store-combo-page) > .app-screen,
+.app-shell:not(.is-home):not(.store-combo-page) > .auth-screen {
+  background: transparent !important;
+}
+
+.app-shell:not(.is-home) > .app-header::before,
+.app-shell:not(.is-home) > .app-header::after,
+.app-shell:not(.is-home) .brand-title-mark svg {
+  display: none;
+}
+
+.app-shell:not(.is-home) .app-header-actions {
+  position: absolute;
+  top: 16%;
+  left: 7px;
+}
+
+.app-shell:not(.is-home) .app-header .profile-button,
+.app-shell:not(.is-home) .category-menu-trigger {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 2px solid #683b25;
+  border-radius: 50%;
+  background: #fff2d4;
+  color: #68321f;
+  box-shadow: inset 0 0 0 2px #d9ac6d, 0 2px 4px #30190759;
+}
+
+.app-shell:not(.is-home) .app-header .profile-button {
+  position: absolute;
+  top: 16%;
+  right: 7px;
+}
+
+.app-shell:not(.is-home) .profile-avatar {
+  border-color: #68321f;
+  background-color: transparent;
+}
+
+.app-shell:not(.is-home) .profile-avatar::before,
+.app-shell:not(.is-home) .profile-avatar::after {
+  background-color: #68321f;
+}
+
+
+/* 모든 화면 하단에는 홈과 같은 목재 띠와 동일한 5칸 메뉴를 둡니다. */
+.app-shell:not(.is-home):not(.store-combo-page) > .bottom-nav {
+  position: fixed;
+  z-index: 14;
+  left: 50%;
+  width: min(100vw, var(--app-frame-max, 430px));
+  height: calc(var(--app-bottom-nav-height, 67px) + env(safe-area-inset-bottom, 0px));
+  padding: 4px 7px calc(4px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  border: 1px solid #a76d37;
+  border-bottom: 0;
+  border-radius: 0;
+  background: linear-gradient(180deg, #412615, #25160e);
+  color: #f8e5bf;
+  box-shadow: inset 0 0 0 3px #2b1a0e, inset 0 0 0 4px #8c5627;
+}
+
+.app-shell:not(.is-home):not(.store-combo-page) > .bottom-nav :is(button, a) {
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: transparent;
+  color: #f7e5c4;
+}
+
+.app-shell:not(.is-home):not(.store-combo-page) > .bottom-nav :is(button, a).active {
+  border-color: #af712d;
+  background: linear-gradient(#674020, #402510);
+  color: #ffda89;
+}
+
+.app-shell:not(.is-home):not(.store-combo-page) > .bottom-nav small {
+  color: inherit;
+  font-family: var(--font);
+  font-size: 12px !important;
+}
+
+/* 한지와 먹빛 바탕에서 본문, 보조 설명, 조작 요소가 같은 대비를 갖도록 합니다. */
+.app-shell:not(.is-home):not(.store-combo-page) {
+  --reading-ground: #3c2412;
+  --reading-surface: #ead7b9;
+  --reading-inset: #ead7b9;
+  --reading-text: #321d0d;
+  --reading-secondary: #5e4933;
+  --reading-rule: #90714b;
+  --reading-accent: #8b472d;
+  --reading-jade: #a76d37;
+  --font-page-title: 24px;
+  --font-body: 16px;
+  --font-label: 16px;
+  --font-control: 16px;
+  background-color: var(--reading-ground);
+  color: var(--reading-text);
+}
+
+/* 한옥 배경은 전체 채도를 유지하고, 콘텐츠 카드의 불투명 표면으로 가독성을 확보합니다. */
+
+.app-shell:not(.is-home):not(.store-combo-page) {
+  & > main {
+    color: var(--reading-text);
+    scroll-padding-block: 12px calc(var(--app-bottom-nav-height) + env(safe-area-inset-bottom) + 12px);
+  }
+  & :is(main, .auth-screen, .guest-content) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  & :is(.hanji-card, .panel,
+    .challenge-guide, .challenge-photo-review, .map-heading, .map-panel, .region-foods,
+    .my-records, .region-picker, .travel-form,
+    .login-content, .guest-notice) {
+    padding: clamp(14px, 4vw, 19px);
+    border: 0;
+    border-image: none;
+    border-radius: 10px;
+    background: var(--reading-surface);
+    color: var(--reading-text);
+    box-shadow: 0 4px 6px #2c120589;
+  }
+
+  & :is(.result-block, .record-section, .review-form, .challenge-review,
+    .challenge-analysis-progress, .question-card, .candidate-input-summary,
+    .related-food-card, .ingredient-card, .summary-card,
+    .food-record-card, .match-card, .challenge-mission, .challenge-tips li,
+    .rice-list li, .guest-feature, .google-setup-note,
+    .map-stats, .record-empty) {
+    border: 1px solid var(--reading-rule);
+    border-radius: 7px;
+    background: var(--reading-inset);
+    color: var(--reading-text);
+    box-shadow: none;
+  }
+
+  & .result-block {
+    padding: 16px 0;
+    border: 0;
+    border-top: 1px solid var(--reading-rule);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  & :is(main, .auth-screen, .guest-content) :is(h1, h2, h3, h4, legend, b, strong, label) {
+    color: var(--reading-text);
+    line-height: 1.4;
+  }
+  & :is(main, .auth-screen, .guest-content) :is(p, figcaption, time, small) {
+    color: var(--reading-secondary);
+    line-height: 1.6;
+  }
+  & main :is(p, .section-heading p, .profile-welcome p:last-child, .stage-description,
+    .detail-description, .result-empty-message, .inline-result) { font-size: 16px; }
+  & main :is(h2, .field-label, .result-block h3, .records-heading-row h2) { font-size: 19px; }
+  & main :is(h1, .stage-title h2, .result-page-title) { font-size: var(--font-page-title); }
+  & main :is(small, figcaption, time, .finder-footnote, .review-form-footer > span) { font-size: 14px; }
+  & :is(.profile-eyebrow, .finder-eyebrow, .encyclopedia-kicker,
+    .guest-label, .field-label, .field-label > span, .challenge-intro > small) {
+    color: var(--reading-accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+  }
+
+  & :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+    min-width: 0;
+    min-height: 48px;
+    border: 1px solid var(--reading-rule);
+    border-radius: 7px;
+    background: var(--reading-surface);
+    color: var(--reading-text);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  & :is(input, textarea)::placeholder { color: var(--reading-secondary); opacity: 1; }
+  & :is(.button, .challenge-start, .challenge-analyze, .challenge-reupload,
+    .challenge-result-home, :where(.guest-foot) > button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1px solid #90714b;
+    border-radius: 7px;
+    background: #f4ead8;
+    color: #463525;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+    box-shadow: 0 2px 4px #3d211322;
+  }
+  & :is(.button-red, .button-primary, .challenge-start, .challenge-analyze, .map-write) {
+    border-color: #783d2c;
+    background: #9b4c35;
+    color: #fff1dd;
+  }
+  & :is(.button-outline, .challenge-reupload, .challenge-result-home) {
+    border-color: #90714b;
+    background: #f4ead8;
+    color: #463525;
+  }
+  & :is(.upload-actions, .challenge-camera-actions) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  & :is(.upload-actions, .challenge-camera-actions) .button { min-width: 0; padding-inline: 6px; }
+  & :is(.search-button, .question-submit, .full-button, .challenge-result-home) { width: 100%; }
+  & :is(button, a, input, textarea, select):focus-visible { outline: 3px solid var(--reading-jade); outline-offset: 2px; }
+
+  & :is(.record-actions, .answer-options, .record-filter-options, .result-page-navigation) button {
+    min-height: 44px;
+    padding-inline: 8px;
+    border: 1px solid var(--reading-rule);
+    background: var(--reading-inset);
+    color: var(--reading-text);
+    font-size: 15px;
+  }
+  & :is(.answer-options, .record-actions, .record-filter-options, .result-page-navigation)
+    button:is(.selected, .recorded, .is-active, [aria-pressed="true"]) {
+    background: #9b4c35;
+    color: #fff1dd;
+    border-color: #783d2c;
+  }
+  & .result-page-navigation { background: transparent; color: var(--reading-text); }
+  & :is(.finder-camera, .encyclopedia-empty-image, .empty-food-image,
+    .empty-result-image, .searched-photo-empty, .challenge-empty-image) {
+    border-color: var(--reading-rule);
+    background: var(--reading-inset);
+    color: var(--reading-secondary);
+  }
+  & .encyclopedia-hero { margin-inline: 0; }
+  & .result-empty-message { background: var(--reading-inset); border-color: var(--reading-rule); }
+  & :is(.ingredient-grid, .related-foods) > .result-empty-message:only-child { grid-column: 1 / -1; }
+  & :is(.finder-upload, .challenge-preview) {
+    border: 1px dashed #ad946e;
+    background: #34271d;
+    color: #fff3dd;
+  }
+  & :is(.finder-upload, .challenge-preview) :is(strong, small, .upload-symbol) {
+    color: #fff3dd;
+    font-size: 15px;
+  }
+  & .finder-upload.has-image { border-style: solid; }
+  & .finder-upload .upload-symbol b { color: inherit; }
+  & :is(.rice-list + p, .login-note) { color: var(--reading-secondary); }
+
+  & :is(.finder-card, .challenge-card-main) {
+    --reading-secondary: #463525;
+    --reading-accent: #71391f;
+  }
+  & .finder-page-heading .heading-icon { color: var(--reading-accent); }
+
+  /* 사진이나 나뭇결 바로 위의 문구에는 불투명한 한지 바탕을 둡니다. */
+  & :is(.challenge-intro, .challenge-empty > h2, .challenge-capture > h2, .finder-main > .finder-footnote) {
+    border-radius: 7px;
+    background-color: var(--reading-surface);
+    color: var(--reading-text);
+  }
+  & .challenge-intro { margin-bottom: 12px; padding: 12px 14px; }
+  & .challenge-intro :is(h1, p) { padding-inline: 0; }
+  & .challenge-intro p { margin: 0; }
+  & :is(.challenge-intro, .challenge-card-main) > p {
+    padding-inline: 0;
+    letter-spacing: -.02em;
+  }
+  & .challenge-row > span { line-height: 14px; }
+  & .finder-card > div.field-label { line-height: 24px; }
+  & .finder-card > div.field-label > span { line-height: 1; }
+  & :is(.challenge-empty, .challenge-capture) > h2 { padding: 7px 12px; }
+
+  & .finder-main > .finder-footnote {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 13px auto 0;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  & .finder-footnote > span { color: var(--reading-accent); }
+  & .challenge-row { color: var(--reading-secondary); }
+  & .challenge-row span { background: #345b4d; color: #fff9eb; }
+  & :is(.challenge-selected-photo, .challenge-photo-comparison) figcaption {
+    background: var(--reading-inset);
+    color: var(--reading-text);
+  }
+  & .challenge-reference.challenge-empty-image { aspect-ratio: auto; min-height: 64px; }
+  & .challenge-mission-empty { min-height: 0; padding: 12px; }
+  & .challenge-tips { background: transparent; padding: 0; }
+  & .challenge-tips li { padding: 10px; }
+  & .challenge-tips li + li { margin-top: 6px; }
+
+  & .encyclopedia-category-slider {
+    margin: 0 calc(0px - var(--app-side-space, 18px)) 0;
+    padding: 8px var(--app-side-space, 18px);
+    border-block: 1px solid rgb(225 190 140 / 52%);
+    background: linear-gradient(180deg, #6a422c 0%, #51301e 100%);
+    box-shadow: inset 0 1px rgb(255 237 196 / 8%);
+  }
+  & .encyclopedia-category-track a {
+    min-height: 44px;
+    border: 1px solid var(--reading-rule);
+    border-radius: 6px;
+    background: var(--reading-surface);
+    color: var(--reading-text);
+  }
+  & .encyclopedia-category-track strong { color: inherit; font-size: 12px; }
+  & .encyclopedia-category-track a.is-active { background: #9b4c35; color: #fff1dd; border-color: #783d2c; }
+  & .rice-heading { margin: 20px 0 9px; }
+  & .rice-list-link { color: var(--reading-text); }
+  & .rice-list-link strong { font-size: 18px; }
+  & .rice-list-placeholder .rice-list-link {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr;
+    min-height: 68px;
+    height: auto;
+    max-height: none;
+  }
+
+  & .summary-card { padding: 12px 3px; }
+  & .summary-card span { color: var(--reading-secondary); font-size: 13px; }
+  & .summary-card strong { color: var(--reading-accent); font-size: 23px; }
+  & .profile-welcome .profile-avatar { border-color: var(--reading-accent); }
+  & .profile-welcome .profile-avatar::before, & .profile-welcome .profile-avatar::after {
+    background-color: var(--reading-accent);
+  }
+  & .records-heading-row { flex-wrap: wrap; }
+
+  & #mapScreen :is(.region-foods, .empty-state, .food-copy) {
+    background-color: var(--reading-surface);
+    color: var(--reading-text);
+  }
+  & #mapScreen .map-heading + :is(.travel-form, .record-card, .empty-state) { margin-top: 10px; }
+  & #mapScreen .travel-view { color: var(--reading-text); }
+  & #mapScreen :is(.map-heading, .map-panel, .region-picker, .my-records, .travel-form) {
+    background: var(--reading-surface);
+    border-color: var(--reading-rule);
+  }
+  & #mapScreen :is(.map-kicker, .map-stats > b, .map-tools, .food-copy h2, .text-back) { color: var(--reading-accent); }
+  & #mapScreen :is(h1, h2, .page-title, .travel-form label, legend) { color: var(--reading-text); }
+  & #mapScreen :is(p, .map-stats small, .map-search-label, .geo-credit) { color: var(--reading-secondary); }
+  & #mapScreen :is(.map-heading > p, .food-copy p, .travel-form label) { font-size: 16px; }
+  & #mapScreen .region-hero, & #mapScreen .record-card {
+    background: var(--reading-inset);
+    color: var(--reading-text);
+    border-color: var(--reading-rule);
+  }
+  & #mapScreen .region-english { color: var(--reading-secondary) !important; }
+  & #mapScreen .map-legend { color: var(--reading-secondary); font-size: 13px; }
+  & #mapScreen .login-gate section { background: var(--reading-surface); color: var(--reading-text); }
+  & #mapScreen :is(.map-kicker, .map-stats small) { font-size: 12px; }
+  & #mapScreen .map-stats { padding: 8px; gap: 12px; flex-wrap: wrap; }
+  & #mapScreen .map-tools { min-height: 44px; height: auto; }
+  & #mapScreen :is(.map-tools button, .region-results button) {
+    min-height: 44px;
+    border: 1px solid var(--reading-rule);
+    background: var(--reading-inset);
+    color: var(--reading-text);
+  }
+  & #mapScreen .map-tools button { width: 44px; border-radius: 50%; }
+  & #mapScreen .region-results button { font-size: 15px; }
+  & #mapScreen :is(.travel-form input:not([type="radio"]), select, textarea, .region-picker input[type="search"]) {
+    font-size: 16px;
+    background: var(--reading-surface);
+    color: var(--reading-text);
+  }
+
+  & :is(.auth-screen, .guest-screen) { border: 0; border-radius: 0; }
+  & .auth-screen { overflow-y: auto; }
+  & .splash-actions {
+    background: var(--reading-surface);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  & .guest-content, & .encyclopedia-list { min-width: 0; }
+  & .encyclopedia-list .rice-heading { color: var(--reading-text); }
+  & .rice-list-link small { color: var(--reading-secondary); }
+  & :is(.splash-brand, .login-topbar) {
+    border-bottom: 3px double var(--reading-rule);
+    background: var(--reading-ground);
+    color: var(--reading-accent);
+  }
+  & :is(.splash-brand h1, .login-topbar > span:nth-child(2)) { color: #fff0d0; }
+  & .splash-photo-frame {
+    flex: 1 0 170px;
+    margin-block: 12px;
+    border: 1px solid var(--reading-rule);
+    background: #32291d;
+  }
+  & .splash-actions { margin-top: 0; }
+  & .photo-caption { color: #fff9eb; font-size: 19px; }
+  & .language-label { color: var(--reading-text); font-size: 15px; }
+  & .login-content { margin-block: auto; }
+  & .login-content h1, & .guest-content h1 { font-size: var(--font-page-title); }
+  & :is(.guest-content, .login-content) p { color: var(--reading-secondary); font-size: 16px; }
+  & .guest-notice span, & .google-setup-note span { color: var(--reading-secondary); font-size: 15px; }
+  & .guest-feature { min-height: 74px; }
+  & .guest-feature > small { color: var(--reading-secondary); font-size: 14px; }
+  & .guest-feature > b { color: var(--reading-text); font-size: 18px; }
+  & .guest-feature > span, & .guest-foot { color: var(--reading-accent); }
+  & .guest-foot button { width: 100%; }
+  & .loading-word { color: #5c3826; font-size: 18px; }
+  & .loading-percentage { color: #4b2d19; font-size: 16px; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 360px) {
+    & :is(.upload-actions, .challenge-camera-actions) { grid-template-columns: 1fr; }
+    & .found-food-card, & .encyclopedia-hero { grid-template-columns: 1fr; }
+    & .found-food-card > .empty-food-image, & .encyclopedia-photo > .encyclopedia-empty-image {
+      min-height: 80px;
+      height: 80px;
+      background: var(--reading-ground);
+    }
+  }
+}
+
+/* 프로필 사이드바도 전체 앱에 공통 한지 카드로 맞춥니다. */
+.app-shell:not(.store-combo-page) .account-drawer {
+  border-left: 4px solid #9f642d;
+  background: linear-gradient(180deg, #f6e9d2, #ead2aa);
+  color: #321d0d;
+  box-shadow: -14px 0 38px #170b0480, inset 5px 0 0 #d8a75e;
+}
+
+.app-shell:not(.store-combo-page) .account-drawer-heading {
+  border-color: #a87336;
+}
+
+.app-shell:not(.store-combo-page) .account-drawer-toggle {
+  border-color: #a87336;
+  background: #fff2d4;
+}
+
+.app-shell:not(.store-combo-page) .account-drawer-user strong,
+.app-shell:not(.store-combo-page) .account-drawer-user small {
+  color: #321d0d;
+}
+
+.app-shell:not(.store-combo-page) .account-drawer-menu :is(a, button) {
+  min-height: 58px;
+  border: 0;
+  border-image: none;
+  border-radius: 0;
+  background: transparent;
+  color: #321d0d;
+  font-size: 15px;
+  box-shadow: inset 0 -1px 0 #a87336;
+}
+
+.app-shell:not(.store-combo-page) .account-drawer-menu :is(a, button):hover {
+  background: #ead2aa;
+}
+
+.app-shell:not(.store-combo-page) .account-drawer-icon {
+  color: #8d381f;
+}
+
+.app-shell:not(.store-combo-page) .account-drawer-section-title {
+  margin: 8px 0;
+  color: #713a20;
+  font: 700 14px/1.3 var(--font);
+}
+
+.app-shell:not(.store-combo-page) .account-drawer-mega-menu {
+  max-height: none;
+  margin-bottom: 16px;
+  overflow: visible;
+  opacity: 1;
+  transition: none;
+}
+
+.app-shell:not(.store-combo-page) .account-drawer-mega-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.app-shell:not(.store-combo-page) .account-drawer-mega-menu .mega-menu-categories .account-drawer-mega-grid {
+  margin-top: 0;
+}
+
+.app-shell:not(.store-combo-page) .account-drawer-mega-grid :is(a, button) {
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 3px;
+  border: 1px solid #b18b5a;
+  border-radius: 7px;
+  background: #f6e9d2;
+  color: #321d0d;
+  text-align: center;
+  font: 700 12px/1.25 var(--font);
+}
+
+.app-shell:not(.store-combo-page) .account-drawer-mega-grid :is(a, button):hover {
+  border-color: #8d381f;
+  background: #eed9b6;
+}
+
+.app-shell .account-drawer-mega-grid .account-drawer-guide-setting--grid {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  justify-self: stretch;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin: 0;
+  padding: 3px 2px;
+  border: 1px solid #b18b5a;
+  border-radius: 7px;
+  background: #f6e9d2;
+  color: #321d0d;
+  cursor: pointer;
+}
+
+.app-shell .account-drawer-mega-grid .account-drawer-guide-setting--grid:hover {
+  border-color: #8d381f;
+  background: #eed9b6;
+}
+
+.app-shell .account-drawer-mega-grid .account-drawer-guide-setting--grid .account-drawer-guide-copy strong {
+  color: inherit;
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  font: 700 12px/1.25 var(--font);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-shell .account-drawer-mega-grid .account-drawer-guide-setting--grid .account-drawer-guide-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.app-shell .account-drawer-mega-grid .account-drawer-guide-setting--grid.is-enabled {
+  border-color: #80603f;
+  background: #ddc39a;
+  color: #321d0d;
+}
+
+.app-shell .account-drawer-mega-grid .account-drawer-guide-setting--grid.is-enabled .account-drawer-guide-copy strong {
+  color: #321d0d;
+}
+
+.app-shell .account-drawer-mega-grid .account-drawer-guide-setting--grid.is-disabled {
+  border-color: #b18b5a;
+  background: #f6e9d2;
+  color: #321d0d;
+}
+
+.app-shell .account-drawer-mega-grid .account-drawer-guide-setting--grid input[type="checkbox"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+  border: 0;
+}
+
+.app-shell .account-drawer-mega-grid .account-drawer-guide-setting--grid:focus-visible {
+  outline: 2px solid #9b7048;
+  outline-offset: 2px;
+}
+
+.app-shell:not(.store-combo-page) .account-drawer-login {
+  border: 0;
+  border-image: none;
+  border-radius: 0;
+  background: transparent;
+  color: #321d0d;
+}
+
+.app-shell:not(.store-combo-page) .account-drawer-login :is(h2, p) {
+  color: #321d0d;
+}
+
+/* 음식 상세의 글자색을 제목·본문·안내별로 나눠 한지 배경에 깊이를 줍니다. */
+.app-shell.encyclopedia-shell {
+  --detail-title-ink: #71351f;
+  --detail-section-accent: #8a4529;
+  --detail-body-ink: #594630;
+  --detail-note-ink: #786449;
+  --detail-herb-accent: #4f6b4d;
+}
+
+.app-shell.encyclopedia-shell .encyclopedia-detail .encyclopedia-hero-copy h1 {
+  color: var(--detail-title-ink);
+}
+
+.app-shell.encyclopedia-shell .encyclopedia-detail .result-block h3 {
+  color: var(--detail-section-accent);
+}
+
+.app-shell.encyclopedia-shell .encyclopedia-detail .record-section h3,
+.app-shell.encyclopedia-shell .encyclopedia-detail .ingredient-card strong {
+  color: var(--detail-herb-accent);
+}
+
+.app-shell.encyclopedia-shell .encyclopedia-detail :is(
+  .encyclopedia-hero-copy > p,
+  .detail-description,
+  .record-section > p,
+  .ingredient-note,
+  .together-foods .related-food-card p
+) {
+  color: var(--detail-body-ink);
+}
+
+.app-shell.encyclopedia-shell .encyclopedia-detail .record-section > p {
+  line-height: 1.6;
+}
+
+.app-shell.encyclopedia-shell .encyclopedia-detail :is(
+  .result-empty-message,
+  .encyclopedia-empty-image,
+  .empty-result-image
+) {
+  color: var(--detail-note-ink);
+}
+
+/* 로그인 안내만 스크롤바 양쪽 여백을 맞춰 앱 화면의 정중앙에 놓습니다. */
+.app-shell.encyclopedia-shell > .encyclopedia-main:has(.login-prompt-stage) {
+  scrollbar-gutter: stable both-edges;
+}
+
+.app-shell.encyclopedia-shell .login-prompt-stage {
+  width: 100%;
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* Main frame placement now lives in feature-frame-position.css (single authority). */
+
+/* The category page's shell had a narrower gutter than the shared 18px frame. */
+#root .app-shell.encyclopedia-page {
+  padding-inline: var(--app-side-space) !important;
+}
+/* Place the language picker directly beside the profile control. */
+.app-shell:not(.store-combo-page) > .app-header .header-language-menu.header-language-menu {
+  top: 16%;
+  right: 58px;
+  left: auto;
+}
+
+/* 음식 결과의 사진과 소개를 각각 독립된 한지 틀로 표시합니다. */
+.app-shell.finder-shell .finder-detail .found-food-card,
+.app-shell.encyclopedia-shell .encyclopedia-detail .encyclopedia-hero {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.app-shell.finder-shell .found-food-photo,
+.app-shell.finder-shell .found-food-copy,
+.app-shell.encyclopedia-shell .encyclopedia-photo,
+.app-shell.encyclopedia-shell .encyclopedia-hero-copy {
+  min-width: 0;
+  min-height: 176px;
+  border: 1px solid var(--reading-rule);
+  border-radius: 8px;
+  background: var(--reading-inset);
+  color: var(--reading-text);
+}
+
+.app-shell.finder-shell .found-food-photo,
+.app-shell.encyclopedia-shell .encyclopedia-photo {
+  overflow: hidden;
+  padding: 0;
+}
+
+.app-shell.finder-shell .found-food-photo img,
+.app-shell.finder-shell .found-food-photo > .empty-food-image,
+.app-shell.encyclopedia-shell .encyclopedia-photo img,
+.app-shell.encyclopedia-shell .encyclopedia-photo > .encyclopedia-empty-image {
+  display: grid;
+  width: 100%;
+  height: 176px;
+  min-height: 176px;
+  border-radius: 7px;
+  object-fit: cover;
+  place-items: center;
+  background: var(--reading-inset);
+  color: var(--reading-secondary);
+}
+
+.app-shell.encyclopedia-shell .encyclopedia-photo,
+.app-shell.encyclopedia-shell .encyclopedia-photo img,
+.app-shell.encyclopedia-shell .encyclopedia-photo > .encyclopedia-empty-image {
+  height: 220px;
+  min-height: 220px;
+}
+
+.app-shell.finder-shell .found-food-copy,
+.app-shell.encyclopedia-shell .encyclopedia-hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-self: stretch;
+  min-height: 0;
+  padding: 12px;
+}
+
+.app-shell.finder-shell .found-food-copy h3,
+.app-shell.encyclopedia-shell .encyclopedia-hero-copy h1 {
+  color: #71351f;
+}
+
+.app-shell.finder-shell .found-food-copy :is(.detail-description, .bilingual-food-description, .result-empty-message),
+.app-shell.encyclopedia-shell .encyclopedia-hero-copy :is(p, .result-empty-message) {
+  color: var(--reading-secondary);
+}
+
+@media (max-width: 360px) {
+  .app-shell.finder-shell .found-food-photo,
+  .app-shell.finder-shell .found-food-photo img,
+  .app-shell.finder-shell .found-food-photo > .empty-food-image {
+    height: 150px;
+    min-height: 150px;
+  }
+
+  .app-shell.encyclopedia-shell .encyclopedia-photo,
+  .app-shell.encyclopedia-shell .encyclopedia-photo img,
+  .app-shell.encyclopedia-shell .encyclopedia-photo > .encyclopedia-empty-image {
+    height: 220px;
+    min-height: 220px;
+  }
+}
+
+/* 상세·검색 결과 사진은 원본 비율을 유지해 전체 이미지를 표시합니다. */
+.app-shell.finder-shell .found-food-photo img,
+.app-shell.encyclopedia-shell .encyclopedia-photo img {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+.app-shell.encyclopedia-shell .encyclopedia-photo {
+  height: auto;
+  min-height: 0;
+}
+/* 페이지의 음식 기록·리뷰 버튼은 카드 안에서 폭을 줄이고 가운데 배치합니다. */
+#root .app-shell :is(.record-actions, .record-section > .food-record-links, .food-review-entry > .food-record-links) > button {
+  justify-self: center;
+  width: min(84%, 300px);
+}
+
+#root .app-shell.finder-shell .record-section .record-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#root .app-shell.finder-shell .record-section .record-actions > button {
+  width: 100%;
+  min-width: 0;
+}
+
+#root .app-shell.finder-shell .record-section > .food-record-action-area {
+  margin-top: 8px;
+}
+
+#root .app-shell.finder-shell .record-section .food-record-action-area > .food-record-links > button {
+  width: 100%;
+  justify-self: stretch;
+}
+
+#root .app-shell :is(.record-section, .food-review-entry):has(> .record-actions, > .food-record-links) {
+  padding-bottom: 12px;
+}
+
+/* Use the supplied hanji beige on card faces without changing their geometry. */
+#root .app-shell :is(
+  .result-page,
+  .rice-list,
+  .store-product-picker,
+  .store-recommendations-all,
+  .profile-records,
+  .review-browser-section,
+  .review-my-section,
+  .food-reviews-inline
+) {
+  touch-action: pan-y;
+}
+
+#root .app-shell :is(
+  .panel,
+  .challenge-card-main,
+  .challenge-mission,
+  .challenge-tips li,
+  .candidate-input-summary,
+  .related-food-card,
+  .ingredient-card,
+  .match-card,
+  .question-card,
+  .rice-list li,
+  .guest-feature,
+  .google-setup-note,
+  .map-stats,
+  .store-empty-state
+) {
+  background-color: #ead7b9 !important;
+}
+
+/* Food logs and review cards use the lighter swatch from the second reference. */
+#root .app-shell :is(
+  .my-records,
+  .profile-records,
+  .summary-card,
+  .record-section,
+  .review-form,
+  .challenge-review,
+  .food-record-card,
+  .record-empty,
+  #mapScreen .record-card
+) {
+  --hanji-card-surface: #f4ead8;
+  background-color: #f4ead8 !important;
+  background-image: none !important;
+}
+
+/* 모든 공통 한지 프레임은 내용 높이에 맞춰 늘고, 모서리 장식이 잘리지 않게 합니다. */
+#root .app-shell .hanji-card:not(.challenge-card-main) {
+  box-sizing: border-box;
+  height: auto !important;
+  min-height: min-content;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* 테두리 이미지의 9-slice 안쪽 여백과 콘텐츠 간격을 맞춥니다. */
+#root .app-shell:not(.is-home):not(.store-combo-page) .hanji-card:not(.challenge-card-main) {
+  padding-block: var(--hanji-frame-inset-block) !important;
+  padding-inline: var(--hanji-frame-inset-inline) !important;
+}
+
+/* 카드 대신 직접 프레임을 그리는 챌린지·편의점 패널도 콘텐츠 높이를 따라갑니다. */
+#root .app-shell :is(.challenge-overview-sheet, .store-photo-step) {
+  box-sizing: border-box;
+  height: auto;
+  min-height: min-content;
+  max-height: none;
+  overflow: visible;
+}
+
+/* 음식 찾기 검색 버튼과 한지 프레임 하단 장식 사이에 안전한 간격을 둡니다. */
+#root .app-shell.finder-shell > main.finder-main > .hanji-card.finder-card.search-card {
+  padding-bottom: calc(var(--hanji-frame-inset-block) + 28px) !important;
+}
+
+#root .app-shell.finder-shell .finder-card.search-card > .search-button {
+  display: block;
+  width: calc(100% - 36px) !important;
+  margin-inline: auto;
+}
+
+#root .app-shell.is-home .home-search-form > .search-button {
+  display: block;
+  box-sizing: border-box;
+  width: min(53%, 180px) !important;
+  height: 38px;
+  min-height: 38px !important;
+  padding: 6px 12px;
+  margin: 5px auto 0;
+  font-size: 14px;
+  position: relative;
+  top: -12px;
+}
+

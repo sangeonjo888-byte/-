@@ -1,0 +1,55 @@
+.food-record-links { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+.food-record-links > button:first-child:last-of-type { grid-column: 1 / -1; }
+.food-record-links > button { width: 100%; min-height: 44px; background: #f6e8ca; color: #50351e; border: 1px solid #a3875e; border-radius: 8px; font: inherit; cursor: pointer; }
+.food-record-action-area .food-review-dialog { background: #fbefd8; color: #3e2a19; --surface: #fbefd8; --field: #edddbd; --text: #3e2a19; --line: #ad9167; --gold: #89572c; --red: #984e32; }
+.food-record-action-area .food-review-dialog button { font: inherit; }
+.food-record-action-area .food-review-dialog .food-record-type-button {
+  border-color: #a3875e;
+  background: #f6e8ca;
+  color: #50351e;
+}
+.food-record-action-area .food-review-dialog .food-record-type-button.is-wanted {
+  color: #b23d32;
+}
+.food-record-action-area .food-review-dialog .food-record-type-button.is-eaten {
+  color: #39734f;
+}
+.food-record-action-area .food-review-dialog > header { display: flex; justify-content: center; }
+.food-record-action-area .food-review-dialog > header h2 { text-align: center; font-size: 21px; }
+.interest-category-select { display: block; padding: 12px 0; }
+.interest-category-select .app-select__trigger { min-height: 42px; border-color: var(--line, #ad9167); border-radius: 8px; background: var(--field, #edddbd); color: var(--text, #3e2a19); font-size: 13px; }
+.interest-record { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.interest-record-open { display: flex; align-items: center; text-align: start; gap: 10px; }
+.interest-record-photo { width: 48px; aspect-ratio: 1; background: #edddbd; border-radius: 6px; flex: none; }
+
+.food-record-links .interest-empty { grid-column: 1 / -1; margin: 12px 0; color: var(--muted); text-align: center; }
+
+.food-record-action-area > .food-record-links { display: flex; justify-content: center; margin-top: 0; }
+.food-record-action-area > .food-record-links > button {
+  width: auto;
+  min-height: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#root .app-shell .food-record-action-area > .food-record-links > .food-record-list-link {
+  width: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 4px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#root .app-shell .food-record-action-area > .food-record-links > .food-record-list-link:focus-visible {
+  outline: 0;
+  text-decoration-thickness: 2px;
+}
+

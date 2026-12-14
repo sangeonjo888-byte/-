@@ -1,0 +1,138 @@
+.account-drawer-language .language-globe,
+.sidebar-language-dialog .language-globe {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+
+.account-drawer-language-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.account-drawer-language .language-current-code {
+  flex: 0 0 23px;
+  margin-inline-start: auto;
+  text-align: center;
+  font: 700 13px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell .sidebar-language-dialog {
+  --language-dialog-top: max(12px, env(safe-area-inset-top, 0px));
+  --language-dialog-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  position: fixed;
+  inset: var(--language-dialog-top) 0 var(--language-dialog-bottom);
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 2 * max(12px, var(--app-safe-inline, 0px))));
+  max-height: calc(100dvh - var(--language-dialog-top) - var(--language-dialog-bottom));
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  pointer-events: auto;
+  padding: 0;
+  border: 1px solid #c5ab85;
+  border-radius: 14px;
+  background: #fff5e3;
+  color: #503925;
+  box-shadow: 0 10px 28px #28140838, 0 2px 5px #28140815;
+}
+
+.sidebar-language-dialog::backdrop { background: rgb(31 21 12 / 36%); }
+
+.sidebar-language-dialog .language-options { padding: 8px; }
+
+.sidebar-language-dialog .language-options-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 4px;
+  padding: 2px 4px 5px;
+  border-bottom: 1px solid #e4d0af;
+  font: 700 14px/1.35 var(--font);
+}
+
+.language-options-heading > h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-language-dialog .language-options-close {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: 400 24px/1 sans-serif;
+  cursor: pointer;
+}
+
+.sidebar-language-dialog .language-choice {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 15px;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #503925;
+  font: 600 13px/1.35 var(--font);
+  text-align: start;
+  cursor: pointer;
+}
+
+.language-choice > span[lang] {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.language-choice .language-flag-icon {
+  display: block;
+  width: 30px;
+  height: 20px;
+  overflow: hidden;
+  border: 1px solid #bfab90;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.language-flag-icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sidebar-language-dialog .language-choice[aria-pressed="true"] {
+  background: #f5deab;
+  color: #5f361e;
+}
+
+.language-selected-mark {
+  visibility: hidden;
+  color: #794426;
+  font-size: 15px;
+  text-align: center;
+}
+
+.language-choice[aria-pressed="true"] .language-selected-mark { visibility: visible; }
+
+.sidebar-language-dialog button:focus-visible,
+.account-drawer-language:focus-visible {
+  outline: 2px solid #a55b36;
+  outline-offset: -2px;
+}

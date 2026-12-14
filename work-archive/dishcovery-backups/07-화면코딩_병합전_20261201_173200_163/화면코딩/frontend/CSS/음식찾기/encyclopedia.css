@@ -1,0 +1,237 @@
+.encyclopedia-detail {
+  overflow: hidden;
+  padding: 0 14px 16px;
+}
+
+.encyclopedia-empty-image,
+.encyclopedia-empty-photo {
+  background: linear-gradient(135deg, #2b2c25, #20221e);
+}
+
+.encyclopedia-empty-image {
+  min-height: 166px;
+}
+
+.encyclopedia-empty-related {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.encyclopedia-empty-related > div {
+  height: 116px;
+  border: 1px solid #514938;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #292a24, #22231f);
+}
+
+.encyclopedia-empty-ingredients {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.encyclopedia-empty-ingredients > div {
+  min-height: 56px;
+  border: 1px solid #514938;
+  border-radius: 10px;
+  background: #24231e;
+}
+
+.encyclopedia-empty-photo {
+  width: 100%;
+  height: 170px;
+  margin-bottom: 9px;
+  border-radius: 12px;
+}
+
+.encyclopedia-empty-description {
+  height: 42px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #292a24 70%, transparent 70%);
+}
+
+.encyclopedia-detail-empty .record-actions button:disabled {
+  opacity: .72;
+  cursor: default;
+}
+
+.encyclopedia-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 166px;
+  margin: 0 -14px 14px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #24231e;
+}
+
+.encyclopedia-photo {
+  min-width: 0;
+  margin: 0;
+}
+
+.encyclopedia-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 166px;
+  object-fit: cover;
+}
+
+.encyclopedia-photo > .food-image-name-fallback {
+  display: grid;
+  min-height: 166px;
+  place-items: center;
+  padding: 12px;
+  border-radius: inherit;
+  background: var(--field, #ead7b9);
+  color: var(--reading-text, #321d0d);
+  text-align: center;
+}
+
+.encyclopedia-photo > .encyclopedia-empty-image {
+  display: grid;
+  min-height: 166px;
+  place-items: center;
+  padding: 12px;
+  color: #b9b0a0;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.encyclopedia-hero-copy {
+  align-self: center;
+  min-width: 0;
+  padding: 12px;
+}
+
+.encyclopedia-hero-copy h1 {
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-size: 20px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.encyclopedia-hero-copy p {
+  margin: 0;
+  color: #e2d8c8;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.encyclopedia-visual-reason {
+  margin: 0 0 8px;
+  color: #d5c4a3;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 390px) {
+  .encyclopedia-hero-copy {
+    padding: 10px;
+  }
+
+  .encyclopedia-hero-copy h1 {
+    font-size: 18px;
+  }
+
+  .encyclopedia-hero-copy p {
+    font-size: 14px;
+  }
+
+  .found-food-card .detail-description {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 390px) {
+  .taste-photo {
+    height: 150px;
+  }
+
+  .similar-food-list .related-food-card img {
+    height: 108px;
+  }
+
+  .similar-food-list .related-food-card div {
+    padding: 8px;
+  }
+
+  .similar-food-list .related-food-card strong {
+    font-size: 14px;
+  }
+
+  .similar-food-list .related-food-card p {
+    font-size: 12px;
+  }
+}
+
+/* Larger type keeps the food-finding screens readable on a phone. */
+
+.finder-eyebrow {
+  font-size: 11px;
+}
+
+.stage-description, .candidate-input-summary p, .detail-description, .record-section>p, .ingredient-note, .similar-food-list .related-food-card p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.result-block h3, .record-section h3, .ingredient-card strong {
+  font-size: 16px;
+}
+
+.finder-upload strong,
+.finder-actions .button,
+.finder-submit,
+.stage-back,
+.detail-search-again,
+.detail-back,
+.question-card legend strong,
+.answer-options button,
+.question-submit,
+.record-actions button,
+.finder-shell .bottom-nav small {
+  font-size: 13px;
+}
+
+.finder-upload small, .question-card legend small {
+  font-size: 12px;
+}
+
+.match-index { font-size: 15px; }
+.match-food-name { font-size: 16px; }
+
+.result-page-title {
+  font-size: 24px;
+}
+
+.found-food-card .detail-description {
+  font-size: 16px;
+}
+
+@media (max-width: 390px) {
+  .found-food-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .found-food-photo img,
+  .found-food-photo>.empty-food-image {
+    height: 138px;
+  }
+
+  .found-food-copy .detail-description,
+  .found-food-copy .bilingual-food-description {
+    font-size: 15px;
+  }
+
+  .stage-description, .candidate-input-summary p, .detail-description, .record-section>p, .ingredient-note, .similar-food-list .related-food-card p {
+    font-size: 13px;
+  }
+}
